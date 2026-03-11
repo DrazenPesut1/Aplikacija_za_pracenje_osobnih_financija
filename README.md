@@ -90,3 +90,5 @@ Android emulatori pruženi od strane Android Studia se koriste za razvoj i testi
     - testiranje aplikacije na odgovarajućim uređajima
     - testiranje i otklanjanje pogrešaka kod autentifikacije, CRUD operacije, analitike...
     - funkcijski i integracijski testovi
+
+## Tijek projekta
