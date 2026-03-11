@@ -60,7 +60,7 @@ Android emulatori pruženi od strane Android Studia se koriste za razvoj i testi
 - #9.3. - 16.3.
     - definiranje strukture projekta
     - definiranje strukture Firebase baze (kolekcije, podkolekcije, dokumenti)
-    - definiranje toka korištenja aplikacije (dijagram stanja)
+    - definiranje toka korisničkog sučelja (dijagram stanja)
  
 - #16.3. - 23.3.
     - napraviti stranice za registraciju i prijavu korisnika
