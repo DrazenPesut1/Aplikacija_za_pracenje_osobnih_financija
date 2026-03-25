@@ -11,12 +11,18 @@ dependencies:
     sdk: flutter
 
   cupertino_icons: ^1.0.8
+  styled_divider: ^1.0.5
+  auto_route: ^11.1.0
+  supabase_flutter: ^2.12.1
+  http: ^1.6.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
 
   flutter_lints: ^6.0.0
+  auto_route_generator: ^10.5.0
+  build_runner: ^2.13.1
 
 flutter:
   uses-material-design: true
@@ -25,7 +31,7 @@ flutter:
   assets:
      - assets/images/
      - assets/icons/
-     - assets/logos/
+     - assets/fonts/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
