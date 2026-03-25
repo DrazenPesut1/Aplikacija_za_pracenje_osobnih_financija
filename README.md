@@ -40,8 +40,14 @@ Aplikacija za praćenje projekta omogućit će korisnicima uvid u protok novca i
 - npr., moguć je pregled troškova za određeni mjesec u postotcima po kategorijama
 
 ## Tehnologije
-Tehnologije korištene za izvedbu aplikacije su okvir Flutter i programski jezik Dart.
+Tehnologije korištene za izvedbu aplikacije na klijentskoj strani su radni okvir Flutter i programski jezik Dart. Na poslužiteljskoj strani koristi se FastAPI uz relacijsku bazu podataka PostgreSQL (program pgAdmin4), a za autentifikaciju korisnika platforma Supabase zbog jednostavne integracije s Flutter aplikacijama.
 Android emulatori pruženi od strane Android Studia se koriste za razvoj i testiranje aplikacije, a glavno razvojno okruženje je VS-Code.
+
+Flutter 3.41.5
+Dart 3.11.3
+Python 3.12
+FastAPI 0.135.2
+PostgreSQL 18
 
 ## Resursi
 - [Flutter dokumentacija](https://docs.flutter.dev/)
@@ -55,11 +61,14 @@ Android emulatori pruženi od strane Android Studia se koriste za razvoj i testi
 - [Page Transition](https://pub.dev/packages/page_transition)
 - [Formatter](https://pub.dev/packages/intl)
 - [Dashed Circular Progress Bar](https://pub.dev/packages/dashed_circular_progress_bar)
+- [Styled Divider](https://pub.dev/packages/styled_divider)
+- [Auto Route](https://pub.dev/packages/auto_route)
+- [Http](https://pub.dev/packages/http)
 
 ## Plan projekta
 - #9.3. - 16.3.
     - definiranje strukture projekta
-    - definiranje strukture Firebase baze (kolekcije, podkolekcije, dokumenti)
+    - definiranje strukture baze podataka
     - definiranje toka korisničkog sučelja (dijagram stanja)
  
 - #16.3. - 23.3.
@@ -91,4 +100,13 @@ Android emulatori pruženi od strane Android Studia se koriste za razvoj i testi
     - testiranje i otklanjanje pogrešaka kod autentifikacije, CRUD operacije, analitike...
     - funkcijski i integracijski testovi
 
+
+
+<img width="581" height="436" alt="baza_podataka" src="https://github.com/user-attachments/assets/b3b0f894-b210-45c6-9889-22d5d402504e" />
+
+
+
 ## Tijek projekta
+- 19.3. - definirana inicijalna struktura projekta
+- 24.3. - implementirana autentifikacija korisnika za registraciju
+
