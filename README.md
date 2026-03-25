@@ -43,11 +43,11 @@ Aplikacija za praćenje projekta omogućit će korisnicima uvid u protok novca i
 Tehnologije korištene za izvedbu aplikacije na klijentskoj strani su radni okvir Flutter i programski jezik Dart. Na poslužiteljskoj strani koristi se FastAPI uz relacijsku bazu podataka PostgreSQL (program pgAdmin4), a za autentifikaciju korisnika platforma Supabase zbog jednostavne integracije s Flutter aplikacijama.
 Android emulatori pruženi od strane Android Studia se koriste za razvoj i testiranje aplikacije, a glavno razvojno okruženje je VS-Code.
 
-Flutter 3.41.5
-Dart 3.11.3
-Python 3.12
-FastAPI 0.135.2
-PostgreSQL 18
+- Flutter 3.41.5
+- Dart 3.11.3
+- Python 3.12
+- FastAPI 0.135.2
+- PostgreSQL 18
 
 ## Resursi
 - [Flutter dokumentacija](https://docs.flutter.dev/)
