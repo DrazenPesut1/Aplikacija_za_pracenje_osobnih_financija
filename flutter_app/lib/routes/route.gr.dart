@@ -11,6 +11,161 @@
 part of 'route.dart';
 
 /// generated route for
+/// [AnalyticsScreen]
+class AnalyticsRoute extends PageRouteInfo<void> {
+  const AnalyticsRoute({List<PageRouteInfo>? children})
+    : super(AnalyticsRoute.name, initialChildren: children);
+
+  static const String name = 'AnalyticsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const AnalyticsScreen();
+    },
+  );
+}
+
+/// generated route for
+/// [CaEmailScreen2]
+class CaEmailRoute2 extends PageRouteInfo<CaEmailRoute2Args> {
+  CaEmailRoute2({
+    Key? key,
+    required String? username,
+    List<PageRouteInfo>? children,
+  }) : super(
+         CaEmailRoute2.name,
+         args: CaEmailRoute2Args(key: key, username: username),
+         initialChildren: children,
+       );
+
+  static const String name = 'CaEmailRoute2';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<CaEmailRoute2Args>();
+      return CaEmailScreen2(key: args.key, username: args.username);
+    },
+  );
+}
+
+class CaEmailRoute2Args {
+  const CaEmailRoute2Args({this.key, required this.username});
+
+  final Key? key;
+
+  final String? username;
+
+  @override
+  String toString() {
+    return 'CaEmailRoute2Args{key: $key, username: $username}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! CaEmailRoute2Args) return false;
+    return key == other.key && username == other.username;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ username.hashCode;
+}
+
+/// generated route for
+/// [CaPasswordScreen3]
+class CaPasswordRoute3 extends PageRouteInfo<CaPasswordRoute3Args> {
+  CaPasswordRoute3({
+    Key? key,
+    required String? username,
+    required String? email,
+    List<PageRouteInfo>? children,
+  }) : super(
+         CaPasswordRoute3.name,
+         args: CaPasswordRoute3Args(key: key, username: username, email: email),
+         initialChildren: children,
+       );
+
+  static const String name = 'CaPasswordRoute3';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<CaPasswordRoute3Args>();
+      return CaPasswordScreen3(
+        key: args.key,
+        username: args.username,
+        email: args.email,
+      );
+    },
+  );
+}
+
+class CaPasswordRoute3Args {
+  const CaPasswordRoute3Args({
+    this.key,
+    required this.username,
+    required this.email,
+  });
+
+  final Key? key;
+
+  final String? username;
+
+  final String? email;
+
+  @override
+  String toString() {
+    return 'CaPasswordRoute3Args{key: $key, username: $username, email: $email}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! CaPasswordRoute3Args) return false;
+    return key == other.key &&
+        username == other.username &&
+        email == other.email;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ username.hashCode ^ email.hashCode;
+}
+
+/// generated route for
+/// [CaUsernameScreen1]
+class CaUsernameRoute1 extends PageRouteInfo<void> {
+  const CaUsernameRoute1({List<PageRouteInfo>? children})
+    : super(CaUsernameRoute1.name, initialChildren: children);
+
+  static const String name = 'CaUsernameRoute1';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const CaUsernameScreen1();
+    },
+  );
+}
+
+/// generated route for
+/// [CategoriesScreen]
+class CategoriesRoute extends PageRouteInfo<void> {
+  const CategoriesRoute({List<PageRouteInfo>? children})
+    : super(CategoriesRoute.name, initialChildren: children);
+
+  static const String name = 'CategoriesRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const CategoriesScreen();
+    },
+  );
+}
+
+/// generated route for
 /// [CreateAccountScreen]
 class CreateAccountRoute extends PageRouteInfo<void> {
   const CreateAccountRoute({List<PageRouteInfo>? children})
@@ -28,48 +183,50 @@ class CreateAccountRoute extends PageRouteInfo<void> {
 
 /// generated route for
 /// [DashboardScreen]
-class DashboardRoute extends PageRouteInfo<DashboardRouteArgs> {
-  DashboardRoute({Key? key, String? username, List<PageRouteInfo>? children})
-    : super(
-        DashboardRoute.name,
-        args: DashboardRouteArgs(key: key, username: username),
-        initialChildren: children,
-      );
+class DashboardRoute extends PageRouteInfo<void> {
+  const DashboardRoute({List<PageRouteInfo>? children})
+    : super(DashboardRoute.name, initialChildren: children);
 
   static const String name = 'DashboardRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      final args = data.argsAs<DashboardRouteArgs>(
-        orElse: () => const DashboardRouteArgs(),
-      );
-      return DashboardScreen(key: args.key, username: args.username);
+      return const DashboardScreen();
     },
   );
 }
 
-class DashboardRouteArgs {
-  const DashboardRouteArgs({this.key, this.username});
+/// generated route for
+/// [LoadingScreen]
+class LoadingRoute extends PageRouteInfo<void> {
+  const LoadingRoute({List<PageRouteInfo>? children})
+    : super(LoadingRoute.name, initialChildren: children);
 
-  final Key? key;
+  static const String name = 'LoadingRoute';
 
-  final String? username;
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const LoadingScreen();
+    },
+  );
+}
 
-  @override
-  String toString() {
-    return 'DashboardRouteArgs{key: $key, username: $username}';
-  }
+/// generated route for
+/// [NavBarScreen]
+class NavBarRoute extends PageRouteInfo<void> {
+  const NavBarRoute({List<PageRouteInfo>? children})
+    : super(NavBarRoute.name, initialChildren: children);
 
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-    if (other is! DashboardRouteArgs) return false;
-    return key == other.key && username == other.username;
-  }
+  static const String name = 'NavBarRoute';
 
-  @override
-  int get hashCode => key.hashCode ^ username.hashCode;
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const NavBarScreen();
+    },
+  );
 }
 
 /// generated route for
@@ -84,6 +241,22 @@ class SignInRoute extends PageRouteInfo<void> {
     name,
     builder: (data) {
       return const SignInScreen();
+    },
+  );
+}
+
+/// generated route for
+/// [WalletScreen]
+class WalletRoute extends PageRouteInfo<void> {
+  const WalletRoute({List<PageRouteInfo>? children})
+    : super(WalletRoute.name, initialChildren: children);
+
+  static const String name = 'WalletRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const WalletScreen();
     },
   );
 }

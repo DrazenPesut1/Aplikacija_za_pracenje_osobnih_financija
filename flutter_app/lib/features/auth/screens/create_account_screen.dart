@@ -1,7 +1,7 @@
 import 'package:app/routes/route.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
-import '../auth_service.dart';
+import '../auth_controller.dart';
 
 @RoutePage()
 class CreateAccountScreen extends StatefulWidget {
@@ -12,7 +12,7 @@ class CreateAccountScreen extends StatefulWidget {
 }
 
 class CreateAccountScreenState extends State<CreateAccountScreen> {
-  final _apiService = AuthService();
+  final _apiService = AuthController();
   final _usernameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -43,7 +43,7 @@ class CreateAccountScreenState extends State<CreateAccountScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Account created successfully!')),
         );
-        context.router.replace(DashboardRoute(username: _usernameController.text));
+        context.router.replace(DashboardRoute());
       }
     } catch (e) {
       if (mounted) {

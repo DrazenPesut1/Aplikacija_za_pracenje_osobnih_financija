@@ -1,16 +1,29 @@
-import 'package:app/routes/route.dart';
 import 'package:flutter/material.dart';
+import 'package:app/routes/route.dart';
+import 'package:app/features/auth/auth_controller.dart';
+import 'core/app_themes.dart';
 
 void main() async {
-  runApp(MyApp());
+  WidgetsFlutterBinding.ensureInitialized();
+  
+  final authController = AuthController();
+
+  runApp(MyApp(authController: authController));
 }
 
 class MyApp extends StatelessWidget {
-  MyApp({super.key});
+  final AuthController authController;
+  final AppRouter _appRouter;
 
-  final _appRouter = AppRouter();
+  MyApp({super.key, required this.authController}) 
+      : _appRouter = AppRouter(authController);
+
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(routerConfig: _appRouter.config());
+    return MaterialApp.router(
+      debugShowCheckedModeBanner: false,
+      theme: lightMode,
+      routerConfig: _appRouter.config(),
+    );
   }
 }

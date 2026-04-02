@@ -1,4 +1,14 @@
-import 'package:app/features/navbar_screens/dashboard_screen.dart';
+import 'package:app/features/auth/auth_controller.dart';
+import 'package:app/features/auth/auth_guard.dart';
+import 'package:app/features/auth/screens/ca_email_screen_2.dart';
+import 'package:app/features/auth/screens/ca_password_screen_3.dart';
+import 'package:app/features/auth/screens/ca_username_screen_1.dart';
+import 'package:app/features/auth/screens/loading_screen.dart';
+import 'package:app/features/navbar/screens/analytics_screen.dart';
+import 'package:app/features/navbar/screens/categories_screen.dart';
+import 'package:app/features/navbar/screens/dashboard_screen.dart';
+import 'package:app/features/navbar/screens/wallet_screen.dart';
+import 'package:app/features/navbar/navbar_screen.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:app/features/auth/screens/welcome_screen.dart';
 import 'package:app/features/auth/screens/create_account_screen.dart';
@@ -9,11 +19,28 @@ part 'route.gr.dart';
 
 @AutoRouterConfig()
 class AppRouter extends RootStackRouter {
+  final AuthController _authController;
+
+  AppRouter(this._authController);
+
   @override
   List<AutoRoute> get routes => [
     AutoRoute(page: WelcomeRoute.page, initial: true),
     AutoRoute(page: CreateAccountRoute.page),
+    AutoRoute(page: CaUsernameRoute1.page),
+    AutoRoute(page: CaEmailRoute2.page),
+    AutoRoute(page: CaPasswordRoute3.page),
+    AutoRoute(page: LoadingRoute.page),
     AutoRoute(page: SignInRoute.page),
-    AutoRoute(page: DashboardRoute.page)
+    AutoRoute(
+      page: NavBarRoute.page,
+      guards: [AuthGuard(_authController)],
+      children: [
+        AutoRoute(page: DashboardRoute.page, initial: true),
+        AutoRoute(page: CategoriesRoute.page),
+        AutoRoute(page: AnalyticsRoute.page),
+        AutoRoute(page: WalletRoute.page),
+      ],
+    ),
   ];
 }
