@@ -1,0 +1,198 @@
+import 'dart:math';
+
+import 'package:app/core/app_converters.dart';
+import 'package:app/core/app_font.dart';
+import 'package:app/core/app_formatters.dart';
+import 'package:app/features/accounts/financial/financial_account_controller.dart';
+import 'package:app/features/accounts/financial/widgets/MyAccountCard.dart';
+import 'package:app/features/accounts/financial/widgets/MyAccountCash.dart';
+import 'package:app/features/accounts/financial/widgets/MyAddAccountButton.dart';
+import 'package:app/features/accounts/financial/widgets/MyDateDetails.dart';
+import 'package:app/routes/route.dart';
+import 'package:auto_route/auto_route.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:smooth_page_indicator/smooth_page_indicator.dart';
+
+class FinancialAccountsScreen extends StatefulWidget {
+  const FinancialAccountsScreen({super.key});
+
+  @override
+  FinancialAccountsScreenState createState() => FinancialAccountsScreenState();
+}
+
+class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
+  double totalBalance = 0;
+  final _pageIndicatorController = PageController();
+  final _financialAccountController = FinancialAccountController();
+
+  List<Widget> financialAccounts = [];
+
+  void _handleGetFinancialAccounts() async {
+    final response = await _financialAccountController.getFinancialAccounts();
+
+    setState(() {
+      for (var account in response) {
+        totalBalance += account["balance"];
+
+        if (account["account_type"] == "card") {
+          financialAccounts.add(
+            MyAccountCard(
+              accountName: account["name"],
+              accountBalance: account["balance"],
+              accountIcon: AppConverters.iconFromString(account["icon"]),
+              lastFourDigits: account["last_four_digits"],
+              accountColor: AppConverters.hexToColor(account["color"]),
+            ),
+          );
+        } else {
+          financialAccounts.add(
+            MyAccountCash(
+              accountName: account["name"],
+              accountBalance: account["balance"],
+              accountIcon: AppConverters.iconFromString(account["icon"]),
+              accountColor: AppConverters.hexToColor(account["color"]),
+            ),
+          );
+        }
+      }
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _handleGetFinancialAccounts();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: EdgeInsetsGeometry.fromLTRB(15.0, 20.0, 15.0, 0),
+        child: Column(
+          children: [
+            //* Total balance display
+            ListTile(
+              tileColor: Theme.of(context).colorScheme.primary,
+              contentPadding: EdgeInsets.symmetric(
+                vertical: 10,
+                horizontal: 15,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadiusGeometry.circular(12.0),
+              ),
+              title: Text(
+                "Total balance",
+                style: TextStyle(
+                  fontFamily: AppFont.font,
+                  fontSize: 12.0,
+                  color: Theme.of(context).colorScheme.surface,
+                ),
+              ),
+              subtitle: Text(
+                AppFormatters.currency(totalBalance),
+                style: TextStyle(
+                  fontFamily: AppFont.font,
+                  fontSize: 28.0,
+                  fontWeight: FontWeight.bold,
+                  color: Theme.of(context).colorScheme.surface,
+                ),
+              ),
+            ),
+
+            SizedBox(height: 25.0),
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  "YOUR ASSETS",
+                  style: TextStyle(
+                    fontFamily: AppFont.font,
+                    fontSize: 14.0,
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+                MyAddAccountButton(
+                  onTap: () {
+                    context.router.push(AddAccountRoute()).then((_) {
+                      _handleGetFinancialAccounts();
+                    });
+                  },
+                ),
+              ],
+            ),
+
+            SizedBox(height: 15.0),
+
+            //* Account Cards
+            SizedBox(
+              height: 160,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: ScrollConfiguration(
+                  behavior: ScrollConfiguration.of(context).copyWith(
+                    dragDevices: {
+                      PointerDeviceKind.mouse,
+                      PointerDeviceKind.touch,
+                    },
+                  ),
+                  child: PageView(
+                    scrollDirection: Axis.horizontal,
+                    controller: _pageIndicatorController,
+                    children: financialAccounts.isEmpty
+                        ? [Center(child: Text("No assets"))]
+                        : financialAccounts,
+                  ),
+                ),
+              ),
+            ),
+
+            SizedBox(height: 10.0),
+
+            //* Page indicator
+            if(financialAccounts.length < 2)
+              SmoothPageIndicator(
+                controller: _pageIndicatorController,
+                count: financialAccounts.length,
+                effect: ExpandingDotsEffect(
+                  expansionFactor: 3,
+                  dotHeight: 12.0,
+                  dotWidth: 12.0,
+                  activeDotColor: Theme.of(context).colorScheme.secondary,
+                  dotColor: Theme.of(context).colorScheme.primary,
+                ),
+              ),
+
+            SizedBox(height: 20.0),
+
+            //*Account History
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                "ACCOUNT HISTORY",
+                style: TextStyle(
+                  fontFamily: AppFont.font,
+                  fontSize: 14.0,
+                  fontWeight: FontWeight.bold,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+              ),
+            ),
+
+            SizedBox(height: 10.0),
+
+            //* DateTime and details display
+            MyDateDetails(dateMonth: "APRIL", dateYear: "2026"),
+
+            //* Transactions list
+          ],
+        ),
+      ),
+    );
+  }
+}

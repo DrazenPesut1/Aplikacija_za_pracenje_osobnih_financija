@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from app.database import engine
 from app import models
-from app.routes import auth
+from app.routes import auth, accounts
 
 models.Base.metadata.create_all(bind=engine)
 
@@ -10,3 +10,4 @@ app = FastAPI()
 # App Routes
 
 app.include_router(auth.router)
+app.include_router(accounts.router)

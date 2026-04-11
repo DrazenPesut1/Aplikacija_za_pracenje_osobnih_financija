@@ -11,6 +11,22 @@
 part of 'route.dart';
 
 /// generated route for
+/// [AddAccountScreen]
+class AddAccountRoute extends PageRouteInfo<void> {
+  const AddAccountRoute({List<PageRouteInfo>? children})
+    : super(AddAccountRoute.name, initialChildren: children);
+
+  static const String name = 'AddAccountRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const AddAccountScreen();
+    },
+  );
+}
+
+/// generated route for
 /// [AnalyticsScreen]
 class AnalyticsRoute extends PageRouteInfo<void> {
   const AnalyticsRoute({List<PageRouteInfo>? children})
