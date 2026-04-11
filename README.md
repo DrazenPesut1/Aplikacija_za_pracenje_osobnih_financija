@@ -102,7 +102,7 @@ Android emulatori pruženi od strane Android Studia se koriste za razvoj i testi
 
 
 
-<img width="581" height="436" alt="baza_podataka" src="https://github.com/user-attachments/assets/b3b0f894-b210-45c6-9889-22d5d402504e" />
+<img width="837" height="467" alt="image" src="https://github.com/user-attachments/assets/4da8de2b-a332-4f9d-ad45-9c096cde8f6f" />
 
 
 
@@ -110,4 +110,5 @@ Android emulatori pruženi od strane Android Studia se koriste za razvoj i testi
 - 19.3. - definirana inicijalna struktura projekta
 - 24.3. - implementirana autentifikacija korisnika za registraciju
 - 1.4. - dodano korisničko sučelje za autentifikaciju, prijava i odjava korisnika te navigacija za glavne stranice aplikacije
+- 10.4. - dodano sučelje i operacije CR za financijske račune
 
