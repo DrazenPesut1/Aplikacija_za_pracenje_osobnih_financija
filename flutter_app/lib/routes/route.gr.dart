@@ -214,6 +214,55 @@ class DashboardRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [EditAccountScreen]
+class EditAccountRoute extends PageRouteInfo<EditAccountRouteArgs> {
+  EditAccountRoute({
+    Key? key,
+    required Map<String, dynamic> account,
+    List<PageRouteInfo>? children,
+  }) : super(
+         EditAccountRoute.name,
+         args: EditAccountRouteArgs(key: key, account: account),
+         initialChildren: children,
+       );
+
+  static const String name = 'EditAccountRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<EditAccountRouteArgs>();
+      return EditAccountScreen(key: args.key, account: args.account);
+    },
+  );
+}
+
+class EditAccountRouteArgs {
+  const EditAccountRouteArgs({this.key, required this.account});
+
+  final Key? key;
+
+  final Map<String, dynamic> account;
+
+  @override
+  String toString() {
+    return 'EditAccountRouteArgs{key: $key, account: $account}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! EditAccountRouteArgs) return false;
+    return key == other.key &&
+        const MapEquality<String, dynamic>().equals(account, other.account);
+  }
+
+  @override
+  int get hashCode =>
+      key.hashCode ^ const MapEquality<String, dynamic>().hash(account);
+}
+
+/// generated route for
 /// [LoadingScreen]
 class LoadingRoute extends PageRouteInfo<void> {
   const LoadingRoute({List<PageRouteInfo>? children})

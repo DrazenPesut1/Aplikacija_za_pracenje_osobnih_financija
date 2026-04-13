@@ -1,4 +1,5 @@
 import 'package:app/features/accounts/financial/screens/add_account_screen.dart';
+import 'package:app/features/accounts/financial/screens/edit_account_screen.dart';
 import 'package:app/features/auth/auth_controller.dart';
 import 'package:app/features/auth/auth_guard.dart';
 import 'package:app/features/auth/screens/ca_email_screen_2.dart';
@@ -14,6 +15,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:app/features/auth/screens/welcome_screen.dart';
 import 'package:app/features/auth/screens/create_account_screen.dart';
 import 'package:app/features/auth/screens/sign_in_screen.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 
 part 'route.gr.dart';
@@ -34,6 +36,7 @@ class AppRouter extends RootStackRouter {
     AutoRoute(page: LoadingRoute.page),
     AutoRoute(page: SignInRoute.page),
     AutoRoute(page: AddAccountRoute.page),
+    AutoRoute(page: EditAccountRoute.page),
     AutoRoute(
       page: NavBarRoute.page,
       guards: [AuthGuard(_authController)],

@@ -28,8 +28,8 @@ class AddAccountScreenState extends State<AddAccountScreen> {
   final _formKey = GlobalKey<FormState>();
   final _financialAccountController = FinancialAccountController();
 
-  void _handleAddFinancialAccount() async {
-    _financialAccountController.addFinancialAccount(
+  Future<void> _handleAddFinancialAccount() async {
+    await _financialAccountController.addFinancialAccount(
       accountName: _accountNameController.text.trim(),
       balance: double.parse(_accountBalanceController.text.trim()),
       icon: AppConverters.iconToString(_selectedIcon),
@@ -355,7 +355,7 @@ class AddAccountScreenState extends State<AddAccountScreen> {
                     text: "Save",
                     onTap: () async {
                       if (!_formKey.currentState!.validate()) return;
-                      _handleAddFinancialAccount();
+                      await _handleAddFinancialAccount();
                       context.router.pop();
                     },
                   ),

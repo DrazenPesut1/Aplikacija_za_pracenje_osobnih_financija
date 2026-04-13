@@ -21,6 +21,7 @@ dependencies:
   iconsax_flutter: ^1.0.1
   font_awesome_flutter: ^11.0.0
   flutter_colorpicker: ^1.1.0
+  collection: ^1.19.1
 
 dev_dependencies:
   flutter_test:

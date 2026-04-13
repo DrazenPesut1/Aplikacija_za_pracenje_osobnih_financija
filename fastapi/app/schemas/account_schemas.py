@@ -22,4 +22,15 @@ class FinancialAccountResponse(BaseModel):
 
     model_config = {"from_attributes": True}
 
+class EditFinancialAccountRequest(BaseModel):
+    name: str
+    balance: float
+    icon: str
+    color: str
+    account_type: str
+    last_four_digits: Optional[str] = None
+
+    model_config = {"from_attributes": True}
+
+
 # Savings

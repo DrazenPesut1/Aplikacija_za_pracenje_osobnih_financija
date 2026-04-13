@@ -1,9 +1,9 @@
 from typing import Annotated
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app import models
-from app.schemas.account_schemas import FinancialAccountRequest, FinancialAccountResponse
+from app.schemas.account_schemas import FinancialAccountRequest, FinancialAccountResponse, EditFinancialAccountRequest
 from app.exceptions import supabaseError
 from supabase import create_client
 from dotenv import load_dotenv
@@ -49,3 +49,41 @@ def get_financial_accounts(db: db_dependency, authorization: Annotated[str, Head
     accounts = db.query(models.FinancialAccount).filter(models.FinancialAccount.user_id == user_id).all()
 
     return accounts
+
+@router.delete("/financial/{account_id}")
+def delete_financial_account(account_id: str, db: db_dependency, authorization: Annotated[str, Header()]):
+    token = authorization.split(" ")[1]
+    user = supabase.auth.get_user(token)
+    user_id = user.user.id
+
+    account = db.query(models.FinancialAccount).filter(models.FinancialAccount.id == account_id, models.FinancialAccount.user_id == user_id).first()
+
+    if not account:
+            raise HTTPException(status_code=404, detail="Account not found")
+    
+    db.delete(account)
+    db.commit()
+
+    return {"message" : "Account deleted successfully"}
+
+@router.put("/financial/{account_id}")
+def edit_financial_account(account_id: str, data: EditFinancialAccountRequest , db: db_dependency, authorization: Annotated[str, Header()]):
+    token = authorization.split(" ")[1]
+    user = supabase.auth.get_user(token)
+    user_id = user.user.id
+
+    account = db.query(models.FinancialAccount).filter(models.FinancialAccount.id == account_id, models.FinancialAccount.user_id == user_id).first()
+
+    if not account:
+            raise HTTPException(status_code=404, detail="Account not found")
+    
+    account.name = data.name
+    account.balance = data.balance
+    account.icon = data.icon
+    account.color = data.color
+    account.account_type = data.account_type
+    account.last_four_digits = data.last_four_digits
+    
+    db.commit()
+
+    return {"message" : "Account modified successfully"}
