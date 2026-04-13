@@ -111,4 +111,5 @@ Android emulatori pruženi od strane Android Studia se koriste za razvoj i testi
 - 24.3. - implementirana autentifikacija korisnika za registraciju
 - 1.4. - dodano korisničko sučelje za autentifikaciju, prijava i odjava korisnika te navigacija za glavne stranice aplikacije
 - 10.4. - dodano sučelje i operacije CR za financijske račune
+- 12.4. - dodane UD operacije za financijske račune
 
