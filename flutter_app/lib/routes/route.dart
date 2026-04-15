@@ -13,7 +13,6 @@ import 'package:app/features/navbar/screens/wallet_screen.dart';
 import 'package:app/features/navbar/navbar_screen.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:app/features/auth/screens/welcome_screen.dart';
-import 'package:app/features/auth/screens/create_account_screen.dart';
 import 'package:app/features/auth/screens/sign_in_screen.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
@@ -29,7 +28,6 @@ class AppRouter extends RootStackRouter {
   @override
   List<AutoRoute> get routes => [
     AutoRoute(page: WelcomeRoute.page, initial: true),
-    AutoRoute(page: CreateAccountRoute.page),
     AutoRoute(page: CaUsernameRoute1.page),
     AutoRoute(page: CaEmailRoute2.page),
     AutoRoute(page: CaPasswordRoute3.page),

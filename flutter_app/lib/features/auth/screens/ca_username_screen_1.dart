@@ -27,7 +27,7 @@ class CaUsernameScreen1State extends State<CaUsernameScreen1> {
     return Scaffold(
       appBar: AppBar(
         leading: Padding(
-          padding: const EdgeInsets.only(left: 10.0),
+          padding: const EdgeInsets.only(left: 15.0),
           child: GestureDetector(
             onTap: () => context.router.pop(),
             child: Icon(Icons.arrow_back_ios_new_rounded, size: 24.0, color: Theme.of(context).colorScheme.primary,),

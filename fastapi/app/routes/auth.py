@@ -1,5 +1,5 @@
 from typing import Annotated
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Header
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app import models
@@ -43,8 +43,13 @@ def register(data: RegisterRequest, db: db_dependency):
 @router.post("/signout")
 def signOut(data: SignOutRequest):
     try:
-        supabase.auth.sign_out(data.access_token)
+        supabase.auth.set_session(data.access_token, "")
+
+        supabase.auth.sign_out()
+
+        return {"message" : "User signed out successfully"}
     except Exception as e:
+        print(f"Signout failed: {e}")
         supabaseError(e)
 
 @router.post("/signin", response_model=SignInResponse)
@@ -56,5 +61,22 @@ def signIn(data: SignInRequest):
         })
 
         return {"access_token" : response.session.access_token}
+    except Exception as e:
+        supabaseError(e)
+
+@router.get("/me")
+def get_user(db: db_dependency, authorization: Annotated[str, Header()]):
+    try:
+        token = authorization.split(" ")[1]
+        user = supabase.auth.get_user(token)
+        user_id = user.user.id
+
+        user_data = db.query(models.User).filter(models.User.id == user_id).first()
+
+        return {
+            "email" : user_data.email,
+            "username" : user_data.username
+        }
+
     except Exception as e:
         supabaseError(e)

@@ -46,7 +46,7 @@ def get_financial_accounts(db: db_dependency, authorization: Annotated[str, Head
     user = supabase.auth.get_user(token)
     user_id = user.user.id
 
-    accounts = db.query(models.FinancialAccount).filter(models.FinancialAccount.user_id == user_id).all()
+    accounts = db.query(models.FinancialAccount).filter(models.FinancialAccount.user_id == user_id).order_by(models.FinancialAccount.id.asc()).all()
 
     return accounts
 

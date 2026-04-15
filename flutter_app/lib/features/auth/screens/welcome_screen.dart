@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:app/core/app_themes.dart';
 import 'package:app/routes/route.dart';
 import 'package:auto_route/auto_route.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:styled_divider/styled_divider.dart';
 
 @RoutePage()
@@ -17,13 +19,13 @@ class WelcomeScreen extends StatelessWidget {
       body: SafeArea(
         child: Center(
           child: Padding(
-            padding: EdgeInsetsGeometry.fromLTRB(25.0, 50.0, 25.0, 50),
+            padding: EdgeInsetsGeometry.fromLTRB(25.0, 25.0, 25.0, 25),
             child: Column(
               children: [
                 //* App icon art
                 Stack(
                   children: [
-                    SizedBox(height: 220.0, width: 220.0),
+                    SizedBox(height: 200.0, width: 200.0),
                     Positioned(
                       top: 0,
                       right: 0,
@@ -92,7 +94,7 @@ class WelcomeScreen extends StatelessWidget {
                           ),
                           child: Center(
                             child: Icon(
-                              Icons.architecture,
+                              Iconsax.wallet,
                               size: 40.0,
                               color: Theme.of(context).colorScheme.surface,
                             ),
@@ -116,7 +118,7 @@ class WelcomeScreen extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  "ARCHITECT",
+                  "APP_NAME",
                   style: TextStyle(
                     fontFamily: AppFont.font,
                     fontSize: 28.0,
@@ -198,25 +200,25 @@ class WelcomeScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Container(
-                      height: 75.0,
-                      width: 75.0,
+                      height: 55.0,
+                      width: 55.0,
                       decoration: BoxDecoration(
                         color: Colors.grey.shade300,
                         borderRadius: BorderRadius.circular(16.0),
                       ),
                       child: Center(
-                        child: Icon(Icons.g_mobiledata, size: 30.0),
+                        child: FaIcon(FontAwesomeIcons.google, size: 25.0),
                       ),
                     ),
                     SizedBox(width: 20.0),
                     Container(
-                      height: 75.0,
-                      width: 75.0,
+                      height: 55.0,
+                      width: 55.0,
                       decoration: BoxDecoration(
                         color: Colors.grey.shade300,
                         borderRadius: BorderRadius.circular(16.0),
                       ),
-                      child: Center(child: Icon(Icons.facebook, size: 30.0)),
+                      child: Center(child: FaIcon(FontAwesomeIcons.facebook, size: 25.0)),
                     ),
                   ],
                 ),

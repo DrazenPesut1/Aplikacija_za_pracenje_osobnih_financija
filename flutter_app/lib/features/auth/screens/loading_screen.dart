@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 @RoutePage()
 class LoadingScreen extends StatefulWidget {
@@ -42,7 +43,7 @@ class LoadingScreenState extends State<LoadingScreen> with SingleTickerProviderS
           child: RotationTransition(
             turns: _controller,
             child: Icon(
-              Icons.architecture,
+              Iconsax.wallet,
               size: 35,
               color: Theme.of(context).colorScheme.surface,
             ),

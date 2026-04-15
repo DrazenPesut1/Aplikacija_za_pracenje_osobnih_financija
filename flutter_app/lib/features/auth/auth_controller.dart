@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'package:app/core/api_client.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
@@ -73,6 +75,17 @@ class AuthController {
 
     } finally {
       await _secureStorage.delete(key: "access_token");
+    }
+  }
+
+  Future<Map<String, dynamic>> getUserData() async {
+    final response = await ApiClient.get('/auth/me');
+
+    if(response.statusCode != 200) {
+      throw Exception(jsonDecode(response.body)['detail'] ?? 'Something went wrong');
+    } else {
+      debugPrint("GET auth/me / SUCCESS");
+      return jsonDecode(response.body);
     }
   }
 }

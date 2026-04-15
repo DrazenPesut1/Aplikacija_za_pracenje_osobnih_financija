@@ -32,25 +32,50 @@ class _WalletScreenState extends State<WalletScreen> with SingleTickerProviderSt
       appBar: AppBar(
         title: Text('April 2026', style: TextStyle(fontFamily: AppFont.font, fontSize: 20.0, color: Theme.of(context).colorScheme.primary),),
         centerTitle: true,
-        bottom: TabBar(
-          controller: _tabController,
-          indicator: BoxDecoration(
-            borderRadius: BorderRadius.circular(12.0),
-            color: Theme.of(context).colorScheme.primary 
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(70),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 15),
+            child: Container(
+              height: 50,
+              decoration: BoxDecoration(
+                color:
+                    Colors.grey.shade900, // Or use Theme.of(context).cardColor
+                borderRadius: BorderRadius.circular(25),
+              ),
+              child: TabBar(
+                controller: _tabController,
+                // The Indicator: Removed horizontal padding so it fits the container better
+                indicator: BoxDecoration(
+                  borderRadius: BorderRadius.circular(22),
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                indicatorSize: TabBarIndicatorSize.tab,
+                indicatorPadding: const EdgeInsets.all(4),
+                dividerColor: Colors.transparent,
+                labelColor:
+                    Theme.of(context).colorScheme.surface, // Dark text on bright primary looks sharp
+                unselectedLabelColor: Colors.grey.shade500,
+
+                labelStyle: TextStyle(
+                  fontFamily: AppFont.font,
+                  fontSize: 15.0,
+                  fontWeight: FontWeight.bold,
+                ),
+                unselectedLabelStyle: TextStyle(
+                  fontFamily: AppFont.font,
+                  fontSize: 15.0,
+                  fontWeight: FontWeight.w500,
+                ),
+                overlayColor: WidgetStateProperty.all(Colors.transparent),
+                tabs: const [
+                  Tab(text: 'Financial'),
+                  Tab(text: 'Savings'),
+                  Tab(text: "Debts",)
+                ],
+              ),
+            ),
           ),
-          indicatorSize: TabBarIndicatorSize.tab,
-          indicatorPadding: EdgeInsetsGeometry.symmetric(horizontal: 15.0),
-          dividerColor: Colors.transparent,
-          labelColor: Theme.of(context).colorScheme.surface,
-          labelStyle: TextStyle(fontFamily: AppFont.font, fontSize: 16.0),
-          unselectedLabelColor: Theme.of(context).colorScheme.primary,
-          unselectedLabelStyle: TextStyle(fontFamily: AppFont.font, fontSize: 16.0),
-          overlayColor: WidgetStateProperty.all(Colors.transparent),
-          tabs: const [
-            Tab(text: 'Financial'),
-            Tab(text: 'Savings'),
-            Tab(text: 'Debts'),
-          ],
         ),
       ),
       body: TabBarView(

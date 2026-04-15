@@ -182,22 +182,6 @@ class CategoriesRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [CreateAccountScreen]
-class CreateAccountRoute extends PageRouteInfo<void> {
-  const CreateAccountRoute({List<PageRouteInfo>? children})
-    : super(CreateAccountRoute.name, initialChildren: children);
-
-  static const String name = 'CreateAccountRoute';
-
-  static PageInfo page = PageInfo(
-    name,
-    builder: (data) {
-      return const CreateAccountScreen();
-    },
-  );
-}
-
-/// generated route for
 /// [DashboardScreen]
 class DashboardRoute extends PageRouteInfo<void> {
   const DashboardRoute({List<PageRouteInfo>? children})
