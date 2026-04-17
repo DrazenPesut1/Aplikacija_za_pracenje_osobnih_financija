@@ -113,4 +113,5 @@ Android emulatori pruženi od strane Android Studia se koriste za razvoj i testi
 - 10.4. - dodano sučelje i operacije CR za financijske račune
 - 12.4. - dodane UD operacije za financijske račune
 - 13.4. - uređeno sučelje, dodane kategorije
+- 17.4. - dodane CRUD operacije za kategorije
 

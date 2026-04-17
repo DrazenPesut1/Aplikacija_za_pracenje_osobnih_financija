@@ -1,6 +1,7 @@
 import uuid
 from sqlalchemy import Column, String, DateTime, Integer, Float, ForeignKey, Table
 from sqlalchemy.sql import func
+from sqlalchemy.orm import relationship
 from app.database import Base
 
 class User(Base):
@@ -12,6 +13,9 @@ class User(Base):
     avatar_url = Column(String, nullable=True)
     created_at = Column(DateTime, server_default=func.now())
 
+    financial_accounts = relationship("FinancialAccount", back_populates="owner")
+    categories = relationship("Category", back_populates="owner")
+
 class FinancialAccount(Base):
     __tablename__ = "financial_accounts"
     
@@ -22,4 +26,18 @@ class FinancialAccount(Base):
     color = Column(String, nullable=False)
     icon = Column(String, nullable=True)
     last_four_digits = Column(String, nullable=True)
-    account_type = Column(String, nullable=False)  # "card" or "cash"
+    account_type = Column(String, nullable=False)
+
+    owner = relationship("User", back_populates="financial_accounts")
+
+class Category(Base):
+    __tablename__ = "categories"
+
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    user_id = Column(String, ForeignKey("users.id"), nullable=False)
+    name = Column(String, nullable=False)
+    icon = Column(String, nullable=False)
+    budget = Column(Float, nullable=False)
+    category_type = Column(String, nullable=False)
+
+    owner = relationship("User", back_populates="categories")

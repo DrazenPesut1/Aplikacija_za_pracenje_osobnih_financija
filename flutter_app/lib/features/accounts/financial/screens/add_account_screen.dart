@@ -32,7 +32,7 @@ class AddAccountScreenState extends State<AddAccountScreen> {
     await _financialAccountController.addFinancialAccount(
       accountName: _accountNameController.text.trim(),
       balance: double.parse(_accountBalanceController.text.trim()),
-      icon: AppConverters.iconToString(_selectedIcon),
+      icon: AppConverters.brandIconToString(_selectedIcon),
       color: AppConverters.colorToHex(_selectedColor),
       type: _selected,
       lastFourDigits: _selected == "card" ? _lastFourDigitsController.text.trim() : null,

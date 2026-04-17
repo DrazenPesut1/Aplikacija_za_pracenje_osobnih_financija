@@ -1,0 +1,45 @@
+import 'dart:convert';
+import 'package:app/core/api_client.dart';
+import 'package:flutter/material.dart';
+
+class CategoriesController {
+  Future<void> addCategory({
+    required String name,
+    required String icon,
+    required String categoryType
+  }) async {
+    final response = await ApiClient.post("/categories", {
+      "name" : name,
+      "icon" : icon,
+      "budget" : 0.0,
+      "category_type" : categoryType
+    });
+
+    if (response.statusCode != 200) {
+      throw Exception(jsonDecode(response.body)['detail'] ?? 'Something went wrong');
+    } else {
+      debugPrint("POST category / SUCCESS");
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> getCategories() async {
+    final response = await ApiClient.get("/categories");
+
+    if (response.statusCode != 200) {
+      throw Exception(jsonDecode(response.body)['detail'] ?? 'Something went wrong');
+    } else {
+      debugPrint("GET categories / SUCCESS");
+      return List<Map<String, dynamic>>.from(jsonDecode(response.body));
+    }
+  }
+
+  Future<void> deleteCategory({required String id}) async {
+    final response = await ApiClient.delete('/categories/$id');
+
+    if(response.statusCode != 200) {
+      throw Exception(jsonDecode(response.body)['detail'] ?? 'Something went wrong');
+    } else {
+      debugPrint("DELETE category $id / SUCCESS");
+    }
+  }
+}

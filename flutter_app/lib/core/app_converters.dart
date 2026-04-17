@@ -1,12 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 
-const Map<String, FaIconData> iconMap = {
+const Map<String, FaIconData> brandIconMap = {
   'credit_card': FontAwesomeIcons.creditCard,
   'wallet': FontAwesomeIcons.wallet,
   'cc_visa': FontAwesomeIcons.ccVisa,
   'cc_mastercard': FontAwesomeIcons.ccMastercard,
   'cc_paypal': FontAwesomeIcons.ccPaypal,
+};
+
+final List<IconData> categoryIcons = [
+  Iconsax.shopping_cart,
+  Iconsax.house,
+  Iconsax.car,
+  Iconsax.card,
+  Iconsax.tag,
+  Iconsax.gas_station,
+  Iconsax.coffee,
+  Iconsax.hospital,
+  Iconsax.mobile,
+  Iconsax.monitor,
+  Iconsax.game,
+  Iconsax.music,
+  Iconsax.cake,
+];
+
+final Map<String, IconData> categoryIconMap = {
+  for (var icon in categoryIcons) icon.codePoint.toString(): icon
 };
 
 class AppConverters {
@@ -25,11 +46,19 @@ class AppConverters {
 
   //* Icon Format
 
-  static FaIconData iconFromString(String name) {
-    return iconMap[name] ?? FontAwesomeIcons.creditCard;
+  static FaIconData brandIconFromString(String name) {
+    return brandIconMap[name] ?? FontAwesomeIcons.creditCard;
   }
 
-  static String iconToString(FaIconData icon) {
-    return iconMap.entries.firstWhere((e) => e.value == icon).key;
+  static String brandIconToString(FaIconData icon) {
+    return brandIconMap.entries.firstWhere((e) => e.value == icon).key;
+  }
+
+  static IconData categoryIconFromString(String name) {
+    return categoryIconMap[name] ?? Iconsax.card;
+  }
+
+  static String categoryIconToString(IconData icon) {
+    return categoryIconMap.entries.firstWhere((e) => e.value == icon).key;
   }
 }

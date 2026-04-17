@@ -48,7 +48,7 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
               child: MyAccountCard(
                 accountName: account["name"],
                 accountBalance: account["balance"],
-                accountIcon: AppConverters.iconFromString(account["icon"]),
+                accountIcon: AppConverters.brandIconFromString(account["icon"]),
                 lastFourDigits: account["last_four_digits"],
                 accountColor: AppConverters.hexToColor(account["color"]),
               ),
@@ -61,7 +61,7 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
               child: MyAccountCash(
                 accountName: account["name"],
                 accountBalance: account["balance"],
-                accountIcon: AppConverters.iconFromString(account["icon"]),
+                accountIcon: AppConverters.brandIconFromString(account["icon"]),
                 accountColor: AppConverters.hexToColor(account["color"]),
               ),
             ),
@@ -108,7 +108,7 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
                   ? MyAccountCard(
                       accountName: account["name"],
                       accountBalance: account["balance"],
-                      accountIcon: AppConverters.iconFromString(
+                      accountIcon: AppConverters.brandIconFromString(
                         account["icon"],
                       ),
                       lastFourDigits: account["last_four_digits"] ?? "0000",
@@ -117,7 +117,7 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
                   : MyAccountCash(
                       accountName: account["name"],
                       accountBalance: account["balance"],
-                      accountIcon: AppConverters.iconFromString(
+                      accountIcon: AppConverters.brandIconFromString(
                         account["icon"],
                       ),
                       accountColor: AppConverters.hexToColor(account["color"]),

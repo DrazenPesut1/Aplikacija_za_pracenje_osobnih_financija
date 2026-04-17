@@ -9,6 +9,8 @@ from supabase import create_client
 from dotenv import load_dotenv
 import os
 
+from app.routes.categories import create_default_categories
+
 load_dotenv()
 
 supabase = create_client(os.getenv("SUPABASE_URL"), os.getenv("SUPABASE_KEY"))
@@ -32,8 +34,10 @@ def register(data: RegisterRequest, db: db_dependency):
             username=data.username,
         ))
 
+        create_default_categories(db, user_id)
         db.commit()
 
+        
         return {"message": "User created successfully", "user_id": user_id, "access_token" : response.session.access_token}
 
     except Exception as e:

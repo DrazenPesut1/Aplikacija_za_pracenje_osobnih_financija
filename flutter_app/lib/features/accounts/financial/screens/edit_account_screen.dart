@@ -35,7 +35,7 @@ class EditAccountScreenState extends State<EditAccountScreen> {
       id: widget.account["id"],
       accountName: _accountNameController.text.trim(),
       balance: double.parse(_accountBalanceController.text.trim()),
-      icon: AppConverters.iconToString(_selectedIcon),
+      icon: AppConverters.brandIconToString(_selectedIcon),
       color: AppConverters.colorToHex(_selectedColor),
       type: _selected,
       lastFourDigits: _selected == "card"
@@ -52,7 +52,7 @@ class EditAccountScreenState extends State<EditAccountScreen> {
     _accountBalanceController.text = widget.account["balance"].toString();
     _lastFourDigitsController.text = widget.account["last_four_digits"] ?? "";
     _selectedColor = AppConverters.hexToColor(widget.account["color"]);
-    _selectedIcon = AppConverters.iconFromString(widget.account["icon"]);
+    _selectedIcon = AppConverters.brandIconFromString(widget.account["icon"]);
 
     _accountNameController.addListener(() => setState(() {}));
     _accountBalanceController.addListener(() => setState(() {}));
