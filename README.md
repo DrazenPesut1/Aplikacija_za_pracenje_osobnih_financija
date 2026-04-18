@@ -102,7 +102,7 @@ Android emulatori pruženi od strane Android Studia se koriste za razvoj i testi
 
 
 
-<img width="837" height="467" alt="image" src="https://github.com/user-attachments/assets/4da8de2b-a332-4f9d-ad45-9c096cde8f6f" />
+<img width="816" height="767" alt="image" src="https://github.com/user-attachments/assets/7627464b-8372-4670-8298-75dfffd8208b" />
 
 
 
