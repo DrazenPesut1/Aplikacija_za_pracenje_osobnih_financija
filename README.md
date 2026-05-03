@@ -114,4 +114,4 @@ Android emulatori pruženi od strane Android Studia se koriste za razvoj i testi
 - 13.4. - uređeno sučelje, dodane kategorije
 - 17.4. - dodane CRUD operacije za kategorije
 - 30.4. - dodane CRUD operacije za transakcije
-
+- 3.5. - dodano filtriranje transakcija po vremenu
