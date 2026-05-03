@@ -20,26 +20,16 @@ class IncomeCategoriesScreenState extends State<IncomeCategoriesScreen> {
   final _categoriesController = CategoriesController();
 
   //* List of categories, some displayed by default
-  List<MyCategory> incomeCategoriesList = [];
+  List<Map<String, dynamic>> _incomeCategories = [];
 
   Future<void> _handleGetCategories() async {
     final response = await _categoriesController.getCategories();
 
     setState(() {
-      incomeCategoriesList = [];
-
-      for (var category in response) {
-        if (category["category_type"] == "income") {
-          incomeCategoriesList.add(
-            MyCategory(
-              name: category["name"],
-              icon: AppConverters.categoryIconFromString(category["icon"]),
-              amount: 0, //* TRANSACTIONS
-              categoryType: category["category_type"],
-            ),
-          );
-        }
-      }
+      _incomeCategories = response
+          .where((category) => category["category_type"] == "income")
+          .toList()
+          .cast<Map<String, dynamic>>();
     });
   }
 
@@ -53,6 +43,10 @@ class IncomeCategoriesScreenState extends State<IncomeCategoriesScreen> {
       icon: icon,
       categoryType: categoryType,
     );
+  }
+
+  Future<void> _handleDeleteCategory({required String id}) async {
+    await _categoriesController.deleteCategory(id: id);
   }
 
   Future<void> _showAddCategoryDialog(BuildContext context) async {
@@ -181,15 +175,58 @@ class IncomeCategoriesScreenState extends State<IncomeCategoriesScreen> {
         padding: const EdgeInsets.fromLTRB(15.0, 5.0, 15.0, 20.0),
         child: Column(
           children: [
-            incomeCategoriesList.isEmpty
-                ? Text("No categories")
-                : ListView.builder(
-                    shrinkWrap: true,
-                    itemCount: incomeCategoriesList.length,
+            _incomeCategories.isEmpty
+              ? const Expanded(
+                  child: Center(child: Text("No categories")),
+                )
+              : Expanded(
+                  child: ListView.builder(
+                    itemCount: _incomeCategories.length,
                     itemBuilder: (context, index) {
-                      return incomeCategoriesList[index];
+                      final category = _incomeCategories[index];
+                      return Slidable(
+                        endActionPane: ActionPane(
+                          motion: const ScrollMotion(),
+                          children: [
+                            SlidableAction(
+                              onPressed: (_) {},
+                              backgroundColor: Colors.green.shade600,
+                              foregroundColor: Colors.white,
+                              icon: Iconsax.more,
+                              label: 'Details',
+                              borderRadius: BorderRadius.circular(16.0),
+                              padding: EdgeInsets.zero,
+                            ),
+                            SlidableAction(
+                              onPressed: (_) async {
+                                await _handleDeleteCategory(
+                                  id: category["id"],
+                                );
+                                setState(() {
+                                  _incomeCategories.removeAt(index);
+                                });
+                              },
+                              backgroundColor: Colors.red.shade600,
+                              foregroundColor: Colors.white,
+                              icon: Iconsax.trash,
+                              label: 'Delete',
+                              borderRadius: BorderRadius.circular(16.0),
+                              padding: EdgeInsets.zero,
+                            ),
+                          ],
+                        ),
+                        child: MyCategory(
+                          name: category["name"],
+                          icon: AppConverters.categoryIconFromString(
+                            category["icon"],
+                          ),
+                          amount: 0,
+                          categoryType: category["category_type"],
+                        ),
+                      );
                     },
                   ),
+                ),
 
             Spacer(),
 

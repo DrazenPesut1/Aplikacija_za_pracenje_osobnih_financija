@@ -11,8 +11,18 @@ const WalletScreen({ super.key });
   State<WalletScreen> createState() => _WalletScreenState();
 }
 
-class _WalletScreenState extends State<WalletScreen> with SingleTickerProviderStateMixin{
+class _WalletScreenState extends State<WalletScreen> with SingleTickerProviderStateMixin, AutoRouteAwareStateMixin{
   late final TabController _tabController;
+
+  int _refreshKey = 0;
+  
+
+  @override
+  void didChangeTabRoute(TabPageRoute previousRoute) {
+    setState(() {
+      _refreshKey++;
+    });
+  }
 
   @override
   void initState() {
@@ -81,7 +91,7 @@ class _WalletScreenState extends State<WalletScreen> with SingleTickerProviderSt
       body: TabBarView(
         controller: _tabController,
         children: [
-          FinancialAccountsScreen(),
+          FinancialAccountsScreen(key: ValueKey(_refreshKey),),
           Center(child: Text('Week content')),
           Center(child: Text('Month content')),
         ],

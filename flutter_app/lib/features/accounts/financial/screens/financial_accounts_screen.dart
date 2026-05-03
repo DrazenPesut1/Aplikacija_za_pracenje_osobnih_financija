@@ -24,16 +24,17 @@ class FinancialAccountsScreen extends StatefulWidget {
   FinancialAccountsScreenState createState() => FinancialAccountsScreenState();
 }
 
-class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
+class FinancialAccountsScreenState extends State<FinancialAccountsScreen>{
   double totalBalance = 0;
   final _pageIndicatorController = PageController();
   final _financialAccountController = FinancialAccountController();
 
   List<Widget> financialAccounts = [];
 
-  Future<void> _handleGetFinancialAccounts() async {
+  Future<void> handleGetFinancialAccounts() async {
+    
     final response = await _financialAccountController.getFinancialAccounts();
-
+    
     setState(() {
       totalBalance = 0.0;
       financialAccounts = [];
@@ -75,7 +76,7 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
     await _financialAccountController.deleteFinancialAccounts(id: id);
     if (mounted) {
       Navigator.pop(context);
-      await _handleGetFinancialAccounts();
+      await handleGetFinancialAccounts();
     }
   }
 
@@ -145,7 +146,7 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
                       context.router
                           .push(EditAccountRoute(account: account))
                           .then((_) {
-                            _handleGetFinancialAccounts();
+                            handleGetFinancialAccounts();
                           });
                     },
                     child: Container(
@@ -188,7 +189,7 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
   @override
   void initState() {
     super.initState();
-    _handleGetFinancialAccounts();
+    handleGetFinancialAccounts();
   }
 
   @override
@@ -201,10 +202,7 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
             //* Total balance display
             ListTile(
               tileColor: Theme.of(context).colorScheme.primary,
-              contentPadding: EdgeInsets.symmetric(
-                vertical: 5,
-                horizontal: 15,
-              ),
+              contentPadding: EdgeInsets.symmetric(vertical: 5, horizontal: 15),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadiusGeometry.circular(16.0),
               ),
@@ -244,7 +242,7 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
                 MyAddAccountButton(
                   onTap: () {
                     context.router.push(AddAccountRoute()).then((_) {
-                      _handleGetFinancialAccounts();
+                      handleGetFinancialAccounts();
                     });
                   },
                 ),
@@ -311,12 +309,11 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
             SizedBox(height: 10.0),
 
             //* DateTime and details display
-            MyDateDetails(dateMonth: "APRIL", dateYear: "2026"),
+            MyDateDetails(dateMonth: "APRIL", dateDay: "8", dateYear: "2026"),
 
             SizedBox(height: 10.0),
 
             //* Transactions list -- MAKE IN PROGRESS
-
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 5.0),
               child: Slidable(
@@ -367,7 +364,7 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
                       fontFamily: AppFont.font,
                       fontSize: 14.0,
                       color: Colors.red.shade600,
-                      fontWeight: FontWeight.w900
+                      fontWeight: FontWeight.w900,
                     ),
                   ),
                   tileColor: Colors.grey.shade200,
@@ -377,8 +374,6 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
                 ),
               ),
             ),
-
-            
           ],
         ),
       ),

@@ -30,25 +30,24 @@ class MyCategoryState extends State<MyCategory> {
       child: ListTile(
         leading: Icon(widget.icon, size: 24),
         title: Text(
-        widget.name,
+          widget.name,
           style: TextStyle(
             fontFamily: AppFont.font,
             fontSize: 14.0,
             color: Colors.grey.shade900,
           ),
         ),
-        trailing: widget.categoryType == "expense" 
-        ? Text("- ${AppFormatters.currency(widget.amount)}", style: TextStyle(
+        trailing: Text(
+        widget.categoryType == "expense"
+            ? "- ${AppFormatters.currency(widget.amount)}"
+            : "+ ${AppFormatters.currency(widget.amount)}",
+        style: TextStyle(
           fontFamily: AppFont.font,
           fontSize: 14.0,
-          fontWeight: FontWeight.w600
-        ),) 
-        : Text("+${AppFormatters.currency(widget.amount)}", style: TextStyle(
-          fontFamily: AppFont.font,
-          fontSize: 16.0,
-          fontWeight: FontWeight.bold
-        ),)   
-        ,
+          fontWeight: FontWeight.bold,
+          color: widget.categoryType == "expense" ? Colors.red : Colors.green,
+        ),
+      ),
         tileColor: Colors.grey.shade200,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadiusGeometry.circular(16.0),

@@ -1,9 +1,20 @@
+import 'package:app/core/app_converters.dart';
 import 'package:app/core/app_font.dart';
+import 'package:app/core/app_formatters.dart';
+import 'package:app/core/widgets/my_action_button.dart';
+import 'package:app/features/accounts/financial/financial_account_controller.dart';
+import 'package:app/features/accounts/financial/widgets/MyDateDetails.dart';
 import 'package:app/features/auth/auth_controller.dart';
+import 'package:app/features/categories/categories_controller.dart';
+import 'package:app/features/transactions/enums/TransactionPeriod.dart';
+import 'package:app/features/transactions/transactions_controller.dart';
+import 'package:app/features/transactions/widgets/AddTransactionModal.dart';
+import 'package:app/features/transactions/widgets/MyTransaction.dart';
 import 'package:app/routes/route.dart';
 import 'package:auto_route/annotations.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 @RoutePage()
@@ -18,7 +29,16 @@ class DashboardScreenState extends State<DashboardScreen> {
   String username = "...";
   String email = "...";
 
+  double totalBalance = 1892.55;
+  double totalExpenses = 650.44;
+  double totalIncome = 1300;
+
+  TransactionPeriod _currentPeriod = TransactionPeriod.month;
+
+  List<Map<String, dynamic>> _transactions = [];
+
   final _authController = AuthController();
+  final _transactionsController = TransactionsController();
 
   Future<void> _handleSignOut() async {
     final router = context.router;
@@ -51,10 +71,128 @@ class DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
+  void _showAddTransactionModal(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(24.0),
+          topRight: Radius.circular(24.0),
+        ),
+      ),
+      builder: (context) => AddTransactionModal(),
+    ).then((_) => {_handleGetTransactions()});
+  }
+
+  Widget _buildFilterPresets() {
+    final List<String> periods = [
+      "Today",
+      "Yesterday",
+      "This Week",
+      "This Month",
+      "Custom",
+    ];
+    return Wrap(
+      spacing: 8,
+      children: periods
+          .map(
+            (period) => ChoiceChip(
+              label: Text(period),
+              selected: _currentPeriod == period,
+              onSelected: (bool selected) {
+                // Handle selection logic
+              },
+            ),
+          )
+          .toList(),
+    );
+  }
+
+  void _showCalendarModal(BuildContext context) {
+    showGeneralDialog(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: "DateFilterModal",
+      barrierColor: Colors.black54, // Dims the background to make the sheet pop
+      transitionDuration: const Duration(milliseconds: 300),
+      pageBuilder: (context, anim1, anim2) => const SizedBox.shrink(),
+      transitionBuilder: (context, anim1, anim2, child) {
+        // 1. Define the slide animation
+        return SlideTransition(
+          position:
+              Tween<Offset>(
+                begin: const Offset(0, -1), // Starts hidden above the app bar
+                end: const Offset(0, 0), // Slides down to sit at the top
+              ).animate(
+                CurvedAnimation(
+                  parent: anim1,
+                  curve: Curves.easeOutCubic, // Makes the stop feel "soft"
+                ),
+              ),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: Material(
+              elevation:
+                  8, // Adds a shadow so it looks like it's over the content
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(25),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Container(
+                // 2. Padding the top helps if you aren't using a custom AppBar
+                // This ensures the content doesn't hide behind the physical AppBar area
+                padding: EdgeInsets.only(
+                  top: MediaQuery.of(context).padding.top + kToolbarHeight,
+                  left: 20,
+                  right: 20,
+                  bottom: 20,
+                ),
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surface,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      "Select Period",
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    _buildFilterPresets(), // Your chips (Today, Week, etc.)
+                    const SizedBox(height: 20),
+                    // ... Calendar or Apply Button ...
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _handleGetTransactions() async {
+    final response = await _transactionsController.getTransactions();
+
+    setState(() {
+      _transactions = response;
+    });
+  }
+
+  Future<void> _handleDeleteTransaction({required String id}) async {
+    await _transactionsController.deleteTransaction(id: id);
+  }
+
   @override
   void initState() {
     super.initState();
     _handleGetUserData();
+    _handleGetTransactions();
   }
 
   @override
@@ -93,7 +231,7 @@ class DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
 
-              SizedBox(height: 5.0,),
+              SizedBox(height: 5.0),
 
               Text(
                 email,
@@ -182,17 +320,342 @@ class DashboardScreenState extends State<DashboardScreen> {
         ),
         title: Text(
           "April 2026",
-          style: TextStyle(fontFamily: AppFont.font, fontSize: 20.0),
+          style: TextStyle(
+            fontFamily: AppFont.font,
+            fontSize: 16.0,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         centerTitle: true,
+        actions: [
+          IconButton(
+            onPressed: () => _showCalendarModal(context),
+            icon: Icon(
+              Iconsax.calendar,
+              color: Theme.of(context).colorScheme.primary,
+              size: 24,
+            ),
+            padding: const EdgeInsets.only(right: 15.0),
+          ),
+          IconButton(
+            onPressed: () {},
+            icon: Icon(
+              Iconsax.notification_copy,
+              color: Theme.of(context).colorScheme.primary,
+              size: 24,
+            ),
+            padding: const EdgeInsets.only(right: 15.0),
+          ),
+        ],
       ),
-      body: Center(
-        child: Text(
-          "Home Screen.",
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-        ),
+      body: CustomScrollView(
+        slivers: [
+          //* Sliver 1 - everything above transactions list
+          SliverPadding(
+            padding: EdgeInsetsGeometry.all(15),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                children: [
+                  //* Total balance display
+                  ListTile(
+                    tileColor: Theme.of(context).colorScheme.primary,
+                    contentPadding: EdgeInsets.symmetric(
+                      vertical: 5,
+                      horizontal: 15,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadiusGeometry.circular(16.0),
+                    ),
+                    title: Text(
+                      "Total balance",
+                      style: TextStyle(
+                        fontFamily: AppFont.font,
+                        fontSize: 12.0,
+                        color: Theme.of(context).colorScheme.surface,
+                      ),
+                    ),
+                    subtitle: Text(
+                      AppFormatters.currency(totalBalance),
+                      style: TextStyle(
+                        fontFamily: AppFont.font,
+                        fontSize: 28.0,
+                        fontWeight: FontWeight.bold,
+                        color: Theme.of(context).colorScheme.surface,
+                      ),
+                    ),
+                  ),
+
+                  SizedBox(height: 10),
+
+                  //* Total income and expenses display
+                  Row(
+                    children: [
+                      //* Expenses (Spent)
+                      Expanded(
+                        child: ListTile(
+                          tileColor: Theme.of(context).colorScheme.primary,
+                          contentPadding: EdgeInsets.symmetric(
+                            vertical: 5,
+                            horizontal: 15,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadiusGeometry.circular(16.0),
+                          ),
+                          title: Row(
+                            children: [
+                              Icon(
+                                Iconsax.arrow_up_1,
+                                size: 24,
+                                color: Colors.red.shade600,
+                              ),
+                              SizedBox(width: 5),
+                              Text(
+                                "Total spent",
+                                style: TextStyle(
+                                  fontFamily: AppFont.font,
+                                  fontSize: 12.0,
+                                  color: Theme.of(context).colorScheme.surface,
+                                ),
+                              ),
+                            ],
+                          ),
+                          subtitle: Text(
+                            AppFormatters.currency(totalExpenses),
+                            style: TextStyle(
+                              fontFamily: AppFont.font,
+                              fontSize: 16.0,
+                              fontWeight: FontWeight.bold,
+                              color: Theme.of(context).colorScheme.surface,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      SizedBox(width: 10),
+
+                      //* Total income
+                      Expanded(
+                        child: ListTile(
+                          tileColor: Theme.of(context).colorScheme.primary,
+                          contentPadding: EdgeInsets.symmetric(
+                            vertical: 5,
+                            horizontal: 15,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadiusGeometry.circular(16.0),
+                          ),
+                          title: Row(
+                            children: [
+                              Icon(
+                                Iconsax.arrow_down,
+                                size: 24,
+                                color: Colors.green.shade600,
+                              ),
+                              SizedBox(width: 5),
+                              Text(
+                                "Total income",
+                                style: TextStyle(
+                                  fontFamily: AppFont.font,
+                                  fontSize: 12.0,
+                                  color: Theme.of(context).colorScheme.surface,
+                                ),
+                              ),
+                            ],
+                          ),
+                          subtitle: Text(
+                            AppFormatters.currency(totalIncome),
+                            style: TextStyle(
+                              fontFamily: AppFont.font,
+                              fontSize: 16.0,
+                              fontWeight: FontWeight.bold,
+                              color: Theme.of(context).colorScheme.surface,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  //TODO CASH FLOW GRAPH
+                  SizedBox(height: 20),
+
+                  //* Action Buttons
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      //* Add transaction
+                      MyActionButton(
+                        onTap: () => _showAddTransactionModal(context),
+                        icon: Iconsax.add_circle,
+                        label: "Transaction",
+                      ),
+
+                      //* Transfer money
+                      MyActionButton(
+                        onTap: () {},
+                        icon: Iconsax.arrow_swap_horizontal,
+                        label: "Transfer",
+                      ),
+
+                      //* Scan receipt
+                      IconButton(
+                        onPressed: () {},
+                        icon: Icon(
+                          Iconsax.scan_barcode,
+                          size: 28,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                      ),
+
+                      //* Recurring transaction
+                      IconButton(
+                        onPressed: () {},
+                        icon: Icon(
+                          Iconsax.activity,
+                          size: 28,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          //* Sliver 2 - Recent Transactions
+          SliverPadding(
+            padding: EdgeInsetsGeometry.symmetric(horizontal: 15.0),
+            sliver: SliverPersistentHeader(
+              pinned: true, // This is the magic line
+              delegate: _SliverHeaderDelegate(
+                child: Container(
+                  color: Theme.of(context).colorScheme.surface,
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 10.0),
+
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          "Recent Activity",
+                          style: TextStyle(
+                            fontFamily: AppFont.font,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 10.0),
+
+                      MyDateDetails(
+                        dateMonth: "Apr",
+                        dateDay: "08",
+                        dateYear: "2026",
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          //* Sliver 3 - Transactions list
+          _transactions.isEmpty
+              ? const SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(child: Text("No transactions")),
+                )
+              : SliverPadding(
+                  padding: EdgeInsetsGeometry.symmetric(horizontal: 15.0),
+                  sliver: SliverList(
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      final transaction = _transactions[index];
+                      return Column(
+                        children: [
+                          Slidable(
+                            endActionPane: ActionPane(
+                              motion: const ScrollMotion(),
+                              children: [
+                                SlidableAction(
+                                  onPressed: (_) {},
+                                  backgroundColor: Colors.green.shade600,
+                                  foregroundColor: Colors.white,
+                                  icon: Iconsax.more,
+                                  label: 'Details',
+                                  borderRadius: BorderRadius.circular(16.0),
+                                  padding: EdgeInsets.zero,
+                                ),
+                                SlidableAction(
+                                  onPressed: (_) async {
+                                    await _handleDeleteTransaction(
+                                      id: transaction["id"],
+                                    );
+                                    setState(() {
+                                      _transactions.removeAt(index);
+                                    });
+                                  },
+                                  backgroundColor: Colors.red.shade600,
+                                  foregroundColor: Colors.white,
+                                  icon: Iconsax.trash,
+                                  label: 'Delete',
+                                  borderRadius: BorderRadius.circular(16.0),
+                                  padding: EdgeInsets.zero,
+                                ),
+                              ],
+                            ),
+                            child: MyTransaction(
+                              amount: transaction["amount"],
+                              date: transaction["date"].split("T")[0],
+                              time: transaction["date"]
+                                  .split("T")[1]
+                                  .substring(0, 5),
+                              categoryName: transaction["category_name"],
+                              categoryType: transaction["category_type"],
+                              categoryIcon:
+                                  AppConverters.categoryIconFromString(
+                                    transaction["category_icon"],
+                                  ),
+                              accountName: transaction["account_name"],
+                            ),
+                          ),
+
+                          if (index != _transactions.length - 1)
+                            const SizedBox(height: 12),
+                        ],
+                      );
+                    }, childCount: _transactions.length),
+                  ),
+                ),
+        ],
       ),
     );
+  }
+}
+
+class _SliverHeaderDelegate extends SliverPersistentHeaderDelegate {
+  final Widget child;
+
+  _SliverHeaderDelegate({required this.child});
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    return child;
+  }
+
+  @override
+  double get maxExtent => 80.0; // The height of your "Recent Activity" bar
+
+  @override
+  double get minExtent => 80.0; // Same as max to keep it a constant size
+
+  @override
+  bool shouldRebuild(covariant _SliverHeaderDelegate oldDelegate) {
+    return false;
   }
 }

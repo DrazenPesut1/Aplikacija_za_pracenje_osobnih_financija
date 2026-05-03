@@ -48,6 +48,20 @@ def get_categories(db: db_dependency, authorization: Annotated[str, Header()]):
 
     return categories
 
+@router.get("/categories/{category_id}", response_model=CategoryResponse)
+def get_category(category_id: str, db: db_dependency, authorization: Annotated[str, Header()]):
+    token = authorization.split(" ")[1]
+    user = supabase.auth.get_user(token)
+    user_id = user.user.id
+
+    category = db.query(models.Category).filter(models.Category.id == category_id, models.Category.user_id == user_id).first()
+
+    if not category:
+            raise HTTPException(status_code=404, detail="Category not found")
+    
+    db.delete(category)
+    db.commit()
+
 @router.delete("/categories/{category_id}")
 def delete_categories(category_id: str, db: db_dependency, authorization: Annotated[str, Header()]):
     token = authorization.split(" ")[1]

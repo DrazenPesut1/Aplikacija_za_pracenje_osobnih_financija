@@ -33,6 +33,17 @@ class CategoriesController {
     }
   }
 
+  Future<Map<String, dynamic>> getCategory(String id) async {
+    final response = await ApiClient.get("/categories/$id");
+
+    if (response.statusCode != 200) {
+      throw Exception(jsonDecode(response.body)['detail'] ?? 'Something went wrong');
+    } else {
+      debugPrint("GET categories / SUCCESS");
+      return jsonDecode(response.body);
+    }
+  }
+
   Future<void> deleteCategory({required String id}) async {
     final response = await ApiClient.delete('/categories/$id');
 

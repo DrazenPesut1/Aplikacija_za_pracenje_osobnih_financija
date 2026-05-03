@@ -3,6 +3,7 @@ from sqlalchemy import Column, String, DateTime, Integer, Float, ForeignKey, Tab
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
 from app.database import Base
+from datetime import datetime, timezone
 
 class User(Base):
     __tablename__ = "users"
@@ -29,6 +30,7 @@ class FinancialAccount(Base):
     account_type = Column(String, nullable=False)
 
     owner = relationship("User", back_populates="financial_accounts")
+    transactions = relationship("Transaction", back_populates="account")
 
 class Category(Base):
     __tablename__ = "categories"
@@ -41,3 +43,19 @@ class Category(Base):
     category_type = Column(String, nullable=False)
 
     owner = relationship("User", back_populates="categories")
+    transactions = relationship("Transaction", back_populates="category", cascade="all, delete-orphan")
+
+class Transaction(Base):
+    __tablename__ = "transactions"
+
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    user_id = Column(String, ForeignKey("users.id"), nullable=False)
+    amount = Column(Float, nullable=False)
+    description = Column(String, nullable=True)
+    date = Column(DateTime(timezone=True), default=datetime.now(timezone.utc))
+
+    category_id = Column(String, ForeignKey("categories.id"), nullable=False)
+    account_id = Column(String, ForeignKey("financial_accounts.id"), nullable=False)
+
+    category = relationship("Category", back_populates="transactions")
+    account = relationship("FinancialAccount", back_populates="transactions")
