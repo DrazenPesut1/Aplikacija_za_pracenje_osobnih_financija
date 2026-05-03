@@ -102,8 +102,7 @@ Android emulatori pruženi od strane Android Studia se koriste za razvoj i testi
 
 
 
-<img width="816" height="767" alt="image" src="https://github.com/user-attachments/assets/7627464b-8372-4670-8298-75dfffd8208b" />
-
+<img width="569" height="552" alt="image" src="https://github.com/user-attachments/assets/a973ae42-bab7-42a0-a07b-83e1f6cbecca" />
 
 
 ## Tijek projekta
@@ -114,4 +113,5 @@ Android emulatori pruženi od strane Android Studia se koriste za razvoj i testi
 - 12.4. - dodane UD operacije za financijske račune
 - 13.4. - uređeno sučelje, dodane kategorije
 - 17.4. - dodane CRUD operacije za kategorije
+- 30.4. - dodane CRUD operacije za transakcije
 
