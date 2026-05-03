@@ -23,6 +23,7 @@ dependencies:
   flutter_colorpicker: ^1.1.0
   collection: ^1.19.1
   flutter_slidable: ^4.0.3
+  calendar_date_picker2: ^2.0.1
 
 dev_dependencies:
   flutter_test:

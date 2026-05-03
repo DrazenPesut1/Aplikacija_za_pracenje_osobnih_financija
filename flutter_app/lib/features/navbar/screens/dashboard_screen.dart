@@ -9,6 +9,7 @@ import 'package:app/features/categories/categories_controller.dart';
 import 'package:app/features/transactions/enums/TransactionPeriod.dart';
 import 'package:app/features/transactions/transactions_controller.dart';
 import 'package:app/features/transactions/widgets/AddTransactionModal.dart';
+import 'package:app/features/transactions/widgets/CalendarModal.dart';
 import 'package:app/features/transactions/widgets/MyTransaction.dart';
 import 'package:app/routes/route.dart';
 import 'package:auto_route/annotations.dart';
@@ -16,6 +17,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:intl/intl.dart';
 
 @RoutePage()
 class DashboardScreen extends StatefulWidget {
@@ -33,7 +35,8 @@ class DashboardScreenState extends State<DashboardScreen> {
   double totalExpenses = 650.44;
   double totalIncome = 1300;
 
-  TransactionPeriod _currentPeriod = TransactionPeriod.month;
+  TransactionPeriod _selectedPeriod = TransactionPeriod.month;
+  List<DateTime?> _selectedRange = [];
 
   List<Map<String, dynamic>> _transactions = [];
 
@@ -85,63 +88,30 @@ class DashboardScreenState extends State<DashboardScreen> {
     ).then((_) => {_handleGetTransactions()});
   }
 
-  Widget _buildFilterPresets() {
-    final List<String> periods = [
-      "Today",
-      "Yesterday",
-      "This Week",
-      "This Month",
-      "Custom",
-    ];
-    return Wrap(
-      spacing: 8,
-      children: periods
-          .map(
-            (period) => ChoiceChip(
-              label: Text(period),
-              selected: _currentPeriod == period,
-              onSelected: (bool selected) {
-                // Handle selection logic
-              },
-            ),
-          )
-          .toList(),
-    );
-  }
-
-  void _showCalendarModal(BuildContext context) {
-    showGeneralDialog(
+  void _showCalendarModal(BuildContext context) async {
+    final Map<String, dynamic>?
+    result = await showGeneralDialog<Map<String, dynamic>>(
       context: context,
       barrierDismissible: true,
       barrierLabel: "DateFilterModal",
-      barrierColor: Colors.black54, // Dims the background to make the sheet pop
+      barrierColor: Colors.black54,
       transitionDuration: const Duration(milliseconds: 300),
       pageBuilder: (context, anim1, anim2) => const SizedBox.shrink(),
       transitionBuilder: (context, anim1, anim2, child) {
-        // 1. Define the slide animation
         return SlideTransition(
-          position:
-              Tween<Offset>(
-                begin: const Offset(0, -1), // Starts hidden above the app bar
-                end: const Offset(0, 0), // Slides down to sit at the top
-              ).animate(
-                CurvedAnimation(
-                  parent: anim1,
-                  curve: Curves.easeOutCubic, // Makes the stop feel "soft"
-                ),
-              ),
+          position: Tween<Offset>(
+            begin: const Offset(0, -1),
+            end: const Offset(0, 0),
+          ).animate(CurvedAnimation(parent: anim1, curve: Curves.easeOutCubic)),
           child: Align(
             alignment: Alignment.topCenter,
             child: Material(
-              elevation:
-                  8, // Adds a shadow so it looks like it's over the content
+              elevation: 8,
               borderRadius: const BorderRadius.vertical(
                 bottom: Radius.circular(25),
               ),
               clipBehavior: Clip.antiAlias,
               child: Container(
-                // 2. Padding the top helps if you aren't using a custom AppBar
-                // This ensures the content doesn't hide behind the physical AppBar area
                 padding: EdgeInsets.only(
                   top: MediaQuery.of(context).padding.top + kToolbarHeight,
                   left: 20,
@@ -152,21 +122,9 @@ class DashboardScreenState extends State<DashboardScreen> {
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surface,
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text(
-                      "Select Period",
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    _buildFilterPresets(), // Your chips (Today, Week, etc.)
-                    const SizedBox(height: 20),
-                    // ... Calendar or Apply Button ...
-                  ],
+                child: CalendarModal(
+                  initialPeriod: _selectedPeriod,
+                  initialRange: _selectedRange,
                 ),
               ),
             ),
@@ -174,6 +132,147 @@ class DashboardScreenState extends State<DashboardScreen> {
         );
       },
     );
+
+    if (result != null) {
+      setState(() {
+        _selectedPeriod = result['period'];
+        _selectedRange = result['range'];
+      });
+
+      // Optional: Call your function to refresh the Chart and List
+      // _updateFinanceData();
+    }
+  }
+
+  String _getFormattedRange() {
+    if (_selectedRange.length < 2 || _selectedRange[1] == null) {
+      return AppFormatters.date(_selectedRange[0]!);
+    }
+
+    return "${AppFormatters.date(_selectedRange[0]!)} - ${AppFormatters.date(_selectedRange[1]!)}";
+  }
+
+
+  //* Filter Previous Date
+  void _filterRangePrevious() {
+    if (_selectedPeriod == TransactionPeriod.today) {
+      setState(() {
+        _selectedPeriod = TransactionPeriod.yesterday;
+        _selectedRange = [
+          _selectedRange[0]!.subtract(const Duration(days: 1)),
+          null,
+        ];
+      });
+    } else if (_selectedPeriod == TransactionPeriod.yesterday) {
+      setState(() {
+        _selectedPeriod = TransactionPeriod.custom;
+        _selectedRange = [
+          _selectedRange[0]!.subtract(const Duration(days: 1)),
+          null,
+        ];
+      });
+    } else if (_selectedPeriod == TransactionPeriod.week) {
+      setState(() {
+        _selectedPeriod = TransactionPeriod.week;
+        _selectedRange = [
+          _selectedRange[0]!.subtract(const Duration(days: 7)),
+          _selectedRange[1]!.subtract(const Duration(days: 7)),
+        ];
+      });
+    } else if (_selectedPeriod == TransactionPeriod.month) {
+      setState(() {
+        _selectedPeriod = TransactionPeriod.month;
+        _selectedRange = [
+          DateTime(_selectedRange[0]!.year, _selectedRange[0]!.month - 1, 1),
+          DateTime(_selectedRange[0]!.year, _selectedRange[0]!.month, 0),
+        ];
+      });
+    } else if (_selectedPeriod == TransactionPeriod.year){
+      setState(() {
+        _selectedPeriod = TransactionPeriod.year;
+        _selectedRange = [
+          DateTime(_selectedRange[0]!.year - 1, 1, 1),
+          DateTime(_selectedRange[0]!.year - 1, 12, 31),
+        ];
+      });
+    } else if (_selectedPeriod == TransactionPeriod.custom){
+      late Duration gap;
+
+      if (_selectedRange[1] != null){
+        gap = _selectedRange[0]!.difference(_selectedRange[1]!);
+      } else {
+        gap = const Duration(days: 1);
+      }
+
+      setState(() {
+        _selectedPeriod = TransactionPeriod.custom;
+        _selectedRange = [
+          _selectedRange[0]!.subtract(gap),
+          _selectedRange[1] != null ? _selectedRange[1]!.subtract(gap) : _selectedRange[1] = null,
+        ];
+      });
+    }
+  }
+
+  //* Filter Next Date
+  void _filterRangeNext() {
+    if (_selectedPeriod == TransactionPeriod.today) {
+      setState(() {
+        _selectedPeriod = TransactionPeriod.custom;
+        _selectedRange = [
+          _selectedRange[0]!.add(const Duration(days: 1)),
+          null,
+        ];
+      });
+    } else if (_selectedPeriod == TransactionPeriod.yesterday) {
+      setState(() {
+        _selectedPeriod = TransactionPeriod.today;
+        _selectedRange = [
+          _selectedRange[0]!.add(const Duration(days: 1)),
+          null,
+        ];
+      });
+    } else if (_selectedPeriod == TransactionPeriod.week) {
+      setState(() {
+        _selectedPeriod = TransactionPeriod.week;
+        _selectedRange = [
+          _selectedRange[0]!.add(const Duration(days: 7)),
+          _selectedRange[1]!.add(const Duration(days: 7)),
+        ];
+      });
+    } else if (_selectedPeriod == TransactionPeriod.month) {
+      setState(() {
+        _selectedPeriod = TransactionPeriod.month;
+        _selectedRange = [
+          DateTime(_selectedRange[0]!.year, _selectedRange[0]!.month + 1, 1),
+          DateTime(_selectedRange[0]!.year, _selectedRange[0]!.month + 2, 0),
+        ];
+      });
+    } else if (_selectedPeriod == TransactionPeriod.year){
+      setState(() {
+        _selectedPeriod = TransactionPeriod.year;
+        _selectedRange = [
+          DateTime(_selectedRange[0]!.year + 1, 1, 1),
+          DateTime(_selectedRange[0]!.year + 1, 12, 31),
+        ];
+      });
+    } else if (_selectedPeriod == TransactionPeriod.custom){
+      late Duration gap;
+
+      if (_selectedRange[1] != null){
+        gap = _selectedRange[0]!.difference(_selectedRange[1]!);
+      } else {
+        gap = const Duration(days: 1);
+      }
+
+      setState(() {
+        _selectedPeriod = TransactionPeriod.custom;
+        _selectedRange = [
+          _selectedRange[0]!.add(gap),
+          _selectedRange[1] != null ? _selectedRange[1]!.add(gap) : _selectedRange[1] = null,
+        ];
+      });
+    }
   }
 
   Future<void> _handleGetTransactions() async {
@@ -193,6 +292,9 @@ class DashboardScreenState extends State<DashboardScreen> {
     super.initState();
     _handleGetUserData();
     _handleGetTransactions();
+
+    final now = DateTime.now();
+    _selectedRange = [DateTime(now.year, now.month, 1), now];
   }
 
   @override
@@ -319,7 +421,7 @@ class DashboardScreenState extends State<DashboardScreen> {
           },
         ),
         title: Text(
-          "April 2026",
+          "Dashboard",
           style: TextStyle(
             fontFamily: AppFont.font,
             fontSize: 16.0,
@@ -347,6 +449,39 @@ class DashboardScreenState extends State<DashboardScreen> {
             padding: const EdgeInsets.only(right: 15.0),
           ),
         ],
+        bottom: PreferredSize(
+          preferredSize: Size.fromHeight(40),
+          child: Padding(
+            padding: const EdgeInsets.only(
+              bottom: 10.0,
+              right: 15.0,
+              left: 15.0,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                IconButton(
+                  onPressed: _filterRangePrevious,
+                  icon: Icon(Iconsax.arrow_left_3),
+                  iconSize: 20,
+                ),
+                Text(
+                  _getFormattedRange(),
+                  style: TextStyle(
+                    fontFamily: AppFont.font,
+                    fontSize: 16.0,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                IconButton(
+                  onPressed: _filterRangeNext,
+                  icon: Icon(Iconsax.arrow_right_2),
+                  iconSize: 20,
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
       body: CustomScrollView(
         slivers: [

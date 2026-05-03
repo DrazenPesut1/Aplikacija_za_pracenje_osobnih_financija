@@ -16,4 +16,8 @@ class AppFormatters {
       decimalDigits: 2,
     ).format(amount);
   }
+
+  static String date(DateTime datetime) {
+    return DateFormat.yMMMd('en_US').format(datetime);
+  }
 }

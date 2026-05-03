@@ -11,6 +11,7 @@ ThemeData lightMode = ThemeData(
   appBarTheme: const AppBarTheme(
     surfaceTintColor: Colors.transparent,
     elevation: 0,
+    scrolledUnderElevation: 0,
     backgroundColor: Color.fromRGBO(251, 249, 248, 1),
   )
 );
