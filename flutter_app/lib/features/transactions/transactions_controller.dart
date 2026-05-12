@@ -8,39 +8,84 @@ class TransactionsController {
     required String description,
     required DateTime date,
     required String categoryId,
-    required String accountId
+    required String accountId,
   }) async {
     final response = await ApiClient.post("/transactions", {
-      "amount" : amount,
-      "description" : description,
-      "date" : date.toIso8601String(),
-      "category_id" : categoryId,
-      "account_id" : accountId
+      "amount": amount,
+      "description": description,
+      "date": date.toUtc().toIso8601String(),
+      "category_id": categoryId,
+      "account_id": accountId,
     });
 
     if (response.statusCode != 200) {
-      throw Exception(jsonDecode(response.body)['detail'] ?? 'Something went wrong');
+      throw Exception(
+        jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+      );
     } else {
       debugPrint("POST transaction / SUCCESS");
     }
   }
 
-  Future<List<Map<String, dynamic>>> getTransactions() async {
-    final response = await ApiClient.get("/transactions");
+  Future<List<Map<String, dynamic>>> getTransactions({
+    required DateTime startDate,
+    required DateTime endDate,
+  }) async {
+    final Map<String, String> queryParams = {};
+
+    queryParams['start_date'] = startDate.toIso8601String().split('T')[0];
+    queryParams['end_date'] = endDate.toIso8601String().split('T')[0];
+    
+    final uri = Uri(
+      path: "/transactions",
+      queryParameters: queryParams,
+    ).toString();
+
+    final response = await ApiClient.get(uri);
 
     if (response.statusCode != 200) {
-      throw Exception(jsonDecode(response.body)['detail'] ?? 'Something went wrong');
+      throw Exception(
+        jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+      );
     } else {
-      debugPrint("GET transactions / SUCCESS");
+      debugPrint("GET transactions / SUCCESS for range: $uri");
       return List<Map<String, dynamic>>.from(jsonDecode(response.body));
+    }
+  }
+
+  Future<Map<String, dynamic>> getFinancialSummary({
+    required DateTime startDate,
+    required DateTime endDate, 
+  }) async {
+    final Map<String, String> queryParams = {};
+
+    queryParams['start_date'] = startDate.toIso8601String().split('T')[0];
+    queryParams['end_date'] = endDate.toIso8601String().split('T')[0];
+    
+    final uri = Uri(
+      path: "/transactions/summary",
+      queryParameters: queryParams,
+    ).toString();
+
+    final response = await ApiClient.get(uri);
+
+    if (response.statusCode != 200) {
+      throw Exception(
+        jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+      );
+    } else {
+      debugPrint("GET summary / SUCCESS: $uri");
+      return jsonDecode(response.body);
     }
   }
 
   Future<void> deleteTransaction({required String id}) async {
     final response = await ApiClient.delete('/transactions/$id');
 
-    if(response.statusCode != 200) {
-      throw Exception(jsonDecode(response.body)['detail'] ?? 'Something went wrong');
+    if (response.statusCode != 200) {
+      throw Exception(
+        jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+      );
     } else {
       debugPrint("DELETE transaction $id / SUCCESS");
     }

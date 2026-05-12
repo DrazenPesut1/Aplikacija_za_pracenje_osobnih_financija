@@ -6,11 +6,13 @@ import 'package:app/features/auth/screens/ca_email_screen_2.dart';
 import 'package:app/features/auth/screens/ca_password_screen_3.dart';
 import 'package:app/features/auth/screens/ca_username_screen_1.dart';
 import 'package:app/features/auth/screens/loading_screen.dart';
+import 'package:app/features/categories/screens/category_details.dart';
 import 'package:app/features/navbar/screens/analytics_screen.dart';
 import 'package:app/features/navbar/screens/categories_screen.dart';
 import 'package:app/features/navbar/screens/dashboard_screen.dart';
 import 'package:app/features/navbar/screens/wallet_screen.dart';
 import 'package:app/features/navbar/navbar_screen.dart';
+import 'package:app/features/transactions/screens/transaction_details_screen.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:app/features/auth/screens/welcome_screen.dart';
 import 'package:app/features/auth/screens/sign_in_screen.dart';
@@ -45,5 +47,7 @@ class AppRouter extends RootStackRouter {
         AutoRoute(page: WalletRoute.page),
       ],
     ),
+    AutoRoute(page: TransactionDetailsRoute.page),
+    AutoRoute(page: CategoryDetailsRoute.page),
   ];
 }

@@ -16,6 +16,7 @@ class User(Base):
 
     financial_accounts = relationship("FinancialAccount", back_populates="owner")
     categories = relationship("Category", back_populates="owner")
+    monthly_budgets = relationship("MonthlyBudget", back_populates="owner")
 
 class FinancialAccount(Base):
     __tablename__ = "financial_accounts"
@@ -59,3 +60,13 @@ class Transaction(Base):
 
     category = relationship("Category", back_populates="transactions")
     account = relationship("FinancialAccount", back_populates="transactions")
+
+class MonthlyBudget(Base):
+    __tablename__ = "monthly_budgets"
+
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    user_id = Column(String, ForeignKey("users.id"), nullable=False)
+    limit = Column(Float, nullable=False)
+    month = Column(DateTime(timezone=True), default=datetime.now(timezone.utc))
+
+    owner = relationship("User", back_populates="monthly_budgets")

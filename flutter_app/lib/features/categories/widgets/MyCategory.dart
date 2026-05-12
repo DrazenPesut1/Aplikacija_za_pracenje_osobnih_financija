@@ -7,14 +7,12 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 class MyCategory extends StatefulWidget {
   final String name;
   final IconData icon;
-  final double amount;
   final String categoryType;
 
   const MyCategory({
     super.key,
     required this.name,
     required this.icon,
-    required this.amount,
     required this.categoryType,
   });
 
@@ -37,17 +35,11 @@ class MyCategoryState extends State<MyCategory> {
             color: Colors.grey.shade900,
           ),
         ),
-        trailing: Text(
-        widget.categoryType == "expense"
-            ? "- ${AppFormatters.currency(widget.amount)}"
-            : "+ ${AppFormatters.currency(widget.amount)}",
-        style: TextStyle(
-          fontFamily: AppFont.font,
-          fontSize: 14.0,
-          fontWeight: FontWeight.bold,
-          color: widget.categoryType == "expense" ? Colors.red : Colors.green,
+        trailing: Icon(
+          Iconsax.arrow_square_left,
+          color: Colors.blue.shade600,
+          size: 24,
         ),
-      ),
         tileColor: Colors.grey.shade200,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadiusGeometry.circular(16.0),

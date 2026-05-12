@@ -182,6 +182,55 @@ class CategoriesRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [CategoryDetails]
+class CategoryDetailsRoute extends PageRouteInfo<CategoryDetailsArgs> {
+  CategoryDetailsRoute({
+    Key? key,
+    required Map<String, dynamic> data,
+    List<PageRouteInfo>? children,
+  }) : super(
+         CategoryDetailsRoute.name,
+         args: CategoryDetailsArgs(key: key, data: data),
+         initialChildren: children,
+       );
+
+  static const String name = 'CategoryDetailsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<CategoryDetailsArgs>();
+      return CategoryDetails(key: args.key, data: args.data);
+    },
+  );
+}
+
+class CategoryDetailsArgs {
+  const CategoryDetailsArgs({this.key, required this.data});
+
+  final Key? key;
+
+  final Map<String, dynamic> data;
+
+  @override
+  String toString() {
+    return 'CategoryDetailsArgs{key: $key, data: $data}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! CategoryDetailsArgs) return false;
+    return key == other.key &&
+        const MapEquality<String, dynamic>().equals(data, other.data);
+  }
+
+  @override
+  int get hashCode =>
+      key.hashCode ^ const MapEquality<String, dynamic>().hash(data);
+}
+
+/// generated route for
 /// [DashboardScreen]
 class DashboardRoute extends PageRouteInfo<void> {
   const DashboardRoute({List<PageRouteInfo>? children})
@@ -292,6 +341,56 @@ class SignInRoute extends PageRouteInfo<void> {
       return const SignInScreen();
     },
   );
+}
+
+/// generated route for
+/// [TransactionDetailsScreen]
+class TransactionDetailsRoute
+    extends PageRouteInfo<TransactionDetailsRouteArgs> {
+  TransactionDetailsRoute({
+    Key? key,
+    required Map<String, dynamic> data,
+    List<PageRouteInfo>? children,
+  }) : super(
+         TransactionDetailsRoute.name,
+         args: TransactionDetailsRouteArgs(key: key, data: data),
+         initialChildren: children,
+       );
+
+  static const String name = 'TransactionDetailsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<TransactionDetailsRouteArgs>();
+      return TransactionDetailsScreen(key: args.key, data: args.data);
+    },
+  );
+}
+
+class TransactionDetailsRouteArgs {
+  const TransactionDetailsRouteArgs({this.key, required this.data});
+
+  final Key? key;
+
+  final Map<String, dynamic> data;
+
+  @override
+  String toString() {
+    return 'TransactionDetailsRouteArgs{key: $key, data: $data}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! TransactionDetailsRouteArgs) return false;
+    return key == other.key &&
+        const MapEquality<String, dynamic>().equals(data, other.data);
+  }
+
+  @override
+  int get hashCode =>
+      key.hashCode ^ const MapEquality<String, dynamic>().hash(data);
 }
 
 /// generated route for

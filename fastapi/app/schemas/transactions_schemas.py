@@ -14,7 +14,14 @@ class TransactionResponse(BaseModel):
     amount: float
     description: Optional[str] = None
     date: datetime
-    category_id: str
-    account_id: str
+    category_name: str
+    category_type: str
+    category_icon: str
+    account_name: str
 
     model_config = {"from_attributes": True}
+
+class FinancialSummary(BaseModel):
+    total_balance: float
+    total_expenses: float
+    total_income: float

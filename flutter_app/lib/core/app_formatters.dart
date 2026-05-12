@@ -18,6 +18,6 @@ class AppFormatters {
   }
 
   static String date(DateTime datetime) {
-    return DateFormat.yMMMd('en_US').format(datetime);
+    return DateFormat.yMMMd('en_US').format(datetime.toLocal());
   }
 }

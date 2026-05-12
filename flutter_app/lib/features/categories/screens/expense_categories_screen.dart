@@ -2,6 +2,8 @@ import 'package:app/core/app_converters.dart';
 import 'package:app/core/widgets/my_button.dart';
 import 'package:app/features/categories/widgets/MyCategory.dart';
 import 'package:app/features/categories/categories_controller.dart';
+import 'package:app/routes/route.dart';
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -160,7 +162,7 @@ class ExpenseCategoriesScreenState extends State<ExpenseCategoriesScreen> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(15.0, 5.0, 15.0, 20.0),
+      padding: const EdgeInsets.fromLTRB(15.0, 5.0, 15.0, 0),
       child: Column(
         children: [
           _expenseCategories.isEmpty
@@ -177,7 +179,9 @@ class ExpenseCategoriesScreenState extends State<ExpenseCategoriesScreen> {
                           motion: const ScrollMotion(),
                           children: [
                             SlidableAction(
-                              onPressed: (_) {},
+                              onPressed: (_) {
+                                context.router.push(CategoryDetailsRoute(data: category));
+                              },
                               backgroundColor: Colors.green.shade600,
                               foregroundColor: Colors.white,
                               icon: Iconsax.more,
@@ -208,7 +212,6 @@ class ExpenseCategoriesScreenState extends State<ExpenseCategoriesScreen> {
                           icon: AppConverters.categoryIconFromString(
                             category["icon"],
                           ),
-                          amount: 0,
                           categoryType: category["category_type"],
                         ),
                       );

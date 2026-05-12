@@ -220,7 +220,6 @@ class IncomeCategoriesScreenState extends State<IncomeCategoriesScreen> {
                           icon: AppConverters.categoryIconFromString(
                             category["icon"],
                           ),
-                          amount: 0,
                           categoryType: category["category_type"],
                         ),
                       );

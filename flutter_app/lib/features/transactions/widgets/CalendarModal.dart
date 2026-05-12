@@ -8,7 +8,7 @@ import 'package:intl/intl.dart';
 
 class CalendarModal extends StatefulWidget {
   final TransactionPeriod initialPeriod;
-  final List<DateTime?> initialRange;
+  final List<DateTime> initialRange;
 
   const CalendarModal({
     super.key,
@@ -22,7 +22,7 @@ class CalendarModal extends StatefulWidget {
 
 class CalendarModalState extends State<CalendarModal> {
   late TransactionPeriod _selectedPeriod;
-  late List<DateTime?> _selectedRange;
+  late List<DateTime> _selectedRange;
 
   @override
   void initState() {
@@ -32,14 +32,17 @@ class CalendarModalState extends State<CalendarModal> {
     _updateRangeFromPreset(_selectedPeriod);
   }
 
-  //* Format Selected Range 
+  //* Format Selected Range
 
   String _getFormattedRange() {
-    if (_selectedRange.length < 2 || _selectedRange[1] == null) {
-      return AppFormatters.date(_selectedRange[0]!);
+    String start = AppFormatters.date(_selectedRange[0]);
+
+    if (_selectedRange.length > 1) {
+      String end = AppFormatters.date(_selectedRange[1]);
+      return "$start - $end";
     }
 
-    return "${AppFormatters.date(_selectedRange[0]!)} - ${AppFormatters.date(_selectedRange[1]!)}";
+    return "$start - $start";
   }
 
   //* Format Selected Range From Preset
@@ -49,11 +52,11 @@ class CalendarModalState extends State<CalendarModal> {
       _selectedPeriod = period;
       switch (period) {
         case TransactionPeriod.today:
-          _selectedRange = [now, null];
+          _selectedRange = [now, now];
           break;
         case TransactionPeriod.yesterday:
           final yesterday = now.subtract(const Duration(days: 1));
-          _selectedRange = [yesterday, null];
+          _selectedRange = [yesterday, yesterday];
           break;
         case TransactionPeriod.week:
           _selectedRange = [now.subtract(const Duration(days: 7)), now];
@@ -94,8 +97,8 @@ class CalendarModalState extends State<CalendarModal> {
               dragDevices: {
                 PointerDeviceKind.mouse,
                 PointerDeviceKind.trackpad,
-                PointerDeviceKind.touch
-              }
+                PointerDeviceKind.touch,
+              },
             ),
             child: ListView(
               scrollDirection: Axis.horizontal,
@@ -123,6 +126,7 @@ class CalendarModalState extends State<CalendarModal> {
           ),
           value: _selectedRange,
           onValueChanged: (dates) {
+            debugPrint(dates.toString());
             setState(() {
               _selectedRange = dates;
               _selectedPeriod = TransactionPeriod.custom;
@@ -138,12 +142,21 @@ class CalendarModalState extends State<CalendarModal> {
           height: 50,
           child: ElevatedButton(
             onPressed: () {
+              List<DateTime> finalRange = List.from(_selectedRange);
+
+              if (finalRange.length == 1){
+                finalRange.add(finalRange[0]);
+              }
+
+
               Navigator.pop(context, {
                 'period': _selectedPeriod,
-                'range': _selectedRange,
+                'range': finalRange,
               });
 
-              debugPrint("{'period': $_selectedPeriod,'range': $_selectedRange,}");
+              debugPrint(
+                "{'period': $_selectedPeriod,'range': $finalRange,}",
+              );
             },
             child: const Text(
               "Apply Filter",

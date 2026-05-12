@@ -1,9 +1,15 @@
+// ignore_for_file: non_constant_identifier_names
+
 import 'package:app/core/app_converters.dart';
 import 'package:app/core/app_font.dart';
 import 'package:app/core/app_formatters.dart';
+import 'package:app/core/app_themes.dart';
+import 'package:app/features/drawer_actions/monthly_budgets/budgets_controller.dart';
+import 'package:app/features/drawer_actions/monthly_budgets/screens/set_monthly_budget_screen.dart';
+import 'package:app/features/drawer_actions/widgets/MyDrawerButton.dart';
 import 'package:app/core/widgets/my_action_button.dart';
 import 'package:app/features/accounts/financial/financial_account_controller.dart';
-import 'package:app/features/accounts/financial/widgets/MyDateDetails.dart';
+import 'package:app/core/widgets/MyDateDetails.dart';
 import 'package:app/features/auth/auth_controller.dart';
 import 'package:app/features/categories/categories_controller.dart';
 import 'package:app/features/transactions/enums/TransactionPeriod.dart';
@@ -11,13 +17,15 @@ import 'package:app/features/transactions/transactions_controller.dart';
 import 'package:app/features/transactions/widgets/AddTransactionModal.dart';
 import 'package:app/features/transactions/widgets/CalendarModal.dart';
 import 'package:app/features/transactions/widgets/MyTransaction.dart';
+import 'package:app/features/transactions/widgets/NetFlowLineChart.dart';
 import 'package:app/routes/route.dart';
-import 'package:auto_route/annotations.dart';
 import 'package:auto_route/auto_route.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:intl/intl.dart';
+import 'package:percent_indicator/linear_percent_indicator.dart';
 
 @RoutePage()
 class DashboardScreen extends StatefulWidget {
@@ -31,17 +39,21 @@ class DashboardScreenState extends State<DashboardScreen> {
   String username = "...";
   String email = "...";
 
-  double totalBalance = 1892.55;
-  double totalExpenses = 650.44;
-  double totalIncome = 1300;
+  double totalBalance = 0.0;
+  double totalExpenses = 0.0;
+  double currentMonthlyExpenses = 0.0;
+  double totalIncome = 0.0;
+  double monthlyBudget = 0.0;
 
   TransactionPeriod _selectedPeriod = TransactionPeriod.month;
-  List<DateTime?> _selectedRange = [];
+  List<DateTime> _selectedRange = [];
 
   List<Map<String, dynamic>> _transactions = [];
+  bool _isLoading = false;
 
   final _authController = AuthController();
   final _transactionsController = TransactionsController();
+  final _budgetsController = BudgetsController();
 
   Future<void> _handleSignOut() async {
     final router = context.router;
@@ -85,10 +97,19 @@ class DashboardScreenState extends State<DashboardScreen> {
         ),
       ),
       builder: (context) => AddTransactionModal(),
-    ).then((_) => {_handleGetTransactions()});
+    ).then(
+      (_) => {
+        _handleGetTransactions(
+          start_date: _selectedRange[0],
+          end_date: _selectedRange[1],
+        ),
+
+        _resetDashBoardData(),
+      },
+    );
   }
 
-  void _showCalendarModal(BuildContext context) async {
+  Future<void> _showCalendarModal(BuildContext context) async {
     final Map<String, dynamic>?
     result = await showGeneralDialog<Map<String, dynamic>>(
       context: context,
@@ -139,166 +160,235 @@ class DashboardScreenState extends State<DashboardScreen> {
         _selectedRange = result['range'];
       });
 
-      // Optional: Call your function to refresh the Chart and List
-      // _updateFinanceData();
+      await _handleGetTransactions(
+        start_date: _selectedRange[0],
+        end_date: _selectedRange[1],
+      );
+
+      await _handleGetFinancialSummary(
+        startDate: _selectedRange[0],
+        endDate: _selectedRange[1],
+      );
     }
   }
 
   String _getFormattedRange() {
-    if (_selectedRange.length < 2 || _selectedRange[1] == null) {
-      return AppFormatters.date(_selectedRange[0]!);
+    String start = AppFormatters.date(_selectedRange[0]);
+
+    if (_selectedRange.length > 1) {
+      String end = AppFormatters.date(_selectedRange[1]);
+      return "$start - $end";
     }
 
-    return "${AppFormatters.date(_selectedRange[0]!)} - ${AppFormatters.date(_selectedRange[1]!)}";
+    return "$start - $start";
   }
 
-
   //* Filter Previous Date
-  void _filterRangePrevious() {
-    if (_selectedPeriod == TransactionPeriod.today) {
-      setState(() {
+  Future<void> _filterRangePrevious() async {
+    if (_isLoading) return;
+
+    setState(() {
+      if (_selectedPeriod == TransactionPeriod.today) {
         _selectedPeriod = TransactionPeriod.yesterday;
         _selectedRange = [
-          _selectedRange[0]!.subtract(const Duration(days: 1)),
-          null,
+          _selectedRange[0].subtract(const Duration(days: 1)),
+          _selectedRange[0].subtract(const Duration(days: 1)),
         ];
-      });
-    } else if (_selectedPeriod == TransactionPeriod.yesterday) {
-      setState(() {
+      } else if (_selectedPeriod == TransactionPeriod.yesterday) {
         _selectedPeriod = TransactionPeriod.custom;
         _selectedRange = [
-          _selectedRange[0]!.subtract(const Duration(days: 1)),
-          null,
+          _selectedRange[0].subtract(const Duration(days: 1)),
+          _selectedRange[0].subtract(const Duration(days: 1)),
         ];
-      });
-    } else if (_selectedPeriod == TransactionPeriod.week) {
-      setState(() {
-        _selectedPeriod = TransactionPeriod.week;
+      } else if (_selectedPeriod == TransactionPeriod.week) {
         _selectedRange = [
-          _selectedRange[0]!.subtract(const Duration(days: 7)),
-          _selectedRange[1]!.subtract(const Duration(days: 7)),
+          _selectedRange[0].subtract(const Duration(days: 8)),
+          _selectedRange[1].subtract(const Duration(days: 8)),
         ];
-      });
-    } else if (_selectedPeriod == TransactionPeriod.month) {
-      setState(() {
-        _selectedPeriod = TransactionPeriod.month;
+      } else if (_selectedPeriod == TransactionPeriod.month) {
         _selectedRange = [
-          DateTime(_selectedRange[0]!.year, _selectedRange[0]!.month - 1, 1),
-          DateTime(_selectedRange[0]!.year, _selectedRange[0]!.month, 0),
+          DateTime(_selectedRange[0].year, _selectedRange[0].month - 1, 1),
+          DateTime(_selectedRange[0].year, _selectedRange[0].month, 0),
         ];
-      });
-    } else if (_selectedPeriod == TransactionPeriod.year){
-      setState(() {
-        _selectedPeriod = TransactionPeriod.year;
+      } else if (_selectedPeriod == TransactionPeriod.year) {
         _selectedRange = [
-          DateTime(_selectedRange[0]!.year - 1, 1, 1),
-          DateTime(_selectedRange[0]!.year - 1, 12, 31),
+          DateTime(_selectedRange[0].year - 1, 1, 1),
+          DateTime(_selectedRange[0].year - 1, 12, 31),
         ];
-      });
-    } else if (_selectedPeriod == TransactionPeriod.custom){
-      late Duration gap;
+      } else if (_selectedPeriod == TransactionPeriod.custom) {
+        final int daySpan =
+            _selectedRange[1].difference(_selectedRange[0]).inDays + 1;
+        final Duration offset = Duration(days: daySpan);
 
-      if (_selectedRange[1] != null){
-        gap = _selectedRange[0]!.difference(_selectedRange[1]!);
-      } else {
-        gap = const Duration(days: 1);
+        _selectedRange = [
+          _selectedRange[0].subtract(offset),
+          _selectedRange[1].subtract(offset),
+        ];
       }
+    });
 
-      setState(() {
-        _selectedPeriod = TransactionPeriod.custom;
-        _selectedRange = [
-          _selectedRange[0]!.subtract(gap),
-          _selectedRange[1] != null ? _selectedRange[1]!.subtract(gap) : _selectedRange[1] = null,
-        ];
-      });
-    }
+    await _handleGetTransactions(
+      start_date: _selectedRange[0],
+      end_date: _selectedRange[1],
+    );
+
+    await _handleGetFinancialSummary(
+      startDate: _selectedRange[0],
+      endDate: _selectedRange[1],
+    );
   }
 
   //* Filter Next Date
-  void _filterRangeNext() {
-    if (_selectedPeriod == TransactionPeriod.today) {
-      setState(() {
-        _selectedPeriod = TransactionPeriod.custom;
-        _selectedRange = [
-          _selectedRange[0]!.add(const Duration(days: 1)),
-          null,
-        ];
-      });
-    } else if (_selectedPeriod == TransactionPeriod.yesterday) {
-      setState(() {
-        _selectedPeriod = TransactionPeriod.today;
-        _selectedRange = [
-          _selectedRange[0]!.add(const Duration(days: 1)),
-          null,
-        ];
-      });
-    } else if (_selectedPeriod == TransactionPeriod.week) {
-      setState(() {
-        _selectedPeriod = TransactionPeriod.week;
-        _selectedRange = [
-          _selectedRange[0]!.add(const Duration(days: 7)),
-          _selectedRange[1]!.add(const Duration(days: 7)),
-        ];
-      });
-    } else if (_selectedPeriod == TransactionPeriod.month) {
-      setState(() {
-        _selectedPeriod = TransactionPeriod.month;
-        _selectedRange = [
-          DateTime(_selectedRange[0]!.year, _selectedRange[0]!.month + 1, 1),
-          DateTime(_selectedRange[0]!.year, _selectedRange[0]!.month + 2, 0),
-        ];
-      });
-    } else if (_selectedPeriod == TransactionPeriod.year){
-      setState(() {
-        _selectedPeriod = TransactionPeriod.year;
-        _selectedRange = [
-          DateTime(_selectedRange[0]!.year + 1, 1, 1),
-          DateTime(_selectedRange[0]!.year + 1, 12, 31),
-        ];
-      });
-    } else if (_selectedPeriod == TransactionPeriod.custom){
-      late Duration gap;
-
-      if (_selectedRange[1] != null){
-        gap = _selectedRange[0]!.difference(_selectedRange[1]!);
-      } else {
-        gap = const Duration(days: 1);
-      }
-
-      setState(() {
-        _selectedPeriod = TransactionPeriod.custom;
-        _selectedRange = [
-          _selectedRange[0]!.add(gap),
-          _selectedRange[1] != null ? _selectedRange[1]!.add(gap) : _selectedRange[1] = null,
-        ];
-      });
-    }
-  }
-
-  Future<void> _handleGetTransactions() async {
-    final response = await _transactionsController.getTransactions();
+  Future<void> _filterRangeNext() async {
+    if (_isLoading) return;
 
     setState(() {
-      _transactions = response;
+      if (_selectedPeriod == TransactionPeriod.today) {
+        _selectedPeriod = TransactionPeriod.custom;
+        _selectedRange = [
+          _selectedRange[0].add(const Duration(days: 1)),
+          _selectedRange[0].add(const Duration(days: 1)),
+        ];
+      } else if (_selectedPeriod == TransactionPeriod.yesterday) {
+        _selectedPeriod = TransactionPeriod.today;
+        _selectedRange = [
+          _selectedRange[0].add(const Duration(days: 1)),
+          _selectedRange[0].add(const Duration(days: 1)),
+        ];
+      } else if (_selectedPeriod == TransactionPeriod.week) {
+        _selectedRange = [
+          _selectedRange[0].add(const Duration(days: 8)),
+          _selectedRange[1].add(const Duration(days: 8)),
+        ];
+      } else if (_selectedPeriod == TransactionPeriod.month) {
+        _selectedRange = [
+          DateTime(_selectedRange[0].year, _selectedRange[0].month + 1, 1),
+          DateTime(_selectedRange[0].year, _selectedRange[0].month + 2, 0),
+        ];
+      } else if (_selectedPeriod == TransactionPeriod.year) {
+        _selectedRange = [
+          DateTime(_selectedRange[0].year + 1, 1, 1),
+          DateTime(_selectedRange[0].year + 1, 12, 31),
+        ];
+      } else if (_selectedPeriod == TransactionPeriod.custom) {
+        final int daySpan =
+            _selectedRange[1].difference(_selectedRange[0]).inDays + 1;
+        final Duration offset = Duration(days: daySpan);
+
+        _selectedRange = [
+          _selectedRange[0].add(offset),
+          _selectedRange[1].add(offset),
+        ];
+      }
     });
+
+    await _handleGetTransactions(
+      start_date: _selectedRange[0],
+      end_date: _selectedRange[1],
+    );
+
+    await _handleGetFinancialSummary(
+      startDate: _selectedRange[0],
+      endDate: _selectedRange[1],
+    );
+  }
+
+  Future<void> _handleGetTransactions({
+    required DateTime start_date,
+    required DateTime end_date,
+  }) async {
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      final response = await _transactionsController.getTransactions(
+        startDate: start_date,
+        endDate: end_date,
+      );
+
+      if (mounted) {
+        setState(() {
+          _transactions = response;
+        });
+      }
+    } catch (e) {
+      debugPrint(e.toString());
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
   }
 
   Future<void> _handleDeleteTransaction({required String id}) async {
     await _transactionsController.deleteTransaction(id: id);
   }
 
+  Future<void> _handleGetFinancialSummary({
+    required DateTime startDate,
+    required DateTime endDate,
+  }) async {
+    final response = await _transactionsController.getFinancialSummary(
+      startDate: startDate,
+      endDate: endDate,
+    );
+
+    debugPrint(response.toString());
+
+    setState(() {
+      totalBalance = response["total_balance"].toDouble();
+      totalExpenses = response["total_expenses"].toDouble();
+      totalIncome = response["total_income"].toDouble();
+    });
+  }
+
+  Future<void> _handleGetMonthlyBudget({required DateTime month}) async {
+    final data = await _budgetsController.getMonthlyBudget(month: month);
+
+    if (mounted) {
+      setState(() {
+        monthlyBudget = data["limit"];
+        currentMonthlyExpenses = data["total_spent"];
+      });
+    }
+  }
+
+  Future<void> _resetDashBoardData() async {
+    await _handleGetFinancialSummary(
+      startDate: _selectedRange[0],
+      endDate: _selectedRange[1],
+    );
+    await _handleGetMonthlyBudget(month: DateTime.now());
+  }
+
   @override
   void initState() {
     super.initState();
-    _handleGetUserData();
-    _handleGetTransactions();
 
     final now = DateTime.now();
     _selectedRange = [DateTime(now.year, now.month, 1), now];
+
+    _handleGetUserData();
+    _handleGetTransactions(
+      start_date: _selectedRange[0],
+      end_date: _selectedRange[1],
+    );
+    _resetDashBoardData();
   }
 
   @override
   Widget build(BuildContext context) {
+    double percentage = 0.0;
+
+    if (monthlyBudget > 0.0) {
+      percentage = (currentMonthlyExpenses / monthlyBudget).clamp(0.0, 1.0);
+    }
+
+    int textPercentage = (percentage * 100).round();
+
     return Scaffold(
       drawer: Drawer(
         shape: RoundedRectangleBorder(
@@ -333,7 +423,7 @@ class DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
 
-              SizedBox(height: 5.0),
+              const SizedBox(height: 5.0),
 
               Text(
                 email,
@@ -344,59 +434,38 @@ class DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
 
+              const SizedBox(height: 20),
+
+              //* Set Monthly Budget
+              SetMonthlyBudgetScreen(
+                onBudgetChanged: () async {
+                  await _handleGetMonthlyBudget(month: DateTime.now());
+                },
+              ),
+
+              //* Export Data to .csv file
+              MyDrawerButton(
+                label: "Export To .csv File",
+                icon: Iconsax.chart_1,
+                onTap: () {},
+              ),
+
               Spacer(),
 
               //* Settings button
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 5.0),
-                child: ListTile(
-                  leading: Icon(
-                    Icons.settings,
-                    color: Theme.of(context).colorScheme.primary,
-                    size: 24,
-                  ),
-                  title: Text(
-                    "Settings",
-                    style: TextStyle(
-                      fontFamily: AppFont.font,
-                      fontSize: 16.0,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                  ),
-                  tileColor: Colors.grey.shade200,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadiusGeometry.circular(16.0),
-                  ),
-                ),
+              MyDrawerButton(
+                label: "Settings",
+                icon: Iconsax.setting_2,
+                onTap: () {},
               ),
 
               //* Signout button
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 5.0),
-                child: InkWell(
-                  onTap: () async {
-                    _handleSignOut();
-                  },
-                  child: ListTile(
-                    leading: Icon(
-                      Icons.logout_rounded,
-                      color: Theme.of(context).colorScheme.primary,
-                      size: 24,
-                    ),
-                    title: Text(
-                      "Sign out",
-                      style: TextStyle(
-                        fontFamily: AppFont.font,
-                        fontSize: 16.0,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                    ),
-                    tileColor: Colors.grey.shade200,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadiusGeometry.circular(16.0),
-                    ),
-                  ),
-                ),
+              MyDrawerButton(
+                label: "Sign out",
+                icon: Iconsax.logout,
+                onTap: () async {
+                  await _handleSignOut();
+                },
               ),
             ],
           ),
@@ -611,8 +680,73 @@ class DashboardScreenState extends State<DashboardScreen> {
                     ],
                   ),
 
-                  //TODO CASH FLOW GRAPH
-                  SizedBox(height: 20),
+                  const SizedBox(height: 10),
+
+                  //* Monthly budget progress bar
+                  Container(
+                    height: 100,
+                    padding: EdgeInsets.all(15),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                    child: Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              "Monthly Budget",
+                              style: TextStyle(
+                                fontFamily: AppFont.font,
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: Theme.of(context).colorScheme.surface,
+                              ),
+                            ),
+                            Text(
+                              "${AppFormatters.currency(currentMonthlyExpenses)} / ${AppFormatters.currency(monthlyBudget)}",
+                              style: TextStyle(
+                                fontFamily: AppFont.font,
+                                fontSize: 14,
+                                color: Theme.of(context).colorScheme.surface,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12.0),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: LinearPercentIndicator(
+                                animation: true,
+                                lineHeight: 30.0,
+                                animationDuration: 800,
+                                percent: percentage,
+                                barRadius: const Radius.circular(10.0),
+                                progressColor: Colors.blue.shade300,
+                                backgroundColor: Colors.grey.shade200,
+                                padding: EdgeInsets.zero,
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.only(left: 10.0),
+                              child: Text(
+                                "$textPercentage%",
+                                style: TextStyle(
+                                  fontFamily: AppFont.font,
+                                  fontSize: 14,
+                                  color: Theme.of(context).colorScheme.surface,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
 
                   //* Action Buttons
                   Row(
@@ -670,24 +804,27 @@ class DashboardScreenState extends State<DashboardScreen> {
                     children: [
                       const SizedBox(height: 10.0),
 
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          "Recent Activity",
-                          style: TextStyle(
-                            fontFamily: AppFont.font,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            "Recent Activity",
+                            style: TextStyle(
+                              fontFamily: AppFont.font,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
-                        ),
-                      ),
-
-                      const SizedBox(height: 10.0),
-
-                      MyDateDetails(
-                        dateMonth: "Apr",
-                        dateDay: "08",
-                        dateYear: "2026",
+                          Text(
+                            "View All",
+                            style: TextStyle(
+                              fontFamily: AppFont.font,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.grey.shade600
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -697,30 +834,65 @@ class DashboardScreenState extends State<DashboardScreen> {
           ),
 
           //* Sliver 3 - Transactions list
-          _transactions.isEmpty
+          _isLoading
+              ? const SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              : _transactions.isEmpty
               ? const SliverFillRemaining(
                   hasScrollBody: false,
                   child: Center(child: Text("No transactions")),
                 )
               : SliverPadding(
-                  padding: EdgeInsetsGeometry.symmetric(horizontal: 15.0),
+                  padding: const EdgeInsets.symmetric(horizontal: 15.0),
                   sliver: SliverList(
                     delegate: SliverChildBuilderDelegate((context, index) {
                       final transaction = _transactions[index];
+                      final currentDateTime = DateTime.parse(
+                        transaction["date"],
+                      ).toLocal();
+
+                      //* MyDateDetails header logic
+                      bool showDateHeader = false;
+                      if (index == 0) {
+                        showDateHeader = true;
+                      } else {
+                        final prevDate = DateTime.parse(
+                          _transactions[index - 1]["date"],
+                        ).toLocal();
+                        if (currentDateTime.year != prevDate.year ||
+                            currentDateTime.month != prevDate.month ||
+                            currentDateTime.day != prevDate.day) {
+                          showDateHeader = true;
+                        }
+                      }
+
                       return Column(
                         children: [
+                          if (showDateHeader) ...[
+                            const SizedBox(height: 10),
+                            MyDateDetails(date: currentDateTime),
+                            const SizedBox(height: 15),
+                          ],
+
                           Slidable(
                             endActionPane: ActionPane(
                               motion: const ScrollMotion(),
                               children: [
                                 SlidableAction(
-                                  onPressed: (_) {},
+                                  onPressed: (_) {
+                                    context.router.push(
+                                      TransactionDetailsRoute(
+                                        data: transaction,
+                                      ),
+                                    );
+                                  },
                                   backgroundColor: Colors.green.shade600,
                                   foregroundColor: Colors.white,
                                   icon: Iconsax.more,
                                   label: 'Details',
                                   borderRadius: BorderRadius.circular(16.0),
-                                  padding: EdgeInsets.zero,
                                 ),
                                 SlidableAction(
                                   onPressed: (_) async {
@@ -730,13 +902,13 @@ class DashboardScreenState extends State<DashboardScreen> {
                                     setState(() {
                                       _transactions.removeAt(index);
                                     });
+                                    _resetDashBoardData();
                                   },
                                   backgroundColor: Colors.red.shade600,
                                   foregroundColor: Colors.white,
                                   icon: Iconsax.trash,
                                   label: 'Delete',
                                   borderRadius: BorderRadius.circular(16.0),
-                                  padding: EdgeInsets.zero,
                                 ),
                               ],
                             ),
@@ -756,6 +928,7 @@ class DashboardScreenState extends State<DashboardScreen> {
                             ),
                           ),
 
+                          //* Spacing between items
                           if (index != _transactions.length - 1)
                             const SizedBox(height: 12),
                         ],
@@ -784,10 +957,10 @@ class _SliverHeaderDelegate extends SliverPersistentHeaderDelegate {
   }
 
   @override
-  double get maxExtent => 80.0; // The height of your "Recent Activity" bar
+  double get maxExtent => 40.0;
 
   @override
-  double get minExtent => 80.0; // Same as max to keep it a constant size
+  double get minExtent => 40.0;
 
   @override
   bool shouldRebuild(covariant _SliverHeaderDelegate oldDelegate) {

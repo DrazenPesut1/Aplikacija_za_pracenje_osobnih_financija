@@ -1,13 +1,15 @@
 import 'package:app/core/app_font.dart';
+import 'package:app/core/app_formatters.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 class MyDateDetails extends StatefulWidget {
-  final String dateDay;
-  final String dateMonth;
-  final String dateYear;
+  final DateTime date;
 
-  const MyDateDetails({super.key, required this.dateDay, required this.dateMonth, required this.dateYear});
+  const MyDateDetails({
+    super.key,
+    required this.date,
+  });
 
   @override
   State<MyDateDetails> createState() => _MyDateDetailsState();
@@ -29,7 +31,7 @@ class _MyDateDetailsState extends State<MyDateDetails> {
             ),
             child: Center(
               child: Text(
-                "${widget.dateMonth} ${widget.dateDay}, ${widget.dateYear}",
+                AppFormatters.date(widget.date),
                 style: TextStyle(
                   fontFamily: AppFont.font,
                   fontSize: 12.0,
@@ -38,7 +40,9 @@ class _MyDateDetailsState extends State<MyDateDetails> {
               ),
             ),
           ),
-          Expanded(child: Divider(color: Theme.of(context).colorScheme.primary)),
+          Expanded(
+            child: Divider(color: Theme.of(context).colorScheme.primary),
+          ),
           Container(
             height: 20,
             width: 20,

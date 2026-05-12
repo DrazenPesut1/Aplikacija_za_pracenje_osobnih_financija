@@ -7,7 +7,7 @@ import 'package:app/features/accounts/financial/financial_account_controller.dar
 import 'package:app/features/accounts/financial/widgets/MyAccountCard.dart';
 import 'package:app/features/accounts/financial/widgets/MyAccountCash.dart';
 import 'package:app/features/accounts/financial/widgets/MyAddAccountButton.dart';
-import 'package:app/features/accounts/financial/widgets/MyDateDetails.dart';
+import 'package:app/core/widgets/MyDateDetails.dart';
 import 'package:app/routes/route.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/gestures.dart';
@@ -309,7 +309,7 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen>{
             SizedBox(height: 10.0),
 
             //* DateTime and details display
-            MyDateDetails(dateMonth: "APRIL", dateDay: "8", dateYear: "2026"),
+            
 
             SizedBox(height: 10.0),
 

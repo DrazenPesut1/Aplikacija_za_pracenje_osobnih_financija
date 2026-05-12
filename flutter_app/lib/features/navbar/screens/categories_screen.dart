@@ -16,6 +16,8 @@ class _CategoriesScreenState extends State<CategoriesScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
 
+  List<DateTime> _selectedRange = [];
+
   @override
   void initState() {
     super.initState();
