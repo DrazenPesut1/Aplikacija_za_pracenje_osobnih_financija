@@ -10,3 +10,8 @@ class MonthlyBudgetResponse(BaseModel):
     total_spent: float
 
     model_config = {"from_attributes": True}
+
+class CategoryMonthlyBudgetRequest(BaseModel):
+    category_id: str
+    limit: float
+    month: datetime

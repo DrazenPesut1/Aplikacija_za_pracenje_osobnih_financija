@@ -98,10 +98,14 @@ class ExpenseCategoriesScreenState extends State<ExpenseCategoriesScreen> {
                     runSpacing: 10,
                     children: [
                       Iconsax.coffee,
-                      Iconsax.tag,
-                      Iconsax.hospital,
+                      Iconsax.car,
+                      Iconsax.health,
                       Iconsax.bill,
                       Iconsax.shopping_cart,
+                      Iconsax.game,
+                      Iconsax.bag,
+                      Iconsax.people,
+                      Iconsax.pet
                     ].map((icon) {
                       final isSelected = selectedIcon == icon;
                       return GestureDetector(
@@ -179,8 +183,10 @@ class ExpenseCategoriesScreenState extends State<ExpenseCategoriesScreen> {
                           motion: const ScrollMotion(),
                           children: [
                             SlidableAction(
-                              onPressed: (_) {
+                              onPressed: (_) async  {
                                 context.router.push(CategoryDetailsRoute(data: category));
+
+                                await _handleGetCategories();
                               },
                               backgroundColor: Colors.green.shade600,
                               foregroundColor: Colors.white,

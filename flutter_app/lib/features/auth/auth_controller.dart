@@ -5,7 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
 class AuthController {
-  static const String baseUrl = 'http://localhost:8000';
+  static const String baseUrl = 'http://172.19.234.196:8000';
   final _secureStorage = const FlutterSecureStorage();
 
   //* Create Account

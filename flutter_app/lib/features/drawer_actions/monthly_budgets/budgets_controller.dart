@@ -44,4 +44,21 @@ class BudgetsController {
       return jsonDecode(response.body);
     }
   }
+
+  Future<void> addCategoryBudget({
+    required String categoryId,
+    required double limit
+  }) async {
+    final response = await ApiClient.put("/budgets/categories/$categoryId", {
+      "limit" : limit
+    });
+
+    if (response.statusCode != 200) {
+      throw Exception(
+        jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+      );
+    } else {
+      debugPrint("PUT category budget successfully");
+    }
+  }
 }

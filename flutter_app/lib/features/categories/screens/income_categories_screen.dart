@@ -4,6 +4,8 @@ import 'package:app/core/app_font.dart';
 import 'package:app/core/widgets/my_button.dart';
 import 'package:app/features/categories/widgets/MyCategory.dart';
 import 'package:app/features/categories/categories_controller.dart';
+import 'package:app/routes/route.dart';
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -94,10 +96,10 @@ class IncomeCategoriesScreenState extends State<IncomeCategoriesScreen> {
                     runSpacing: 10,
                     children:
                         [
-                              Iconsax.coffee,
-                              Iconsax.tag,
-                              Iconsax.hospital,
-                              Iconsax.bill,
+                              Iconsax.money_recive,
+                              Iconsax.people,
+                              Iconsax.gift,
+                              Iconsax.receipt_discount,
                             ]
                             .map(
                               (icon) => GestureDetector(
@@ -189,7 +191,11 @@ class IncomeCategoriesScreenState extends State<IncomeCategoriesScreen> {
                           motion: const ScrollMotion(),
                           children: [
                             SlidableAction(
-                              onPressed: (_) {},
+                              onPressed: (_) async  {
+                                context.router.push(CategoryDetailsRoute(data: category));
+
+                                await _handleGetCategories();
+                              },
                               backgroundColor: Colors.green.shade600,
                               foregroundColor: Colors.white,
                               icon: Iconsax.more,

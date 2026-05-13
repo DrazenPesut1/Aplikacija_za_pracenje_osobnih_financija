@@ -5,7 +5,7 @@ from sqlalchemy import extract, func
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app import models
-from app.schemas.budget_schemas import MonthlyBudgetRequest, MonthlyBudgetResponse
+from app.schemas.budget_schemas import MonthlyBudgetRequest, MonthlyBudgetResponse, CategoryMonthlyBudgetRequest
 from app.exceptions import supabaseError, not_found
 from supabase import create_client
 from dotenv import load_dotenv
@@ -79,6 +79,26 @@ def get_monthly_budget(month: datetime, db: db_dependency, authorization: Annota
         "total_spent": abs(total_spent), 
     }
 
+@router.put("/categories/{category_id}")
+def update_category_budget(category_id: str, data: dict, db: db_dependency, authorization: Annotated[str, Header()]):
+    token = authorization.split(" ")[1]
+    user = supabase.auth.get_user(token)
+    user_id = user.user.id
+
+    category = db.query(models.Category).filter(
+        models.Category.id == category_id, 
+        models.Category.user_id == user_id
+    ).first()
+
+    if not category:
+        raise HTTPException(status_code=404, detail="Category not found")
+
+    category.budget = data["limit"]
+    
+    db.commit()
+    db.refresh(category)
+
+    return {"message": "Category budget updated successfully"}
 
 
     

@@ -1,5 +1,6 @@
 from typing import Annotated
 from fastapi import APIRouter, Depends, Header
+from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app import models
@@ -66,7 +67,8 @@ def signIn(data: SignInRequest):
 
         return {"access_token" : response.session.access_token}
     except Exception as e:
-        supabaseError(e)
+        print(f"Supabase Auth Error: {str(e)}") # This shows in your laptop terminal
+        return JSONResponse(status_code=400, content={"message": str(e)})
 
 @router.get("/me")
 def get_user(db: db_dependency, authorization: Annotated[str, Header()]):

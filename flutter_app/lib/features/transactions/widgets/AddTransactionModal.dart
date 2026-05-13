@@ -113,7 +113,7 @@ class AddTransactionModalState extends State<AddTransactionModal> {
         left: 20,
         right: 20,
         top: 20,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+        bottom: 15,
       ),
       child: _isLoading
           ? const Center(child: CircularProgressIndicator())

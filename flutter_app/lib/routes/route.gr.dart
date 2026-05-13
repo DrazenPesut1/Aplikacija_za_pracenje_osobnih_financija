@@ -182,15 +182,15 @@ class CategoriesRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [CategoryDetails]
-class CategoryDetailsRoute extends PageRouteInfo<CategoryDetailsArgs> {
+/// [CategoryDetailsScreen]
+class CategoryDetailsRoute extends PageRouteInfo<CategoryDetailsRouteArgs> {
   CategoryDetailsRoute({
     Key? key,
     required Map<String, dynamic> data,
     List<PageRouteInfo>? children,
   }) : super(
          CategoryDetailsRoute.name,
-         args: CategoryDetailsArgs(key: key, data: data),
+         args: CategoryDetailsRouteArgs(key: key, data: data),
          initialChildren: children,
        );
 
@@ -199,14 +199,14 @@ class CategoryDetailsRoute extends PageRouteInfo<CategoryDetailsArgs> {
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      final args = data.argsAs<CategoryDetailsArgs>();
-      return CategoryDetails(key: args.key, data: args.data);
+      final args = data.argsAs<CategoryDetailsRouteArgs>();
+      return CategoryDetailsScreen(key: args.key, data: args.data);
     },
   );
 }
 
-class CategoryDetailsArgs {
-  const CategoryDetailsArgs({this.key, required this.data});
+class CategoryDetailsRouteArgs {
+  const CategoryDetailsRouteArgs({this.key, required this.data});
 
   final Key? key;
 
@@ -214,13 +214,13 @@ class CategoryDetailsArgs {
 
   @override
   String toString() {
-    return 'CategoryDetailsArgs{key: $key, data: $data}';
+    return 'CategoryDetailsRouteArgs{key: $key, data: $data}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    if (other is! CategoryDetailsArgs) return false;
+    if (other is! CategoryDetailsRouteArgs) return false;
     return key == other.key &&
         const MapEquality<String, dynamic>().equals(data, other.data);
   }

@@ -1,9 +1,11 @@
+from datetime import datetime
 from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app import models
-from app.schemas.categories_schemas import CategoryRequest, CategoryResponse
+from app.schemas.categories_schemas import CategoryRequest, CategoryResponse, EditCategoryRequest, CategoryDetailResponse
 from app.exceptions import supabaseError
 from supabase import create_client
 from dotenv import load_dotenv
@@ -48,8 +50,55 @@ def get_categories(db: db_dependency, authorization: Annotated[str, Header()]):
 
     return categories
 
-@router.get("/categories/{category_id}", response_model=CategoryResponse)
+@router.get("/categories/{category_id}", response_model=CategoryDetailResponse)
 def get_category(category_id: str, db: db_dependency, authorization: Annotated[str, Header()]):
+    token = authorization.split(" ")[1]
+    user = supabase.auth.get_user(token)
+    user_id = user.user.id
+
+    category = db.query(models.Category).filter(
+        models.Category.id == category_id, 
+        models.Category.user_id == user_id
+    ).first()
+
+    if not category:
+        raise HTTPException(status_code=404, detail="Category not found")
+    
+    month_start = datetime.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    
+    spent = db.query(func.sum(models.Transaction.amount)).filter(
+        models.Transaction.category_id == category_id,
+        models.Transaction.date >= month_start
+    ).scalar() or 0.0
+    
+    category.total_spent = spent 
+
+    return category
+
+@router.get("/categories/summary/{category_id}")
+def get_category_summary(category_id: str, start_date: str, end_date: str, db: db_dependency, authorization: Annotated[str, Header()]):
+    token = authorization.split(" ")[1]
+    user = supabase.auth.get_user(token)
+    user_id = user.user.id
+
+    query = db.query(models.Transaction).filter(
+        models.Transaction.user_id == user_id,
+        models.Transaction.category_id == category_id
+    )
+
+    if start_date:
+        query = query.filter(func.date(models.Transaction.date) >= start_date)
+    if end_date:
+        query = query.filter(func.date(models.Transaction.date) <= end_date)
+
+    transactions = query.all()
+
+    total_amount = sum(t.amount for t in transactions)
+
+    return {"total_amount" : total_amount}
+
+@router.put("/categories/{category_id}")
+def update_category(category_id: str, data: EditCategoryRequest,db: db_dependency, authorization: Annotated[str, Header()]):
     token = authorization.split(" ")[1]
     user = supabase.auth.get_user(token)
     user_id = user.user.id
@@ -59,8 +108,13 @@ def get_category(category_id: str, db: db_dependency, authorization: Annotated[s
     if not category:
             raise HTTPException(status_code=404, detail="Category not found")
     
-    db.delete(category)
+    category.name = data.name
+    category.icon = data.icon
+    category.category_type = data.category_type
+
     db.commit()
+
+    return {"message" : "Category updated successfully"}
 
 @router.delete("/categories/{category_id}")
 def delete_categories(category_id: str, db: db_dependency, authorization: Annotated[str, Header()]):

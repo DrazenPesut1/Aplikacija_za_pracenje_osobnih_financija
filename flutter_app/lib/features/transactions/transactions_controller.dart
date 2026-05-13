@@ -30,11 +30,16 @@ class TransactionsController {
   Future<List<Map<String, dynamic>>> getTransactions({
     required DateTime startDate,
     required DateTime endDate,
+    String? categoryId
   }) async {
     final Map<String, String> queryParams = {};
 
     queryParams['start_date'] = startDate.toIso8601String().split('T')[0];
     queryParams['end_date'] = endDate.toIso8601String().split('T')[0];
+
+    if (categoryId != null) {
+      queryParams['category_id'] = categoryId;
+    }
     
     final uri = Uri(
       path: "/transactions",

@@ -11,23 +11,26 @@ const Map<String, FaIconData> brandIconMap = {
 };
 
 final List<IconData> categoryIcons = [
-  Iconsax.shopping_cart,
-  Iconsax.house,
-  Iconsax.car,
-  Iconsax.card,
-  Iconsax.tag,
-  Iconsax.gas_station,
+  //* Expense Categories
   Iconsax.coffee,
-  Iconsax.hospital,
-  Iconsax.mobile,
-  Iconsax.monitor,
+  Iconsax.car,
+  Iconsax.health,
+  Iconsax.bill,
+  Iconsax.shopping_cart,
   Iconsax.game,
-  Iconsax.music,
-  Iconsax.cake,
+  Iconsax.bag,
+  Iconsax.people,
+  Iconsax.pet,
+
+  //* Income Categoriese
+  Iconsax.money_recive,
+  Iconsax.people,
+  Iconsax.gift,
+  Iconsax.receipt_discount,
 ];
 
 final Map<String, IconData> categoryIconMap = {
-  for (var icon in categoryIcons) icon.codePoint.toString(): icon
+  for (var icon in categoryIcons) icon.codePoint.toString(): icon,
 };
 
 class AppConverters {

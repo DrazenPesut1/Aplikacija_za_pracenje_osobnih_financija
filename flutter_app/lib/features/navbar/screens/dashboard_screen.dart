@@ -364,6 +364,13 @@ class DashboardScreenState extends State<DashboardScreen> {
     await _handleGetMonthlyBudget(month: DateTime.now());
   }
 
+  bool _isDifferentDay(DateTime current, String otherDateStr) {
+    final other = DateTime.parse(otherDateStr).toLocal();
+    return current.year != other.year ||
+        current.month != other.month ||
+        current.day != other.day;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -796,7 +803,7 @@ class DashboardScreenState extends State<DashboardScreen> {
           SliverPadding(
             padding: EdgeInsetsGeometry.symmetric(horizontal: 15.0),
             sliver: SliverPersistentHeader(
-              pinned: true, // This is the magic line
+              pinned: true, 
               delegate: _SliverHeaderDelegate(
                 child: Container(
                   color: Theme.of(context).colorScheme.surface,
@@ -821,7 +828,7 @@ class DashboardScreenState extends State<DashboardScreen> {
                               fontFamily: AppFont.font,
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: Colors.grey.shade600
+                              color: Colors.grey.shade600,
                             ),
                           ),
                         ],
@@ -855,16 +862,28 @@ class DashboardScreenState extends State<DashboardScreen> {
 
                       //* MyDateDetails header logic
                       bool showDateHeader = false;
-                      if (index == 0) {
+                      int transactionsCount =0; // The count we want to find
+
+                      if (index == 0 ||
+                          _isDifferentDay(
+                            currentDateTime,
+                            _transactions[index - 1]["date"],
+                          )) {
                         showDateHeader = true;
-                      } else {
-                        final prevDate = DateTime.parse(
-                          _transactions[index - 1]["date"],
-                        ).toLocal();
-                        if (currentDateTime.year != prevDate.year ||
-                            currentDateTime.month != prevDate.month ||
-                            currentDateTime.day != prevDate.day) {
-                          showDateHeader = true;
+
+                        // COUNTING LOGIC: Loop forward from the current index
+                        for (int i = index; i < _transactions.length; i++) {
+                          DateTime.parse(
+                            _transactions[i]["date"],
+                          ).toLocal();
+                          if (!_isDifferentDay(
+                            currentDateTime,
+                            _transactions[i]["date"],
+                          )) {
+                            transactionsCount++;
+                          } else {
+                            break; // Stop counting once we hit a different day
+                          }
                         }
                       }
 
@@ -872,7 +891,10 @@ class DashboardScreenState extends State<DashboardScreen> {
                         children: [
                           if (showDateHeader) ...[
                             const SizedBox(height: 10),
-                            MyDateDetails(date: currentDateTime),
+                            MyDateDetails(
+                              date: currentDateTime,
+                              transactionCount: transactionsCount,
+                            ),
                             const SizedBox(height: 15),
                           ],
 

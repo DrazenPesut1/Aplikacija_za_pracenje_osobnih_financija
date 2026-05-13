@@ -6,7 +6,7 @@ import 'package:app/features/auth/screens/ca_email_screen_2.dart';
 import 'package:app/features/auth/screens/ca_password_screen_3.dart';
 import 'package:app/features/auth/screens/ca_username_screen_1.dart';
 import 'package:app/features/auth/screens/loading_screen.dart';
-import 'package:app/features/categories/screens/category_details.dart';
+import 'package:app/features/categories/screens/category_details_screen.dart';
 import 'package:app/features/navbar/screens/analytics_screen.dart';
 import 'package:app/features/navbar/screens/categories_screen.dart';
 import 'package:app/features/navbar/screens/dashboard_screen.dart';

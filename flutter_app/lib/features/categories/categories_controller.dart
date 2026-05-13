@@ -44,6 +44,33 @@ class CategoriesController {
     }
   }
 
+  Future<Map<String, dynamic>> getCategoryAmountSummary({
+    required DateTime startDate,
+    required DateTime endDate,
+    required String categoryId 
+  }) async {
+    final Map<String, String> queryParams = {};
+
+    queryParams['start_date'] = startDate.toIso8601String().split('T')[0];
+    queryParams['end_date'] = endDate.toIso8601String().split('T')[0];
+    
+    final uri = Uri(
+      path: "/categories/summary/$categoryId",
+      queryParameters: queryParams,
+    ).toString();
+
+    final response = await ApiClient.get(uri);
+
+    if (response.statusCode != 200) {
+      throw Exception(
+        jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+      );
+    } else {
+      debugPrint("GET summary / SUCCESS: $uri");
+      return jsonDecode(response.body);
+    }
+  }
+
   Future<void> deleteCategory({required String id}) async {
     final response = await ApiClient.delete('/categories/$id');
 

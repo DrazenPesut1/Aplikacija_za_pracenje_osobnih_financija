@@ -15,3 +15,13 @@ class CategoryResponse(BaseModel):
     category_type: str
 
     model_config = {"from_attributes": True}
+
+class CategoryDetailResponse(CategoryResponse):
+    total_spent: float 
+
+class EditCategoryRequest(BaseModel):
+    name: str
+    icon: str
+    category_type: str
+
+    model_config = {"from_attributes": True}

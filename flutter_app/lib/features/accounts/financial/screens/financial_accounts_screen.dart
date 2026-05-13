@@ -253,9 +253,9 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen>{
 
             //* Account Cards
             SizedBox(
-              height: 160,
+              height: 180,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 25.0),
                 child: ScrollConfiguration(
                   behavior: ScrollConfiguration.of(context).copyWith(
                     dragDevices: {

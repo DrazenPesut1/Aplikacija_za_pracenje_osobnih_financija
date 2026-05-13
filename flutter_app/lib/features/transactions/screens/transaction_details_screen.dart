@@ -1,6 +1,8 @@
+import 'package:app/core/app_converters.dart';
 import 'package:app/core/app_font.dart';
 import 'package:app/core/app_formatters.dart';
 import 'package:app/core/app_themes.dart';
+import 'package:app/core/widgets/my_button.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -103,26 +105,41 @@ class TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
-
+        
                   // Category & Account
                   Row(
                     children: [
                       // Left side: Category
                       Expanded(
-                        child: Text(
-                          "${widget.data["category_name"]}",
-                          textAlign: TextAlign.end, // Aligns text TO the dot
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            Icon(
+                              AppConverters.categoryIconFromString(
+                                widget.data["category_icon"],
+                              ),
+                              size: 20,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              "${widget.data["category_name"]}", // Aligns text TO the dot
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.primary,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-
+        
                       // The Center: The Dot
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8.0,
+                        ),
                         child: Text(
                           "•",
                           style: TextStyle(
@@ -131,13 +148,13 @@ class TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                           ),
                         ),
                       ),
-
+        
                       // Right side: Account
                       Expanded(
                         child: Text(
                           "${widget.data["account_name"]}",
-                          textAlign:
-                              TextAlign.start, // Aligns text AWAY from the dot
+                          textAlign: TextAlign
+                              .start, // Aligns text AWAY from the dot
                           overflow: TextOverflow
                               .ellipsis, // Prevents long names from breaking the layout
                           style: TextStyle(
@@ -149,9 +166,9 @@ class TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                       ),
                     ],
                   ),
-
+        
                   const Spacer(),
-
+        
                   // Amount
                   Text(
                     widget.data["category_type"] == "expense"
@@ -159,34 +176,55 @@ class TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                         : "+ ${AppFormatters.currency(widget.data["amount"])}",
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 38,
+                      fontSize: 36,
                       fontWeight: FontWeight.w900,
                       color: widget.data["category_type"] == "expense"
                           ? IndicatorColors.negativeFlowColor
                           : IndicatorColors.positiveFlowColor,
                     ),
                   ),
-
+        
                   const Spacer(),
-
+        
                   // Description
-                  if (widget.data["description"] != null &&
-                      widget.data["description"].isNotEmpty)
-                    Container(
-                      width: double.maxFinite,
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.primary.withValues(alpha: 0.05),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        "${widget.data["description"]}",
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(fontStyle: FontStyle.italic),
-                      ),
-                    ),
+                  (widget.data["description"] != null &&
+                          widget.data["description"].isNotEmpty)
+                      ? Container(
+                          width: double.maxFinite,
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.primary.withValues(alpha: 0.05),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            "${widget.data["description"]}",
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontStyle: FontStyle.italic,
+                              fontFamily: AppFont.font,
+                            ),
+                          ),
+                        )
+                      : Container(
+                          width: double.maxFinite,
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.primary.withValues(alpha: 0.05),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            "No transaction description",
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontStyle: FontStyle.italic,
+                              fontFamily: AppFont.font,
+                            ),
+                          ),
+                        ),
                 ],
               ),
               Positioned(
@@ -200,7 +238,11 @@ class TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                     color: Colors.blue.shade300,
                   ),
                   child: Center(
-                    child: Icon(Iconsax.edit, size: 24, color: Colors.black),
+                    child: Icon(
+                      Iconsax.edit,
+                      size: 24,
+                      color: Colors.black,
+                    ),
                   ),
                 ),
               ),

@@ -62,12 +62,15 @@ def add_transaction(data: TransactionRequest, db: db_dependency, authorization: 
     return {"message" : "Transaction added successfully"}
 
 @router.get("/transactions", response_model=list[TransactionResponse])
-def get_transactions(start_date: str, end_date: str, db: db_dependency, authorization: Annotated[str, Header()]):
+def get_transactions(start_date: str, end_date: str, db: db_dependency, authorization: Annotated[str, Header()], category_id: Optional[str] = None):
     token = authorization.split(" ")[1]
     user = supabase.auth.get_user(token)
     user_id = user.user.id
 
     query = db.query(models.Transaction).filter(models.Transaction.user_id == user_id)
+
+    if category_id:
+        query = query.filter(models.Transaction.category_id == category_id)
 
     if start_date:
         start_dt = datetime.combine(datetime.fromisoformat(start_date), time.min)
