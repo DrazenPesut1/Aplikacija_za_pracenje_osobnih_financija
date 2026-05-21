@@ -1,5 +1,5 @@
 import 'package:app/features/drawer_actions/recurring_transactions/recurring_transactions_controller.dart';
-import 'package:app/features/drawer_actions/recurring_transactions/widgets/AddrecurringTransactionModal.dart';
+import 'package:app/features/drawer_actions/recurring_transactions/widgets/AddRecurringTransactionModal.dart';
 import 'package:app/features/drawer_actions/recurring_transactions/widgets/MyRecurringTransaction.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
