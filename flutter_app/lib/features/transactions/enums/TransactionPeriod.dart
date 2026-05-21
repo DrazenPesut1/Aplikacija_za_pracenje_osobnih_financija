@@ -1,0 +1,1 @@
+enum TransactionPeriod { today, yesterday, week, month, year, custom }
