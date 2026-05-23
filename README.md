@@ -118,3 +118,5 @@ Android emulatori pruženi od strane Android Studia se koriste za razvoj i testi
 - 10.5. - detaljni pregled transakcija i kategorija
 - 12.5. - poboljšanje pregleda kategorija
 - 20.5. - dodane ponavljajuće transakcije
+- 20.5. - dodane ponavljajuće transakcije
+- 21.5. - dodano praćenje štednji i dugovanja
