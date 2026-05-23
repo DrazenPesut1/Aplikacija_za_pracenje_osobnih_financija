@@ -1,5 +1,7 @@
+import 'package:app/features/accounts/debts/screens/debts_account_screen.dart';
 import 'package:app/features/accounts/financial/screens/add_account_screen.dart';
 import 'package:app/features/accounts/financial/screens/edit_account_screen.dart';
+import 'package:app/features/accounts/savings/screens/savings_account_screen.dart';
 import 'package:app/features/auth/auth_controller.dart';
 import 'package:app/features/auth/auth_guard.dart';
 import 'package:app/features/auth/screens/ca_email_screen_2.dart';
@@ -38,6 +40,8 @@ class AppRouter extends RootStackRouter {
     AutoRoute(page: SignInRoute.page),
     AutoRoute(page: AddAccountRoute.page),
     AutoRoute(page: EditAccountRoute.page),
+    AutoRoute(page: SavingsAccountRoute.page),
+    AutoRoute(page: DebtsAccountRoute.page),
     AutoRoute(
       page: NavBarRoute.page,
       guards: [AuthGuard(_authController)],

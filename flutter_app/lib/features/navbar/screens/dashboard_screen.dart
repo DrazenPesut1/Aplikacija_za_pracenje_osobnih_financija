@@ -460,7 +460,7 @@ class DashboardScreenState extends State<DashboardScreen> {
               MyDrawerButton(
                 label: "Recurring Transactions",
                 icon: Iconsax.calendar_tick,
-                onTap: (){
+                onTap: () {
                   context.router.push(const RecurringTransactionsRoute());
                 },
               ),
@@ -573,6 +573,10 @@ class DashboardScreenState extends State<DashboardScreen> {
             ),
           ),
         ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => _showAddTransactionModal(context),
+        child: Icon(Iconsax.receipt_add_copy, size: 24, color: Colors.white,),
       ),
       body: CustomScrollView(
         slivers: [
@@ -766,50 +770,6 @@ class DashboardScreenState extends State<DashboardScreen> {
                         ),
                       ],
                     ),
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  //* Action Buttons
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      //* Add transaction
-                      MyActionButton(
-                        onTap: () => _showAddTransactionModal(context),
-                        icon: Iconsax.add_circle,
-                        label: "Transaction",
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-
-                      //* Transfer money
-                      MyActionButton(
-                        onTap: () {},
-                        icon: Iconsax.arrow_swap_horizontal,
-                        label: "Transfer",
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-
-                      //* Scan receipt
-                      IconButton(
-                        onPressed: () {},
-                        icon: Icon(
-                          Iconsax.scan_barcode,
-                          size: 28,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                      ),
-
-                      //* Recurring transaction
-                      IconButton(
-                        onPressed: () {},
-                        icon: Icon(
-                          Iconsax.activity,
-                          size: 28,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                      ),
-                    ],
                   ),
                 ],
               ),

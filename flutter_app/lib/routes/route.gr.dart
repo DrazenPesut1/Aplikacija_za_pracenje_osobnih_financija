@@ -247,6 +247,22 @@ class DashboardRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [DebtsAccountScreen]
+class DebtsAccountRoute extends PageRouteInfo<void> {
+  const DebtsAccountRoute({List<PageRouteInfo>? children})
+    : super(DebtsAccountRoute.name, initialChildren: children);
+
+  static const String name = 'DebtsAccountRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const DebtsAccountScreen();
+    },
+  );
+}
+
+/// generated route for
 /// [EditAccountScreen]
 class EditAccountRoute extends PageRouteInfo<EditAccountRouteArgs> {
   EditAccountRoute({
@@ -339,6 +355,22 @@ class RecurringTransactionsRoute extends PageRouteInfo<void> {
     name,
     builder: (data) {
       return const RecurringTransactionsScreen();
+    },
+  );
+}
+
+/// generated route for
+/// [SavingsAccountScreen]
+class SavingsAccountRoute extends PageRouteInfo<void> {
+  const SavingsAccountRoute({List<PageRouteInfo>? children})
+    : super(SavingsAccountRoute.name, initialChildren: children);
+
+  static const String name = 'SavingsAccountRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const SavingsAccountScreen();
     },
   );
 }
