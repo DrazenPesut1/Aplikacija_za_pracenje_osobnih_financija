@@ -3,6 +3,7 @@
 import 'package:app/core/app_converters.dart';
 import 'package:app/core/app_font.dart';
 import 'package:app/core/app_formatters.dart';
+import 'package:app/core/app_sizes.dart';
 import 'package:app/core/app_themes.dart';
 import 'package:app/features/drawer_actions/monthly_budgets/budgets_controller.dart';
 import 'package:app/features/drawer_actions/monthly_budgets/screens/set_monthly_budget_screen.dart';
@@ -36,8 +37,6 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class DashboardScreenState extends State<DashboardScreen> {
-  int _dashboardRefreshCounter = 0;
-
   String username = "...";
   String email = "...";
 
@@ -56,12 +55,6 @@ class DashboardScreenState extends State<DashboardScreen> {
   final _authController = AuthController();
   final _transactionsController = TransactionsController();
   final _budgetsController = BudgetsController();
-
-  void refreshDashboard() {
-    setState(() {
-      _dashboardRefreshCounter++; // Increments the value to change the key
-    });
-  }
 
   Future<void> _handleSignOut() async {
     final router = context.router;
@@ -118,13 +111,14 @@ class DashboardScreenState extends State<DashboardScreen> {
   }
 
   Future<void> _showCalendarModal(BuildContext context) async {
+    final colors = Theme.of(context).colorScheme;
     final Map<String, dynamic>?
     result = await showGeneralDialog<Map<String, dynamic>>(
       context: context,
       barrierDismissible: true,
       barrierLabel: "DateFilterModal",
       barrierColor: Colors.black54,
-      transitionDuration: const Duration(milliseconds: 300),
+      transitionDuration: const Duration(milliseconds: 400),
       pageBuilder: (context, anim1, anim2) => const SizedBox.shrink(),
       transitionBuilder: (context, anim1, anim2, child) {
         return SlideTransition(
@@ -135,9 +129,9 @@ class DashboardScreenState extends State<DashboardScreen> {
           child: Align(
             alignment: Alignment.topCenter,
             child: Material(
-              elevation: 8,
+              elevation: 2,
               borderRadius: const BorderRadius.vertical(
-                bottom: Radius.circular(25),
+                bottom: Radius.circular(24.0),
               ),
               clipBehavior: Clip.antiAlias,
               child: Container(
@@ -149,7 +143,7 @@ class DashboardScreenState extends State<DashboardScreen> {
                 ),
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface,
+                  color: colors.surfaceContainer,
                 ),
                 child: CalendarModal(
                   initialPeriod: _selectedPeriod,
@@ -183,12 +177,12 @@ class DashboardScreenState extends State<DashboardScreen> {
   String _getFormattedRange() {
     String start = AppFormatters.date(_selectedRange[0]);
 
-    if (_selectedRange.length > 1) {
+    if (_selectedRange.length > 1 && _selectedRange[0] != _selectedRange[1]) {
       String end = AppFormatters.date(_selectedRange[1]);
       return "$start - $end";
     }
 
-    return "$start - $start";
+    return start;
   }
 
   //* Filter Previous Date
@@ -402,94 +396,99 @@ class DashboardScreenState extends State<DashboardScreen> {
 
     int textPercentage = (percentage * 100).round();
 
+    final colors = Theme.of(context).colorScheme;
+
     return Scaffold(
       drawer: Drawer(
+        backgroundColor: colors.surfaceContainer,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadiusGeometry.circular(0),
+          borderRadius: BorderRadiusGeometry.circular(16.0),
         ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 30, 20, 10),
-          child: Column(
-            children: [
-              //* Profile avatar
-              Container(
-                height: 100.0,
-                width: 100.0,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(50.0),
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.primary,
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20.0, 30.0, 20.0, 10.0),
+            child: Column(
+              children: [
+                //* Profile avatar
+                Container(
+                  height: 100.0,
+                  width: 100.0,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(50.0),
+                    border: Border.all(color: colors.onSurface),
+                  ),
+                  child: Center(child: Icon(Iconsax.profile_2user, size: 50)),
+                ),
+
+                const SizedBox(height: 16.0),
+
+                //* Username
+                Text(
+                  "@$username",
+                  style: TextStyle(
+                    fontFamily: AppFont.font,
+                    fontSize: 20.0,
+                    color: colors.onSurface,
                   ),
                 ),
-                child: Center(child: Icon(Iconsax.profile_2user, size: 50)),
-              ),
 
-              SizedBox(height: 15.0),
+                const SizedBox(height: 6.0),
 
-              //* Username
-              Text(
-                "@$username",
-                style: TextStyle(
-                  fontFamily: AppFont.font,
-                  fontSize: 20.0,
-                  color: Theme.of(context).colorScheme.primary,
+                Text(
+                  email,
+                  style: TextStyle(
+                    fontFamily: AppFont.font,
+                    fontSize: 16.0,
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
-              ),
 
-              const SizedBox(height: 5.0),
+                const SizedBox(height: 20),
 
-              Text(
-                email,
-                style: TextStyle(
-                  fontFamily: AppFont.font,
-                  fontSize: 16.0,
-                  color: Theme.of(context).colorScheme.primary,
+                //* Set Monthly Budget
+                SetMonthlyBudgetScreen(
+                  onBudgetChanged: () async {
+                    await _handleGetMonthlyBudget(month: DateTime.now());
+                  },
                 ),
-              ),
 
-              const SizedBox(height: 20),
+                //* Recurring Transactions
+                MyDrawerButton(
+                  label: "Recurring Transactions",
+                  icon: Iconsax.calendar_tick,
+                  onTap: () {
+                    context.router.push(const RecurringTransactionsRoute());
+                  },
+                ),
 
-              //* Set Monthly Budget
-              SetMonthlyBudgetScreen(
-                onBudgetChanged: () async {
-                  await _handleGetMonthlyBudget(month: DateTime.now());
-                },
-              ),
+                //* Export Data to .csv file
+                MyDrawerButton(
+                  label: "Export To .csv File",
+                  icon: Iconsax.chart_1,
+                  onTap: () {},
+                ),
 
-              //* Recurring Transactions
-              MyDrawerButton(
-                label: "Recurring Transactions",
-                icon: Iconsax.calendar_tick,
-                onTap: () {
-                  context.router.push(const RecurringTransactionsRoute());
-                },
-              ),
+                const Spacer(),
 
-              //* Export Data to .csv file
-              MyDrawerButton(
-                label: "Export To .csv File",
-                icon: Iconsax.chart_1,
-                onTap: () {},
-              ),
+                //* Settings button
+                MyDrawerButton(
+                  label: "Toggle Light Mode",
+                  icon: Iconsax.sun_1,
+                  onTap: () {},
+                ),
 
-              Spacer(),
+                //* Signout button
+                MyDrawerButton(
+                  label: "Sign out",
+                  icon: Iconsax.logout,
+                  onTap: () async {
+                    await _handleSignOut();
+                  },
+                ),
 
-              //* Settings button
-              MyDrawerButton(
-                label: "Settings",
-                icon: Iconsax.setting_2,
-                onTap: () {},
-              ),
-
-              //* Signout button
-              MyDrawerButton(
-                label: "Sign out",
-                icon: Iconsax.logout,
-                onTap: () async {
-                  await _handleSignOut();
-                },
-              ),
-            ],
+                const SizedBox(height: 24.0),
+              ],
+            ),
           ),
         ),
       ),
@@ -497,12 +496,14 @@ class DashboardScreenState extends State<DashboardScreen> {
         leading: Builder(
           builder: (context) {
             return Padding(
-              padding: const EdgeInsets.only(left: 15.0),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSizes.edgePadding,
+              ),
               child: IconButton(
                 icon: Icon(
                   Iconsax.menu_1,
                   size: 24.0,
-                  color: Theme.of(context).colorScheme.primary,
+                  color: colors.onSurfaceVariant,
                 ),
                 onPressed: () {
                   Scaffold.of(context).openDrawer();
@@ -515,7 +516,7 @@ class DashboardScreenState extends State<DashboardScreen> {
           "Dashboard",
           style: TextStyle(
             fontFamily: AppFont.font,
-            fontSize: 16.0,
+            fontSize: 20.0,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -525,28 +526,28 @@ class DashboardScreenState extends State<DashboardScreen> {
             onPressed: () => _showCalendarModal(context),
             icon: Icon(
               Iconsax.calendar,
-              color: Theme.of(context).colorScheme.primary,
-              size: 24,
+              color: colors.onSurfaceVariant,
+              size: 24.0,
             ),
-            padding: const EdgeInsets.only(right: 15.0),
+            padding: const EdgeInsets.only(right: 10.0),
           ),
           IconButton(
             onPressed: () {},
             icon: Icon(
               Iconsax.notification_copy,
-              color: Theme.of(context).colorScheme.primary,
-              size: 24,
+              color: colors.onSurfaceVariant,
+              size: 24.0,
             ),
-            padding: const EdgeInsets.only(right: 15.0),
+            padding: const EdgeInsets.only(right: AppSizes.edgePadding),
           ),
         ],
+
+        //* Calendar View
         bottom: PreferredSize(
           preferredSize: Size.fromHeight(40),
           child: Padding(
-            padding: const EdgeInsets.only(
-              bottom: 10.0,
-              right: 15.0,
-              left: 15.0,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSizes.edgePadding,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -555,19 +556,22 @@ class DashboardScreenState extends State<DashboardScreen> {
                   onPressed: _filterRangePrevious,
                   icon: Icon(Iconsax.arrow_left_3),
                   iconSize: 20,
+                  color: colors.onSurfaceVariant,
                 ),
                 Text(
                   _getFormattedRange(),
                   style: TextStyle(
                     fontFamily: AppFont.font,
-                    fontSize: 16.0,
+                    fontSize: 18.0,
                     fontWeight: FontWeight.bold,
+                    color: colors.onSurface,
                   ),
                 ),
                 IconButton(
                   onPressed: _filterRangeNext,
                   icon: Icon(Iconsax.arrow_right_2),
                   iconSize: 20,
+                  color: colors.onSurfaceVariant,
                 ),
               ],
             ),
@@ -576,145 +580,167 @@ class DashboardScreenState extends State<DashboardScreen> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showAddTransactionModal(context),
-        child: Icon(Iconsax.receipt_add_copy, size: 24, color: Colors.white,),
+        backgroundColor: colors.surfaceContainer,
+        child: Icon(
+          Iconsax.receipt_add_copy,
+          size: 24.0,
+          color: colors.onSurface,
+        ),
       ),
       body: CustomScrollView(
         slivers: [
           //* Sliver 1 - everything above Transactions List
           SliverPadding(
-            padding: EdgeInsetsGeometry.all(15),
+            padding: EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
             sliver: SliverToBoxAdapter(
               child: Column(
                 children: [
+                  const SizedBox(height: 16.0),
                   //* Total balance display
-                  ListTile(
-                    tileColor: Theme.of(context).colorScheme.primary,
-                    contentPadding: EdgeInsets.symmetric(
-                      vertical: 5,
-                      horizontal: 15,
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: colors.surfaceContainer,
+                      borderRadius: BorderRadius.circular(16.0),
                     ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadiusGeometry.circular(16.0),
-                    ),
-                    title: Text(
-                      "Total balance",
-                      style: TextStyle(
-                        fontFamily: AppFont.font,
-                        fontSize: 12.0,
-                        color: Theme.of(context).colorScheme.surface,
-                      ),
-                    ),
-                    subtitle: Text(
-                      AppFormatters.currency(totalBalance),
-                      style: TextStyle(
-                        fontFamily: AppFont.font,
-                        fontSize: 28.0,
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.surface,
-                      ),
-                    ),
-                  ),
-
-                  SizedBox(height: 10),
-
-                  //* Total income and expenses display
-                  Row(
-                    children: [
-                      //* Expenses (Spent)
-                      Expanded(
-                        child: ListTile(
-                          tileColor: Theme.of(context).colorScheme.primary,
-                          contentPadding: EdgeInsets.symmetric(
-                            vertical: 5,
-                            horizontal: 15,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadiusGeometry.circular(16.0),
-                          ),
-                          title: Row(
+                    child: Column(
+                      children: [
+                        SizedBox(
+                          height: 90,
+                          width: double.infinity,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(
-                                Iconsax.arrow_up_1,
-                                size: 24,
-                                color: Colors.red.shade600,
-                              ),
-                              SizedBox(width: 5),
                               Text(
-                                "Total spent",
+                                AppFormatters.currency(totalBalance),
                                 style: TextStyle(
                                   fontFamily: AppFont.font,
-                                  fontSize: 12.0,
-                                  color: Theme.of(context).colorScheme.surface,
+                                  fontSize: 28.0,
+                                  fontWeight: FontWeight.bold,
+                                  color: colors.onSurface,
+                                ),
+                              ),
+                              Text(
+                                "your available balance",
+                                style: TextStyle(
+                                  fontFamily: AppFont.font,
+                                  fontSize: 14.0,
+                                  color: colors.onSurfaceVariant,
                                 ),
                               ),
                             ],
                           ),
-                          subtitle: Text(
-                            AppFormatters.currency(totalExpenses),
-                            style: TextStyle(
-                              fontFamily: AppFont.font,
-                              fontSize: 16.0,
-                              fontWeight: FontWeight.bold,
-                              color: Theme.of(context).colorScheme.surface,
-                            ),
-                          ),
                         ),
-                      ),
 
-                      SizedBox(width: 10),
+                        const SizedBox(height: 12.0),
 
-                      //* Total income
-                      Expanded(
-                        child: ListTile(
-                          tileColor: Theme.of(context).colorScheme.primary,
-                          contentPadding: EdgeInsets.symmetric(
-                            vertical: 5,
-                            horizontal: 15,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadiusGeometry.circular(16.0),
-                          ),
-                          title: Row(
-                            children: [
-                              Icon(
-                                Iconsax.arrow_down,
-                                size: 24,
-                                color: Colors.green.shade600,
-                              ),
-                              SizedBox(width: 5),
-                              Text(
-                                "Total income",
-                                style: TextStyle(
-                                  fontFamily: AppFont.font,
-                                  fontSize: 12.0,
-                                  color: Theme.of(context).colorScheme.surface,
+                        Row(
+                          children: [
+                            //* Total Spent
+                            Expanded(
+                              child: Container(
+                                height: 60,
+                                decoration: BoxDecoration(
+                                  color: IndicatorColors.negativeFlowColor,
+                                  borderRadius: BorderRadius.circular(16.0),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Iconsax.arrow_up,
+                                          size: 20.0,
+                                          color: colors.onSurface,
+                                        ),
+                                        const SizedBox(width: 6.0),
+                                        Text(
+                                          "Total spent",
+                                          style: TextStyle(
+                                            fontFamily: AppFont.font,
+                                            fontSize: 14.0,
+                                            color: colors.onSurface,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    Text(
+                                      AppFormatters.currency(totalExpenses),
+                                      style: TextStyle(
+                                        fontFamily: AppFont.font,
+                                        fontSize: 18.0,
+                                        fontWeight: FontWeight.bold,
+                                        color: colors.onSurface,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                            ],
-                          ),
-                          subtitle: Text(
-                            AppFormatters.currency(totalIncome),
-                            style: TextStyle(
-                              fontFamily: AppFont.font,
-                              fontSize: 16.0,
-                              fontWeight: FontWeight.bold,
-                              color: Theme.of(context).colorScheme.surface,
                             ),
-                          ),
+                            const SizedBox(width: 10.0),
+
+                            //* Total Income
+                            Expanded(
+                              child: Container(
+                                height: 60,
+                                decoration: BoxDecoration(
+                                  color: IndicatorColors.positiveFlowColor,
+                                  borderRadius: BorderRadius.circular(16.0),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Iconsax.arrow_down_2,
+                                          size: 20.0,
+                                          color: colors.onSurface,
+                                        ),
+                                        const SizedBox(width: 6.0),
+                                        Text(
+                                          "Total income",
+                                          style: TextStyle(
+                                            fontFamily: AppFont.font,
+                                            fontSize: 14.0,
+                                            color: colors.onSurface,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    Text(
+                                      AppFormatters.currency(totalIncome),
+                                      style: TextStyle(
+                                        fontFamily: AppFont.font,
+                                        fontSize: 18.0,
+                                        fontWeight: FontWeight.bold,
+                                        color: colors.onSurface,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
 
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 16.0),
 
                   //* Monthly budget progress bar
                   Container(
                     height: 100,
-                    padding: EdgeInsets.all(15),
+                    padding: EdgeInsets.all(16.0),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      color: Theme.of(context).colorScheme.primary,
+                      borderRadius: BorderRadius.circular(16.0),
+                      color: colors.surfaceContainer,
                     ),
                     child: Column(
                       children: [
@@ -725,17 +751,17 @@ class DashboardScreenState extends State<DashboardScreen> {
                               "Monthly Budget",
                               style: TextStyle(
                                 fontFamily: AppFont.font,
-                                fontSize: 14,
+                                fontSize: 14.0,
                                 fontWeight: FontWeight.bold,
-                                color: Theme.of(context).colorScheme.surface,
+                                color: colors.onSurface,
                               ),
                             ),
                             Text(
                               "${AppFormatters.currency(currentMonthlyExpenses)} / ${AppFormatters.currency(monthlyBudget)}",
                               style: TextStyle(
                                 fontFamily: AppFont.font,
-                                fontSize: 14,
-                                color: Theme.of(context).colorScheme.surface,
+                                fontSize: 14.0,
+                                color: colors.onSurfaceVariant,
                               ),
                             ),
                           ],
@@ -747,22 +773,21 @@ class DashboardScreenState extends State<DashboardScreen> {
                               child: LinearPercentIndicator(
                                 animation: true,
                                 lineHeight: 30.0,
-                                animationDuration: 800,
+                                animationDuration: 400,
                                 percent: percentage,
-                                barRadius: const Radius.circular(10.0),
-                                progressColor: Colors.blue.shade300,
-                                backgroundColor: Colors.grey.shade200,
-                                padding: EdgeInsets.zero,
+                                barRadius: const Radius.circular(12.0),
+                                progressColor: colors.primary,
+                                backgroundColor: colors.surfaceContainerHigh,
                               ),
                             ),
                             Padding(
-                              padding: const EdgeInsets.only(left: 10.0),
+                              padding: const EdgeInsets.only(left: 6.0),
                               child: Text(
                                 "$textPercentage%",
                                 style: TextStyle(
                                   fontFamily: AppFont.font,
-                                  fontSize: 14,
-                                  color: Theme.of(context).colorScheme.surface,
+                                  fontSize: 14.0,
+                                  color: colors.onSurface,
                                 ),
                               ),
                             ),
@@ -778,15 +803,17 @@ class DashboardScreenState extends State<DashboardScreen> {
 
           //* Sliver 2 - Recent Transactions
           SliverPadding(
-            padding: EdgeInsetsGeometry.symmetric(horizontal: 15.0),
+            padding: EdgeInsetsGeometry.symmetric(
+              horizontal: AppSizes.edgePadding,
+            ),
             sliver: SliverPersistentHeader(
               pinned: true,
               delegate: _SliverHeaderDelegate(
                 child: Container(
-                  color: Theme.of(context).colorScheme.surface,
+                  color: Theme.of(context).scaffoldBackgroundColor,
                   child: Column(
                     children: [
-                      const SizedBox(height: 10.0),
+                      const SizedBox(height: 16.0),
 
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -805,7 +832,7 @@ class DashboardScreenState extends State<DashboardScreen> {
                               fontFamily: AppFont.font,
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: Colors.grey.shade600,
+                              color: colors.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -824,12 +851,34 @@ class DashboardScreenState extends State<DashboardScreen> {
                   child: Center(child: CircularProgressIndicator()),
                 )
               : _transactions.isEmpty
-              ? const SliverFillRemaining(
+              ? SliverFillRemaining(
                   hasScrollBody: false,
-                  child: Center(child: Text("No transactions")),
+                  child: Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Iconsax.receipt_copy,
+                          size: 48,
+                          color: colors.onSurface,
+                        ),
+                        const SizedBox(height: 8.0),
+                        Text(
+                          "Transactions will appear here",
+                          style: TextStyle(
+                            fontFamily: AppFont.font,
+                            fontSize: 16.0,
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 )
               : SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 15.0),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSizes.edgePadding,
+                  ),
                   sliver: SliverList(
                     delegate: SliverChildBuilderDelegate((context, index) {
                       final transaction = _transactions[index];
@@ -839,7 +888,7 @@ class DashboardScreenState extends State<DashboardScreen> {
 
                       //* MyDateDetails header logic
                       bool showDateHeader = false;
-                      int transactionsCount = 0; // The count we want to find
+                      int transactionsCount = 0;
 
                       if (index == 0 ||
                           _isDifferentDay(
@@ -848,7 +897,6 @@ class DashboardScreenState extends State<DashboardScreen> {
                           )) {
                         showDateHeader = true;
 
-                        // COUNTING LOGIC: Loop forward from the current index
                         for (int i = index; i < _transactions.length; i++) {
                           DateTime.parse(_transactions[i]["date"]).toLocal();
                           if (!_isDifferentDay(
@@ -857,7 +905,7 @@ class DashboardScreenState extends State<DashboardScreen> {
                           )) {
                             transactionsCount++;
                           } else {
-                            break; // Stop counting once we hit a different day
+                            break;
                           }
                         }
                       }
@@ -875,7 +923,7 @@ class DashboardScreenState extends State<DashboardScreen> {
 
                           Slidable(
                             endActionPane: ActionPane(
-                              motion: const ScrollMotion(),
+                              motion: const DrawerMotion(),
                               children: [
                                 SlidableAction(
                                   onPressed: (_) async {
@@ -893,11 +941,11 @@ class DashboardScreenState extends State<DashboardScreen> {
                                       );
                                     }
                                   },
-                                  backgroundColor: Colors.green.shade600,
-                                  foregroundColor: Colors.white,
-                                  icon: Iconsax.more,
+                                  backgroundColor: colors.primary,
+                                  foregroundColor: colors.onSurface,
+                                  icon: Iconsax.more_square,
                                   label: 'Details',
-                                  borderRadius: BorderRadius.circular(16.0),
+                                  borderRadius: BorderRadius.circular(16),
                                 ),
                                 SlidableAction(
                                   onPressed: (_) async {
@@ -909,8 +957,8 @@ class DashboardScreenState extends State<DashboardScreen> {
                                     });
                                     _resetDashBoardData();
                                   },
-                                  backgroundColor: Colors.red.shade600,
-                                  foregroundColor: Colors.white,
+                                  backgroundColor: IndicatorColors.negativeFlowColor,
+                                  foregroundColor: colors.onSurface,
                                   icon: Iconsax.trash,
                                   label: 'Delete',
                                   borderRadius: BorderRadius.circular(16.0),
@@ -934,8 +982,7 @@ class DashboardScreenState extends State<DashboardScreen> {
                           ),
 
                           //* Spacing between items
-                          if (index != _transactions.length - 1)
-                            const SizedBox(height: 12),
+                          const SizedBox(height: 12),
                         ],
                       );
                     }, childCount: _transactions.length),

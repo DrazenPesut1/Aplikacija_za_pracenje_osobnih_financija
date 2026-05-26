@@ -7,17 +7,17 @@ import 'package:flutter/material.dart';
 
 @RoutePage()
 class WalletScreen extends StatefulWidget {
-const WalletScreen({ super.key });
+  const WalletScreen({super.key});
 
   @override
   State<WalletScreen> createState() => _WalletScreenState();
 }
 
-class _WalletScreenState extends State<WalletScreen> with SingleTickerProviderStateMixin, AutoRouteAwareStateMixin{
+class _WalletScreenState extends State<WalletScreen>
+    with SingleTickerProviderStateMixin, AutoRouteAwareStateMixin {
   late final TabController _tabController;
 
   int _refreshKey = 0;
-  
 
   @override
   void didChangeTabRoute(TabPageRoute previousRoute) {
@@ -40,9 +40,19 @@ class _WalletScreenState extends State<WalletScreen> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Scaffold(
       appBar: AppBar(
-        title: Text('Wallet', style: TextStyle(fontFamily: AppFont.font, fontSize: 20.0, color: Theme.of(context).colorScheme.primary),),
+        title: Text(
+          'Wallet',
+          style: TextStyle(
+            fontFamily: AppFont.font,
+            fontSize: 20.0,
+            color: colors.onSurface,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         centerTitle: true,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(70),
@@ -51,39 +61,35 @@ class _WalletScreenState extends State<WalletScreen> with SingleTickerProviderSt
             child: Container(
               height: 50,
               decoration: BoxDecoration(
-                color:
-                    Colors.grey.shade900, // Or use Theme.of(context).cardColor
-                borderRadius: BorderRadius.circular(25),
+                color: colors.surfaceContainer,
+                borderRadius: BorderRadius.circular(25.0),
               ),
               child: TabBar(
                 controller: _tabController,
-                // The Indicator: Removed horizontal padding so it fits the container better
                 indicator: BoxDecoration(
                   borderRadius: BorderRadius.circular(22),
-                  color: Theme.of(context).colorScheme.primary,
+                  color: colors.primary,
                 ),
                 indicatorSize: TabBarIndicatorSize.tab,
                 indicatorPadding: const EdgeInsets.all(4),
                 dividerColor: Colors.transparent,
-                labelColor:
-                    Theme.of(context).colorScheme.surface, // Dark text on bright primary looks sharp
-                unselectedLabelColor: Colors.grey.shade500,
-
+                labelColor: colors.onSurface,
+                unselectedLabelColor: colors.onSurfaceVariant,
                 labelStyle: TextStyle(
                   fontFamily: AppFont.font,
-                  fontSize: 15.0,
+                  fontSize: 14.0,
                   fontWeight: FontWeight.bold,
                 ),
                 unselectedLabelStyle: TextStyle(
                   fontFamily: AppFont.font,
-                  fontSize: 15.0,
-                  fontWeight: FontWeight.w500,
+                  fontSize: 14.0,
+                  fontWeight: FontWeight.bold,
                 ),
                 overlayColor: WidgetStateProperty.all(Colors.transparent),
                 tabs: const [
                   Tab(text: 'Financial'),
                   Tab(text: 'Savings'),
-                  Tab(text: "Debts",)
+                  Tab(text: "Debts"),
                 ],
               ),
             ),
@@ -93,7 +99,7 @@ class _WalletScreenState extends State<WalletScreen> with SingleTickerProviderSt
       body: TabBarView(
         controller: _tabController,
         children: [
-          FinancialAccountsScreen(key: ValueKey(_refreshKey),),
+          FinancialAccountsScreen(key: ValueKey(_refreshKey)),
           SavingsAccountScreen(),
           DebtsAccountScreen(),
         ],

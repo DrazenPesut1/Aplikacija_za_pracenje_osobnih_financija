@@ -32,12 +32,12 @@ class MyActionButton extends StatelessWidget {
             child: Icon(
               icon,
               size: 24,
-              color: Theme.of(context).colorScheme.surface,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
         ),
         const SizedBox(height: 8.0),
-        Text(label, style: TextStyle(fontFamily: AppFont.font, fontSize: 14)),
+        Text(label, style: TextStyle(fontFamily: AppFont.font, fontSize: 14, color: Theme.of(context).colorScheme.onSurface)),
       ],
     );
   }

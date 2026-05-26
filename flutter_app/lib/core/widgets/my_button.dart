@@ -22,7 +22,7 @@ class MyButton extends StatelessWidget {
             text,
             style: TextStyle(
               fontFamily: AppFont.font,
-              color: Theme.of(context).colorScheme.surface,
+              color: Theme.of(context).colorScheme.onSurface,
               fontSize: 16.0,
               fontWeight: FontWeight.bold,
             ),

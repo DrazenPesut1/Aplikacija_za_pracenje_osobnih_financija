@@ -1,5 +1,6 @@
 import 'package:app/core/app_font.dart';
 import 'package:app/core/app_formatters.dart';
+import 'package:app/core/app_themes.dart';
 import 'package:flutter/material.dart';
 
 class MyTransaction extends StatelessWidget {
@@ -26,33 +27,50 @@ class MyTransaction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return ListTile(
-      leading: Icon(categoryIcon, size: 24),
+      leading: Container(
+        height: 38,
+        width: 38,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12.0),
+          color: colors.surfaceContainerHigh,
+        ),
+        child: Center(
+          child: Icon(categoryIcon, size: 24.0, color: colors.onSurface),
+        ),
+      ),
       title: Text(
         description ?? categoryName,
         style: TextStyle(
           fontFamily: AppFont.font,
-          fontSize: 14.0,
-          color: Colors.grey.shade900,
+          fontSize: 16.0,
+          color: colors.onSurface,
         ),
       ),
-      subtitle: Text("$accountName | $time", style: TextStyle(
-        fontFamily: AppFont.font,
-        fontSize: 10,
-        fontWeight: FontWeight.bold
-      ),),
+      subtitle: Text(
+        "$accountName | $time",
+        style: TextStyle(
+          fontFamily: AppFont.font,
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+          color: colors.onSurfaceVariant,
+        ),
+      ),
       trailing: Text(
         categoryType == "expense"
             ? "- ${AppFormatters.currency(amount)}"
             : "+ ${AppFormatters.currency(amount)}",
         style: TextStyle(
           fontFamily: AppFont.font,
-          fontSize: 14.0,
+          fontSize: 16.0,
           fontWeight: FontWeight.bold,
-          color: categoryType == "expense" ? Colors.red : Colors.green,
+          color: categoryType == "expense"
+              ? IndicatorColors.negativeFlowColor
+              : IndicatorColors.positiveFlowColor,
         ),
       ),
-      tileColor: Colors.grey.shade200,
+      tileColor: colors.surfaceContainer,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadiusGeometry.circular(16.0),
       ),

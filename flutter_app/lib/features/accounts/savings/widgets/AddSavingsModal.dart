@@ -1,3 +1,4 @@
+import 'package:app/core/app_sizes.dart';
 import 'package:app/core/widgets/my_button.dart';
 import 'package:app/features/accounts/financial/financial_account_controller.dart';
 import 'package:app/features/accounts/savings/savings_account_controller.dart';
@@ -68,16 +69,15 @@ class AddSavingsAccountModalState extends State<AddSavingsAccountModal> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Padding(
       padding: EdgeInsets.only(
-        left: 20,
-        right: 20,
-        top: 20,
+        left: AppSizes.edgePadding,
+        right: AppSizes.edgePadding,
+        top: AppSizes.edgePadding,
         bottom: MediaQuery.of(context).viewInsets.bottom + 15,
       ),
-      child: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
+      child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -88,6 +88,7 @@ class AddSavingsAccountModalState extends State<AddSavingsAccountModal> {
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
+                        color: colors.onSurface
                       ),
                     ),
                   ),

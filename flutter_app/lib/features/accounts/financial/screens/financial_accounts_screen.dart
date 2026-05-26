@@ -1,16 +1,14 @@
 // ignore_for_file: non_constant_identifier_names
-
-import 'dart:math';
-
 import 'package:app/core/app_converters.dart';
 import 'package:app/core/app_font.dart';
 import 'package:app/core/app_formatters.dart';
+import 'package:app/core/app_sizes.dart';
+import 'package:app/core/widgets/my_action_button.dart';
 import 'package:app/features/accounts/financial/financial_account_controller.dart';
 import 'package:app/features/accounts/financial/widgets/MyAccountCard.dart';
 import 'package:app/features/accounts/financial/widgets/MyAccountCash.dart';
 import 'package:app/features/accounts/financial/widgets/MyAddAccountButton.dart';
 import 'package:app/core/widgets/MyDateDetails.dart';
-import 'package:app/features/transactions/enums/TransactionPeriod.dart';
 import 'package:app/features/transactions/transactions_controller.dart';
 import 'package:app/features/transactions/widgets/MyTransaction.dart';
 import 'package:app/routes/route.dart';
@@ -18,7 +16,6 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
@@ -30,60 +27,53 @@ class FinancialAccountsScreen extends StatefulWidget {
 }
 
 class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
-  double totalBalance = 0;
   final _pageIndicatorController = PageController();
+  int _currentAccountIndex = 0; // <-- Track the currently active index
+
+  List<Map<String, dynamic>> _transactions = [];
+  List<dynamic> _accountsData =
+      []; // <-- Store raw data here instead of widgets
+
+  bool _isAccountsLoading = false; // <-- Separate loading for accounts
+  bool _isTransactionsLoading = false; // <-- Separate loading for transactions
+
   final _financialAccountController = FinancialAccountController();
   final _transactionsController = TransactionsController();
 
-  List<Map<String, dynamic>> _transactions = [];
-  bool _isLoading = false;
-
-  List<Widget> financialAccounts = [];
-  late List<dynamic> account_ids = [];
-
   //* Financial Accounts Methods
 
-  Future<void> _handleGetFinancialAccounts(int value) async {
-    final response = await _financialAccountController.getFinancialAccounts();
-    debugPrint(response.toString());
-
+  Future<void> _handleGetFinancialAccounts({int targetIndex = 0}) async {
     setState(() {
-      financialAccounts = [];
-      account_ids = [];
+      _isAccountsLoading = true;
+    });
 
-      for (var account in response) {
-        account_ids.add(account["id"]);
+    try {
+      final response = await _financialAccountController.getFinancialAccounts();
+      debugPrint(response.toString());
 
-        if (account["account_type"] == "card") {
-          financialAccounts.add(
-            InkWell(
-              onTap: () => _showAccountDetails(account),
-              child: MyAccountCard(
-                accountName: account["name"],
-                accountBalance: account["balance"],
-                accountIcon: AppConverters.brandIconFromString(account["icon"]),
-                lastFourDigits: account["last_four_digits"],
-                accountColor: AppConverters.hexToColor(account["color"]),
-              ),
-            ),
+      if (mounted) {
+        setState(() {
+          _accountsData = response;
+          _currentAccountIndex = targetIndex.clamp(
+            0,
+            _accountsData.isEmpty ? 0 : _accountsData.length - 1,
           );
-        } else {
-          financialAccounts.add(
-            InkWell(
-              onTap: () => _showAccountDetails(account),
-              child: MyAccountCash(
-                accountName: account["name"],
-                accountBalance: account["balance"],
-                accountIcon: AppConverters.brandIconFromString(account["icon"]),
-                accountColor: AppConverters.hexToColor(account["color"]),
-              ),
-            ),
+        });
+
+        if (_accountsData.isNotEmpty) {
+          _handleGetTransactions(
+            account_id: _accountsData[_currentAccountIndex]["id"],
           );
         }
       }
-    });
-    if (account_ids.isNotEmpty) {
-      _handleGetTransactions(account_id: account_ids[value]);
+    } catch (e) {
+      debugPrint(e.toString());
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isAccountsLoading = false;
+        });
+      }
     }
   }
 
@@ -91,21 +81,30 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
     await _financialAccountController.deleteFinancialAccounts(id: id);
     if (mounted) {
       Navigator.pop(context);
-      await _handleGetFinancialAccounts(0);
+      await _handleGetFinancialAccounts(targetIndex: 0);
     }
   }
 
   void _showAccountDetails(Map<String, dynamic> account) {
+    final Color optimalTextColor =
+        AppConverters.hexToColor(account["color"]).computeLuminance() < 0.5
+        ? Colors.white
+        : Colors.black;
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: RoundedRectangleBorder(
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+      shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (context) => SizedBox(
-        height: 550,
+        height: 500,
         child: Padding(
-          padding: EdgeInsets.fromLTRB(20, 20, 20, 40),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSizes.edgePadding,
+            vertical: 20.0,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -113,11 +112,11 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              SizedBox(height: 20),
+              const SizedBox(height: 20),
               account["account_type"] == "card"
                   ? MyAccountCard(
                       accountName: account["name"],
@@ -127,6 +126,7 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
                       ),
                       lastFourDigits: account["last_four_digits"] ?? "0000",
                       accountColor: AppConverters.hexToColor(account["color"]),
+                      textColor: optimalTextColor,
                     )
                   : MyAccountCash(
                       accountName: account["name"],
@@ -135,62 +135,50 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
                         account["icon"],
                       ),
                       accountColor: AppConverters.hexToColor(account["color"]),
+                      textColor: optimalTextColor,
                     ),
-              SizedBox(height: 30),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  Container(
-                    height: 40,
-                    width: 40,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(50.0),
-                      color: Colors.grey.shade600,
+              const SizedBox(height: 20),
+
+              //* Account Actions
+              Container(
+                height: 135,
+                padding: const EdgeInsets.all(AppSizes.edgePadding),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    MyActionButton(
+                      onTap: () => {},
+                      icon: Iconsax.arrange_square,
+                      label: "Transfer",
+                      color: Colors.blue.shade600,
                     ),
-                    child: Icon(
-                      Iconsax.money_add,
-                      size: 25,
-                      color: Theme.of(context).colorScheme.secondary,
+                    MyActionButton(
+                      onTap: () {
+                        Navigator.pop(context);
+                        context.router
+                            .push(EditAccountRoute(account: account))
+                            .then((_) {
+                              // Refresh, but remember our current swiped index position!
+                              _handleGetFinancialAccounts(
+                                targetIndex: _currentAccountIndex,
+                              );
+                            });
+                      },
+                      icon: Iconsax.card_edit,
+                      label: "Edit",
+                      color: Colors.green.shade600,
                     ),
-                  ),
-                  InkWell(
-                    onTap: () {
-                      Navigator.pop(context);
-                      context.router
-                          .push(EditAccountRoute(account: account))
-                          .then((_) {
-                            _handleGetFinancialAccounts(account["id"]);
-                          });
-                    },
-                    child: Container(
-                      height: 40,
-                      width: 40,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(50.0),
-                        color: Colors.grey.shade600,
-                      ),
-                      child: Icon(
-                        Iconsax.card_edit,
-                        size: 25,
-                        color: Theme.of(context).colorScheme.secondary,
-                      ),
+                    MyActionButton(
+                      onTap: () async {
+                        await _handleDeleteFinancialAccount(account["id"]);
+                      },
+
+                      icon: Iconsax.card_slash,
+                      label: "Delete",
+                      color: Colors.red.shade600,
                     ),
-                  ),
-                  InkWell(
-                    onTap: () async {
-                      await _handleDeleteFinancialAccount(account["id"]);
-                    },
-                    child: Container(
-                      height: 40,
-                      width: 40,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(50.0),
-                        color: Colors.red.shade600,
-                      ),
-                      child: Icon(Iconsax.trash, size: 25, color: Colors.white),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),
@@ -203,7 +191,8 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
 
   Future<void> _handleGetTransactions({required String account_id}) async {
     setState(() {
-      _isLoading = true;
+      _isTransactionsLoading =
+          true; // <-- Do not flag the whole screen loading state
     });
 
     try {
@@ -221,7 +210,7 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
     } finally {
       if (mounted) {
         setState(() {
-          _isLoading = false;
+          _isTransactionsLoading = false;
         });
       }
     }
@@ -229,20 +218,6 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
 
   Future<void> _handleDeleteTransaction({required String id}) async {
     await _transactionsController.deleteTransaction(id: id);
-  }
-
-  Future<void> _handleGetTotalBalance({
-    required DateTime startDate,
-    required DateTime endDate,
-  }) async {
-    final response = await _transactionsController.getFinancialSummary(
-      startDate: startDate,
-      endDate: endDate,
-    );
-
-    setState(() {
-      totalBalance = response["total_balance"].toDouble();
-    });
   }
 
   bool _isDifferentDay(DateTime current, String otherDateStr) {
@@ -255,82 +230,85 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
   @override
   void initState() {
     super.initState();
-    _handleGetFinancialAccounts(0);
-    _handleGetTotalBalance(startDate: DateTime.now(), endDate: DateTime.now());
+    _handleGetFinancialAccounts(targetIndex: 0);
   }
-
-  //! WIDGET BUILD
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    final List<Widget> calculatedAccountWidgets = _accountsData.map((account) {
+      final Color optimalTextColor =
+          AppConverters.hexToColor(account["color"]).computeLuminance() < 0.5
+          ? Colors.white
+          : Colors.black;
+
+      return InkWell(
+        onTap: () => _showAccountDetails(account),
+        child: account["account_type"] == "card"
+            ? MyAccountCard(
+                accountName: account["name"],
+                accountBalance: account["balance"],
+                accountIcon: AppConverters.brandIconFromString(account["icon"]),
+                lastFourDigits: account["last_four_digits"],
+                accountColor: AppConverters.hexToColor(account["color"]),
+                textColor: optimalTextColor,
+              )
+            : MyAccountCash(
+                accountName: account["name"],
+                accountBalance: account["balance"],
+                accountIcon: AppConverters.brandIconFromString(account["icon"]),
+                accountColor: AppConverters.hexToColor(account["color"]),
+                textColor: optimalTextColor,
+              ),
+      );
+    }).toList();
+
     return CustomScrollView(
       slivers: [
-        //* Sliver 1 - everything above Account History
         SliverPadding(
-          padding: EdgeInsetsGeometry.fromLTRB(15.0, 5.0, 15.0, 0),
+          padding: EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
           sliver: SliverToBoxAdapter(
             child: Column(
               children: [
-                //* Total balance display
-                ListTile(
-                  tileColor: Theme.of(context).colorScheme.primary,
-                  contentPadding: EdgeInsets.symmetric(
-                    vertical: 5,
-                    horizontal: 15,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadiusGeometry.circular(16.0),
-                  ),
-                  title: Text(
-                    "Total balance",
-                    style: TextStyle(
-                      fontFamily: AppFont.font,
-                      fontSize: 12.0,
-                      color: Theme.of(context).colorScheme.surface,
-                    ),
-                  ),
-                  subtitle: Text(
-                    AppFormatters.currency(totalBalance),
-                    style: TextStyle(
-                      fontFamily: AppFont.font,
-                      fontSize: 28.0,
-                      fontWeight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.surface,
-                    ),
-                  ),
-                ),
-
-                SizedBox(height: 20.0),
-
+                const SizedBox(height: 5.0),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      "YOUR ASSETS",
+                      "YOUR ACCOUNTS",
                       style: TextStyle(
                         fontFamily: AppFont.font,
                         fontSize: 14.0,
                         fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.primary,
+                        color: colors.onSurface,
                       ),
                     ),
                     MyAddAccountButton(
                       onTap: () {
                         context.router.push(AddAccountRoute()).then((_) {
-                          _handleGetFinancialAccounts(0);
+                          _handleGetFinancialAccounts(
+                            targetIndex: _currentAccountIndex,
+                          );
                         });
                       },
                     ),
                   ],
                 ),
+                const SizedBox(height: 16.0),
 
-                SizedBox(height: 15.0),
-
-                //* Account Cards
-                SizedBox(
-                  height: 180,
+                //* Account Cards Container
+                Container(
+                  height: 200,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16.0),
+                    color: colors.surfaceContainer,
+                  ),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 25.0),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24.0,
+                      vertical: 10,
+                    ),
                     child: ScrollConfiguration(
                       behavior: ScrollConfiguration.of(context).copyWith(
                         dragDevices: {
@@ -342,59 +320,91 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
                         scrollDirection: Axis.horizontal,
                         controller: _pageIndicatorController,
                         onPageChanged: (int index) {
-                          if (index < account_ids.length) {
-                            final selectedAccountId = account_ids[index];
-
+                          if (index < _accountsData.length) {
+                            setState(() {
+                              _currentAccountIndex = index;
+                            });
                             _handleGetTransactions(
-                              account_id: selectedAccountId,
+                              account_id: _accountsData[index]["id"],
                             );
                           }
                         },
-                        children: financialAccounts.isEmpty
-                            ? [Center(child: Text("No assets"))]
-                            : financialAccounts,
+                        children: _isAccountsLoading
+                            ? [
+                                const Center(
+                                  child: Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: 32.0,
+                                    ),
+                                    child: CircularProgressIndicator(),
+                                  ),
+                                ),
+                              ]
+                            : calculatedAccountWidgets.isEmpty
+                            ? [
+                                Center(
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Iconsax.cards,
+                                        color: colors.onSurfaceVariant,
+                                        size: 48,
+                                      ),
+                                      const SizedBox(height: 5.0),
+                                      Text(
+                                        "Added accounts will be shown here.",
+                                        style: TextStyle(
+                                          fontFamily: AppFont.font,
+                                          fontSize: 12.0,
+                                          color: colors.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ]
+                            : calculatedAccountWidgets,
                       ),
                     ),
                   ),
                 ),
-
-                SizedBox(height: 10.0),
+                const SizedBox(height: 10.0),
 
                 //* Page indicator
-                if (financialAccounts.length > 1)
+                if (calculatedAccountWidgets.length > 1)
                   SmoothPageIndicator(
                     controller: _pageIndicatorController,
-                    count: financialAccounts.length,
+                    count: calculatedAccountWidgets.length,
                     effect: ExpandingDotsEffect(
                       expansionFactor: 3,
                       dotHeight: 12.0,
                       dotWidth: 12.0,
-                      activeDotColor: Theme.of(context).colorScheme.secondary,
-                      dotColor: Theme.of(context).colorScheme.primary,
+                      activeDotColor: colors.primary,
+                      dotColor: colors.surfaceContainer,
                     ),
                   ),
-
-                SizedBox(height: 20.0),
+                const SizedBox(height: 20.0),
               ],
             ),
           ),
         ),
 
-        //* Sliver 2 - Account History
+        //* Account History Section
         SliverPadding(
-          padding: EdgeInsetsGeometry.symmetric(horizontal: 15.0),
+          padding: EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
           sliver: SliverPersistentHeader(
             pinned: true,
             delegate: _SliverHeaderDelegate(
               child: Container(
-                color: Theme.of(context).colorScheme.surface,
+                color: Theme.of(context).scaffoldBackgroundColor,
                 child: Column(
                   children: [
                     const SizedBox(height: 10.0),
                     Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        "Account History",
+                        "ACCOUNT HISTORY",
                         style: TextStyle(
                           fontFamily: AppFont.font,
                           fontSize: 16,
@@ -409,7 +419,8 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
           ),
         ),
 
-        _isLoading
+        // Independent Transaction Loader
+        _isTransactionsLoading
             ? const SliverFillRemaining(
                 hasScrollBody: false,
                 child: Center(child: CircularProgressIndicator()),
@@ -420,7 +431,7 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
                 child: Center(child: Text("No transactions")),
               )
             : SliverPadding(
-                padding: EdgeInsets.fromLTRB(15.0, 10.0, 15.0, 10),
+                padding: EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
                 sliver: SliverList(
                   delegate: SliverChildBuilderDelegate((context, index) {
                     final transaction = _transactions[index];
@@ -428,7 +439,6 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
                       transaction["date"],
                     ).toLocal();
 
-                    //* MyDateDetails header logic
                     bool showDateHeader = false;
                     int transactionsCount = 0;
 
@@ -438,9 +448,7 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
                           _transactions[index - 1]["date"],
                         )) {
                       showDateHeader = true;
-
                       for (int i = index; i < _transactions.length; i++) {
-                        DateTime.parse(_transactions[i]["date"]).toLocal();
                         if (!_isDifferentDay(
                           currentDateTime,
                           _transactions[i]["date"],
@@ -462,7 +470,6 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
                           ),
                           const SizedBox(height: 15),
                         ],
-
                         Slidable(
                           endActionPane: ActionPane(
                             motion: const ScrollMotion(),
@@ -510,8 +517,6 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
                             accountName: transaction["account_name"],
                           ),
                         ),
-
-                        //* Spacing between items
                         if (index != _transactions.length - 1)
                           const SizedBox(height: 12),
                       ],
@@ -526,7 +531,6 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
 
 class _SliverHeaderDelegate extends SliverPersistentHeaderDelegate {
   final Widget child;
-
   _SliverHeaderDelegate({required this.child});
 
   @override
@@ -534,18 +538,12 @@ class _SliverHeaderDelegate extends SliverPersistentHeaderDelegate {
     BuildContext context,
     double shrinkOffset,
     bool overlapsContent,
-  ) {
-    return child;
-  }
+  ) => child;
 
   @override
   double get maxExtent => 40.0;
-
   @override
   double get minExtent => 40.0;
-
   @override
-  bool shouldRebuild(covariant _SliverHeaderDelegate oldDelegate) {
-    return false;
-  }
+  bool shouldRebuild(covariant _SliverHeaderDelegate oldDelegate) => false;
 }

@@ -9,6 +9,7 @@ class MyAccountCash extends StatefulWidget {
   final double accountBalance;
   final FaIconData accountIcon;
   final Color accountColor;
+  final Color textColor;
 
   const MyAccountCash({
     super.key,
@@ -16,6 +17,7 @@ class MyAccountCash extends StatefulWidget {
     required this.accountBalance,
     required this.accountIcon,
     required this.accountColor,
+    required this.textColor
   });
 
   @override
@@ -25,8 +27,10 @@ class MyAccountCash extends StatefulWidget {
 class MyAccountCashState extends State<MyAccountCash> {
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Padding(
-      padding: const EdgeInsets.only(right: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 24.0),
       child: Container(
         padding: EdgeInsets.all(10),
         width: 300,
@@ -44,7 +48,7 @@ class MyAccountCashState extends State<MyAccountCash> {
                 style: TextStyle(
                   fontFamily: AppFont.font,
                   fontSize: 12.0,
-                  color: Colors.grey.shade400,
+                  color: widget.textColor,
                 ),
               ),
               Text(
@@ -53,16 +57,16 @@ class MyAccountCashState extends State<MyAccountCash> {
                   fontFamily: AppFont.font,
                   fontSize: 22.0,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: widget.textColor,
                 ),
               ),
-              SizedBox(
-                height: 15.0,
+              const SizedBox(
+                height: 16.0,
               ),
               Icon(
                 Iconsax.wallet_1,
-                color: Theme.of(context).colorScheme.secondary,
-                size: 55.0,
+                color: widget.textColor,
+                size: 60.0,
               ),
             ],
           ),

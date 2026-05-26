@@ -1,4 +1,5 @@
 import 'package:app/core/app_font.dart';
+import 'package:app/core/app_sizes.dart';
 import 'package:app/core/widgets/my_button.dart';
 import 'package:app/features/auth/auth_controller.dart';
 import 'package:app/routes/route.dart';
@@ -35,52 +36,86 @@ class CaPasswordScreen3State extends State<CaPasswordScreen3> {
   }
 
   Future<void> _handleCreateAccount() async {
-    if(_formKey.currentState!.validate()){
+    if (_formKey.currentState!.validate()) {
       final router = context.router;
 
       try {
         router.push(const LoadingRoute());
 
-        await authController.createAccount(email: widget.email!.trim(), password: _passwordController.text.trim(), username: widget.username!.trim());
+        await authController.createAccount(
+          email: widget.email!.trim(),
+          password: _passwordController.text.trim(),
+          username: widget.username!.trim(),
+        );
 
         router.replaceAll([const NavBarRoute()]);
       } catch (error) {
         router.pop();
 
         if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.toString())));
-      }
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              elevation: 1.0,
+              backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+              behavior: SnackBarBehavior.floating,
+              padding: EdgeInsets.zero,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16.0),
+              ),
+              content: Text(
+                error.toString(),
+                style: TextStyle(
+                  fontFamily: AppFont.font,
+                  color: Theme.of(context).colorScheme.onSurface,
+                  fontSize: 14.0,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          );
+        }
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Scaffold(
       appBar: AppBar(
         leading: Padding(
-          padding: const EdgeInsets.only(left: 15.0),
+          padding: const EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
           child: GestureDetector(
             onTap: () => context.router.pop(),
-            child: Icon(Icons.arrow_back_ios_new_rounded, size: 24.0, color: Theme.of(context).colorScheme.primary,),
+            child: Icon(
+              Icons.arrow_back,
+              size: 24.0,
+              color: colors.onSurface,
+            ),
           ),
         ),
         title: Text(
           "Create account",
-          style: TextStyle(fontFamily: AppFont.font, fontSize: 20.0, color: Theme.of(context).colorScheme.primary),
+          style: TextStyle(
+            fontFamily: AppFont.font,
+            fontSize: 20.0,
+            color: colors.onSurface,
+          ),
         ),
         centerTitle: true,
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(25.0),
+          padding: const EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const SizedBox(
+                  height: 24.0,
+                ),
                 //*Password and textfield
                 Text(
                   "Password",
@@ -88,22 +123,22 @@ class CaPasswordScreen3State extends State<CaPasswordScreen3> {
                     fontFamily: AppFont.font,
                     fontSize: 16.0,
                     fontWeight: FontWeight.bold,
-                    color: Theme.of(context).colorScheme.primary,
+                    color: colors.onSurface,
                   ),
                 ),
 
-                SizedBox(height: 10.0),
+                const SizedBox(height: 10.0),
 
                 Text(
                   "Create your password",
                   style: TextStyle(
                     fontFamily: AppFont.font,
                     fontSize: 14.0,
-                    color: Theme.of(context).colorScheme.primary,
+                    color: colors.onSurfaceVariant,
                   ),
                 ),
 
-                SizedBox(height: 10.0),
+                const SizedBox(height: 10.0),
 
                 TextFormField(
                   controller: _passwordController,
@@ -121,24 +156,24 @@ class CaPasswordScreen3State extends State<CaPasswordScreen3> {
                   decoration: InputDecoration(
                     hintText: "min. 8 characters",
                     hintStyle: TextStyle(
-                      color: Theme.of(context).colorScheme.primary,
+                      color: colors.onSurfaceVariant,
                       fontFamily: AppFont.font,
                       fontSize: 12.0,
                     ),
                     filled: true,
-                    fillColor: Colors.grey.shade300,
+                    fillColor: colors.surfaceContainer,
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12.0),
+                      borderRadius: BorderRadius.circular(16.0),
                       borderSide: BorderSide.none,
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12.0),
-                      borderSide: BorderSide(width: 1),
+                      borderRadius: BorderRadius.circular(16.0),
+                      borderSide: BorderSide(color: colors.primary ,width: 2.0),
                     ),
                   ),
                 ),
 
-                SizedBox(height: 10.0),
+                const SizedBox(height: 16.0),
 
                 //* Confirm password
                 Text(
@@ -146,11 +181,11 @@ class CaPasswordScreen3State extends State<CaPasswordScreen3> {
                   style: TextStyle(
                     fontFamily: AppFont.font,
                     fontSize: 14.0,
-                    color: Theme.of(context).colorScheme.primary,
+                    color: colors.onSurfaceVariant,
                   ),
                 ),
 
-                SizedBox(height: 10.0),
+                const SizedBox(height: 10.0),
 
                 TextFormField(
                   controller: _confirmPasswordController,
@@ -168,31 +203,31 @@ class CaPasswordScreen3State extends State<CaPasswordScreen3> {
                   decoration: InputDecoration(
                     hintText: "re-enter password",
                     hintStyle: TextStyle(
-                      color: Theme.of(context).colorScheme.primary,
+                      color: colors.onSurfaceVariant,
                       fontFamily: AppFont.font,
                       fontSize: 12.0,
                     ),
                     filled: true,
-                    fillColor: Colors.grey.shade300,
+                    fillColor: colors.surfaceContainer,
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12.0),
+                      borderRadius: BorderRadius.circular(16.0),
                       borderSide: BorderSide.none,
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12.0),
-                      borderSide: BorderSide(width: 1),
+                      borderRadius: BorderRadius.circular(16.0),
+                      borderSide: BorderSide(color: colors.primary ,width: 2),
                     ),
                   ),
                 ),
 
-                SizedBox(height: 10.0),
                 Spacer(),
 
                 //* Button
-                MyButton(
-                  text: "Continue",
-                  onTap: _handleCreateAccount,
-                ),
+                MyButton(text: "Continue", onTap: _handleCreateAccount),
+
+                const SizedBox(
+                  height: 24.0,
+                )
               ],
             ),
           ),

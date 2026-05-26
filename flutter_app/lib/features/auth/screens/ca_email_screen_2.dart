@@ -1,4 +1,5 @@
 import 'package:app/core/app_font.dart';
+import 'package:app/core/app_sizes.dart';
 import 'package:app/core/widgets/my_button.dart';
 import 'package:app/routes/route.dart';
 import 'package:auto_route/auto_route.dart';
@@ -26,29 +27,34 @@ class CaEmailScreen2State extends State<CaEmailScreen2> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Scaffold(
       appBar: AppBar(
         leading: Padding(
-          padding: const EdgeInsets.only(left: 15.0),
+          padding: const EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
           child: GestureDetector(
             onTap: () => context.router.pop(),
-            child: Icon(Icons.arrow_back_ios_new_rounded, size: 24.0, color: Theme.of(context).colorScheme.primary,),
+            child: Icon(Icons.arrow_back, size: 24.0, color: colors.onSurface,),
           ),
         ),
         title: Text(
           "Create account",
-          style: TextStyle(fontFamily: AppFont.font, fontSize: 20.0, color: Theme.of(context).colorScheme.primary),
+          style: TextStyle(fontFamily: AppFont.font, fontSize: 20.0, color: colors.onSurface),
         ),
         centerTitle: true,
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(25.0),
+          padding: const EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const SizedBox(
+                  height: 24.0,
+                ),
                 //*Email and textfield
                 Text(
                   "Email",
@@ -56,22 +62,22 @@ class CaEmailScreen2State extends State<CaEmailScreen2> {
                     fontFamily: AppFont.font,
                     fontSize: 16.0,
                     fontWeight: FontWeight.bold,
-                    color: Theme.of(context).colorScheme.primary,
+                    color: colors.onSurface,
                   ),
                 ),
 
-                SizedBox(height: 10.0),
+                const SizedBox(height: 10.0),
 
                 Text(
                   "Enter your email",
                   style: TextStyle(
                     fontFamily: AppFont.font,
                     fontSize: 14.0,
-                    color: Theme.of(context).colorScheme.primary,
+                    color: colors.onSurfaceVariant,
                   ),
                 ),
 
-                SizedBox(height: 10.0),
+                const SizedBox(height: 10.0),
 
                 TextFormField(
                   controller: _emailController,
@@ -88,19 +94,19 @@ class CaEmailScreen2State extends State<CaEmailScreen2> {
                   decoration: InputDecoration(
                     hintText: "ex. john123@gmail.com",
                     hintStyle: TextStyle(
-                      color: Theme.of(context).colorScheme.primary,
+                      color: colors.onSurfaceVariant,
                       fontFamily: AppFont.font,
                       fontSize: 12.0,
                     ),
                     filled: true,
-                    fillColor: Colors.grey.shade300,
+                    fillColor: colors.surfaceContainer,
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12.0),
+                      borderRadius: BorderRadius.circular(16.0),
                       borderSide: BorderSide.none,
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12.0),
-                      borderSide: BorderSide(width: 1),
+                      borderRadius: BorderRadius.circular(16.0),
+                      borderSide: BorderSide(color: colors.primary,width: 2),
                     ),
                   ),
                 ),
@@ -114,12 +120,16 @@ class CaEmailScreen2State extends State<CaEmailScreen2> {
                       context.router.push(
                         CaPasswordRoute3(
                           username: widget.username,
-                          email: _emailController.text,
+                          email: _emailController.text.trim(),
                         ),
                       );
                     }
                   },
                 ),
+
+                const SizedBox(
+                  height: 24.0,
+                )
               ],
             ),
           ),

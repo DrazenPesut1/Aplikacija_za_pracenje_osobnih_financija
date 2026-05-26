@@ -1,4 +1,5 @@
 import 'package:app/core/app_font.dart';
+import 'package:app/core/app_sizes.dart';
 import 'package:app/core/widgets/my_button.dart';
 import 'package:app/routes/route.dart';
 import 'package:auto_route/auto_route.dart';
@@ -24,29 +25,34 @@ class CaUsernameScreen1State extends State<CaUsernameScreen1> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Scaffold(
       appBar: AppBar(
         leading: Padding(
-          padding: const EdgeInsets.only(left: 15.0),
-          child: GestureDetector(
+          padding: const EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
+          child: InkWell(
             onTap: () => context.router.pop(),
-            child: Icon(Icons.arrow_back_ios_new_rounded, size: 24.0, color: Theme.of(context).colorScheme.primary,),
+            child: Icon(Icons.arrow_back, size: 24.0, color: Theme.of(context).colorScheme.onSurface),
           ),
         ),
         title: Text(
           "Create account",
-          style: TextStyle(fontFamily: AppFont.font, fontSize: 20.0, color: Theme.of(context).colorScheme.primary),
+          style: TextStyle(fontFamily: AppFont.font, fontSize: 20.0, color: Theme.of(context).colorScheme.onSurface),
         ),
         centerTitle: true,
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(25.0),
+          padding: const EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const SizedBox(
+                  height: 24.0,
+                ),
                 //*Username and textfield
                 Text(
                   "Username",
@@ -54,22 +60,22 @@ class CaUsernameScreen1State extends State<CaUsernameScreen1> {
                     fontFamily: AppFont.font,
                     fontSize: 16.0,
                     fontWeight: FontWeight.bold,
-                    color: Theme.of(context).colorScheme.primary,
+                    color: colors.onSurface,
                   ),
                 ),
 
-                SizedBox(height: 10.0),
+                const SizedBox(height: 10.0),
 
                 Text(
                   "Enter your username",
                   style: TextStyle(
                     fontFamily: AppFont.font,
                     fontSize: 14.0,
-                    color: Theme.of(context).colorScheme.primary,
+                    color: colors.onSurfaceVariant,
                   ),
                 ),
 
-                SizedBox(height: 10.0),
+                const SizedBox(height: 10.0),
 
                 TextFormField(
                   controller: _usernameController,
@@ -86,19 +92,19 @@ class CaUsernameScreen1State extends State<CaUsernameScreen1> {
                   decoration: InputDecoration(
                     hintText: "ex. john123",
                     hintStyle: TextStyle(
-                      color: Theme.of(context).colorScheme.primary,
+                      color: colors.onSurfaceVariant,
                       fontFamily: AppFont.font,
                       fontSize: 12.0,
                     ),
                     filled: true,
-                    fillColor: Colors.grey.shade300,
+                    fillColor: colors.surfaceContainer,
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12.0),
+                      borderRadius: BorderRadius.circular(16.0),
                       borderSide: BorderSide.none,
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12.0),
-                      borderSide: BorderSide(width: 1),
+                      borderRadius: BorderRadius.circular(16.0),
+                      borderSide: BorderSide(color: colors.primary,width: 2.0),
                     ),
                   ),
                 ),
@@ -110,11 +116,15 @@ class CaUsernameScreen1State extends State<CaUsernameScreen1> {
                   onTap: () async {
                     if (_formKey.currentState!.validate()) {
                       context.router.push(
-                        CaEmailRoute2(username: _usernameController.text),
+                        CaEmailRoute2(username: _usernameController.text.trim()),
                       );
                     }
                   },
                 ),
+
+                const SizedBox(
+                  height: 24.0,
+                )
               ],
             ),
           ),

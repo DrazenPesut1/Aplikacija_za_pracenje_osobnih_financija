@@ -1,5 +1,6 @@
 import 'package:app/core/app_font.dart';
 import 'package:app/core/app_formatters.dart';
+import 'package:app/core/widgets/my_button.dart';
 import 'package:app/features/transactions/enums/TransactionPeriod.dart';
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 import 'package:flutter/gestures.dart';
@@ -37,12 +38,12 @@ class CalendarModalState extends State<CalendarModal> {
   String _getFormattedRange() {
     String start = AppFormatters.date(_selectedRange[0]);
 
-    if (_selectedRange.length > 1) {
+    if (_selectedRange.length > 1 && _selectedRange[0] != _selectedRange[1]) {
       String end = AppFormatters.date(_selectedRange[1]);
       return "$start - $end";
     }
 
-    return "$start - $start";
+    return start;
   }
 
   //* Format Selected Range From Preset
@@ -75,21 +76,24 @@ class CalendarModalState extends State<CalendarModal> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // 1. Current Selection Header
+        //* Top Date
         Text(
           _getFormattedRange(),
           style: TextStyle(
             fontFamily: AppFont.font,
             fontSize: 16,
             fontWeight: FontWeight.bold,
+            color: colors.onSurface,
           ),
         ),
         const SizedBox(height: 20),
 
-        // 2. Horizontal Preset List
+        //* Horizontal Preset
         SizedBox(
           height: 40,
           child: ScrollConfiguration(
@@ -115,14 +119,35 @@ class CalendarModalState extends State<CalendarModal> {
         ),
         const SizedBox(height: 10),
 
-        // 3. Calendar Picker
+        //* Calendar Picker
         CalendarDatePicker2(
           config: CalendarDatePicker2Config(
             calendarType: CalendarDatePicker2Type.range,
             lastDate: DateTime.now(),
-            selectedDayHighlightColor: Theme.of(context).colorScheme.primary,
-            weekdayLabelTextStyle: const TextStyle(fontWeight: FontWeight.bold),
-            controlsTextStyle: const TextStyle(fontWeight: FontWeight.bold),
+            selectedDayHighlightColor: colors.primary,
+            selectedDayTextStyle: TextStyle(
+              fontSize: 14.0,
+              fontWeight: FontWeight.bold,
+              fontFamily: AppFont.font,
+              color: colors.onSurface,
+            ),
+            dayTextStyle: TextStyle(
+              fontSize: 14.0,
+              fontWeight: FontWeight.bold,
+              fontFamily: AppFont.font,
+              color: colors.onSurfaceVariant,
+            ),
+            weekdayLabelTextStyle: TextStyle(
+              fontSize: 14.0,
+              fontWeight: FontWeight.bold,
+              fontFamily: AppFont.font,
+            ),
+            controlsTextStyle: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 14.0,
+              fontFamily: AppFont.font,
+              color: colors.onSurface,
+            ),
           ),
           value: _selectedRange,
           onValueChanged: (dates) {
@@ -136,39 +161,30 @@ class CalendarModalState extends State<CalendarModal> {
 
         const SizedBox(height: 20),
 
-        // 4. Action Button
-        SizedBox(
-          width: double.infinity,
-          height: 50,
-          child: ElevatedButton(
-            onPressed: () {
-              List<DateTime> finalRange = List.from(_selectedRange);
+        //* Action Button
+        MyButton(
+          text: "Apply",
+          onTap: () async {
+            List<DateTime> finalRange = List.from(_selectedRange);
 
-              if (finalRange.length == 1){
-                finalRange.add(finalRange[0]);
-              }
+            if (finalRange.length == 1) {
+              finalRange.add(finalRange[0]);
+            }
 
+            Navigator.pop(context, {
+              'period': _selectedPeriod,
+              'range': finalRange,
+            });
 
-              Navigator.pop(context, {
-                'period': _selectedPeriod,
-                'range': finalRange,
-              });
-
-              debugPrint(
-                "{'period': $_selectedPeriod,'range': $finalRange,}",
-              );
-            },
-            child: const Text(
-              "Apply Filter",
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-          ),
+            debugPrint("{'period': $_selectedPeriod,'range': $finalRange,}");
+          },
         ),
       ],
     );
   }
 
   Widget _buildPresetChip(String label, TransactionPeriod period) {
+    final colors = Theme.of(context).colorScheme;
     final bool isSelected = _selectedPeriod == period;
     return Padding(
       padding: const EdgeInsets.only(right: 8.0),
@@ -178,11 +194,23 @@ class CalendarModalState extends State<CalendarModal> {
         onSelected: (bool selected) {
           if (selected) _updateRangeFromPreset(period);
         },
-        selectedColor: Theme.of(context).colorScheme.secondary,
-        backgroundColor: Theme.of(context).colorScheme.surface,
+
+        // 1. Force the individual side property to be transparent/none
+        side: BorderSide.none,
+
+        // 2. Apply the border radius to the overall shape parameter
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16.0),
+        ),
+
+        selectedColor: colors.primary,
+        backgroundColor: colors.surfaceContainerHigh,
+        checkmarkColor: colors.onSurface,
         labelStyle: TextStyle(
-          color: isSelected ? Colors.black : Colors.grey,
+          color: isSelected ? colors.onSurface : colors.onSurfaceVariant,
           fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+          fontFamily: AppFont.font,
+          fontSize: 14.0,
         ),
       ),
     );

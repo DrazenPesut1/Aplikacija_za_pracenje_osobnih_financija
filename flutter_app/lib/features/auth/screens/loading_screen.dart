@@ -18,7 +18,7 @@ class LoadingScreenState extends State<LoadingScreen> with SingleTickerProviderS
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 1),
+      duration: const Duration(milliseconds: 600),
     )..repeat();
   }
 
@@ -30,22 +30,23 @@ class LoadingScreenState extends State<LoadingScreen> with SingleTickerProviderS
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
       body: Center(
         child: Container(
           height: 70,
           width: 70,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(35.0),
-            color: Theme.of(context).primaryColor
+            color: colors.surfaceContainer
           ),
           child: RotationTransition(
             turns: _controller,
             child: Icon(
               Iconsax.wallet,
               size: 35,
-              color: Theme.of(context).colorScheme.surface,
+              color: colors.onSurface,
             ),
           ),
         ),

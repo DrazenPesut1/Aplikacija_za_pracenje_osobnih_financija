@@ -1,3 +1,6 @@
+import 'package:app/core/app_font.dart';
+import 'package:app/core/app_formatters.dart';
+import 'package:app/core/app_themes.dart';
 import 'package:flutter/material.dart';
 import 'package:percent_indicator/percent_indicator.dart';
 
@@ -21,15 +24,17 @@ class MySavingsAccount extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     final double amountLeft = goalAmount - amountSaved;
     final double percent = (amountSaved / goalAmount).clamp(0.0, 1.0);
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(24.0),
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          color: Colors.grey.shade300,
+          borderRadius: BorderRadius.circular(24.0),
+          color: colors.surfaceContainer,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -44,9 +49,11 @@ class MySavingsAccount extends StatelessWidget {
                     children: [
                       Text(
                         name,
-                        style: const TextStyle(
-                          fontSize: 18,
+                        style: TextStyle(
+                          fontSize: 16,
                           fontWeight: FontWeight.bold,
+                          fontFamily: AppFont.font,
+                          color: colors.onSurface
                         ),
                       ),
                       Container(
@@ -55,13 +62,13 @@ class MySavingsAccount extends StatelessWidget {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.blue.shade600,
+                          color: colors.primary,
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
                           "${(percent * 100).toStringAsFixed(0)}%",
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: colors.onSurface,
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                           ),
@@ -79,17 +86,17 @@ class MySavingsAccount extends StatelessWidget {
                           Text(
                             "Saved",
                             style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.grey.shade600,
+                              fontSize: 14.0,
+                              color: colors.onSurfaceVariant,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            "€ ${amountSaved.toStringAsFixed(2)}",
-                            style: const TextStyle(
-                              fontSize: 16,
+                            AppFormatters.currency(amountSaved),
+                            style: TextStyle(
+                              fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: Colors.green,
+                              color: IndicatorColors.positiveFlowColor,
                             ),
                           ),
                         ],
@@ -100,17 +107,17 @@ class MySavingsAccount extends StatelessWidget {
                           Text(
                             "Left",
                             style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.grey.shade600,
+                              fontSize: 14,
+                              color: colors.onSurfaceVariant,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            "€ ${amountLeft.clamp(0, goalAmount).toStringAsFixed(2)}",
-                            style: const TextStyle(
-                              fontSize: 16,
+                            AppFormatters.currency(amountLeft),
+                            style: TextStyle(
+                              fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: Colors.red,
+                              color: IndicatorColors.negativeFlowColor,
                             ),
                           ),
                         ],
@@ -126,15 +133,16 @@ class MySavingsAccount extends StatelessWidget {
                           child: Container(
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             decoration: BoxDecoration(
-                              color: Colors.blue.shade600,
+                              color: colors.surfaceContainerHigh,
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: const Center(
+                            child: Center(
                               child: Text(
                                 "Deposit",
                                 style: TextStyle(
-                                  color: Colors.white,
+                                  color: colors.onSurface,
                                   fontWeight: FontWeight.bold,
+                                  fontFamily: AppFont.font
                                 ),
                               ),
                             ),
@@ -148,15 +156,16 @@ class MySavingsAccount extends StatelessWidget {
                           child: Container(
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             decoration: BoxDecoration(
-                              color: Colors.red.shade400,
+                              color: IndicatorColors.negativeFlowColor,
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: const Center(
+                            child: Center(
                               child: Text(
                                 "Delete",
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
+                                  fontFamily: AppFont.font
                                 ),
                               ),
                             ),
@@ -171,9 +180,9 @@ class MySavingsAccount extends StatelessWidget {
             LinearPercentIndicator(
               padding: EdgeInsets.zero,
               percent: percent,
-              lineHeight: 10,
-              backgroundColor: Colors.grey.shade400,
-              progressColor: Colors.blue.shade600,
+              lineHeight: 14.0,
+              backgroundColor: colors.surfaceContainerHigh,
+              progressColor: colors.primary,
               barRadius: const Radius.circular(20),
             ),
           ],

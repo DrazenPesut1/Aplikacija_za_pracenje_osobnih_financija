@@ -19,6 +19,7 @@ class SetMonthlyBudgetScreenState extends State<SetMonthlyBudgetScreen> {
   bool _isSaving = false;
 
   Future<bool?> _showSetBudgetDialog(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     final now = DateTime.now();
     final monthNames = [
       'January',
@@ -40,10 +41,11 @@ class SetMonthlyBudgetScreenState extends State<SetMonthlyBudgetScreen> {
     return showDialog(
       context: context,
       builder: (context) => AlertDialog(
+        backgroundColor: colors.surfaceContainer,
         title: Center(
           child: Text(
             "$currentMonth $currentYear",
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20.0),
           ),
         ),
         content: Column(
@@ -53,8 +55,8 @@ class SetMonthlyBudgetScreenState extends State<SetMonthlyBudgetScreen> {
               "Set your monthly budget",
               style: TextStyle(
                 fontFamily: AppFont.font,
-                fontSize: 14,
-                color: Theme.of(context).colorScheme.primary,
+                fontSize: 14.0,
+                color: colors.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: 16),
@@ -65,9 +67,9 @@ class SetMonthlyBudgetScreenState extends State<SetMonthlyBudgetScreen> {
                 hintText: "0.00",
                 prefixText: "€ ",
                 filled: true,
-                fillColor: Colors.grey.shade200,
+                fillColor: colors.surfaceContainerHigh,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(16.0),
                   borderSide: BorderSide.none,
                 ),
               ),
@@ -77,9 +79,16 @@ class SetMonthlyBudgetScreenState extends State<SetMonthlyBudgetScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text("Cancel"),
+            child: Text("Cancel", style: TextStyle(
+              fontFamily: AppFont.font,
+              fontSize: 16.0,
+              color: colors.onSurface
+            ),),
           ),
           ElevatedButton(
+            style: ButtonStyle(
+              backgroundColor: WidgetStatePropertyAll<Color>(colors.primary),
+            ),
             onPressed: _isSaving
                 ? null
                 : () async {
@@ -105,7 +114,11 @@ class SetMonthlyBudgetScreenState extends State<SetMonthlyBudgetScreen> {
                     width: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Text("Set Budget"),
+                : Text("Set Budget", style: TextStyle(
+              fontFamily: AppFont.font,
+              fontSize: 16.0,
+              color: colors.onSurface
+            ),)
           ),
         ],
       ),

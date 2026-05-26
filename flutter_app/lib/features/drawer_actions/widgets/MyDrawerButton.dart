@@ -20,6 +20,8 @@ class MyDrawerButton extends StatefulWidget {
 class MyDrawerButtonState extends State<MyDrawerButton> {
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5.0),
       child: InkWell(
@@ -27,7 +29,7 @@ class MyDrawerButtonState extends State<MyDrawerButton> {
         child: ListTile(
           leading: Icon(
             widget.icon,
-            color: Theme.of(context).colorScheme.primary,
+            color: colors.onSurface,
             size: 24,
           ),
           title: Text(
@@ -35,10 +37,10 @@ class MyDrawerButtonState extends State<MyDrawerButton> {
             style: TextStyle(
               fontFamily: AppFont.font,
               fontSize: 16.0,
-              color: Theme.of(context).colorScheme.primary,
+              color: colors.onSurface
             ),
           ),
-          tileColor: Colors.grey.shade200,
+          tileColor: colors.surfaceContainerHigh,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadiusGeometry.circular(16.0),
           ),

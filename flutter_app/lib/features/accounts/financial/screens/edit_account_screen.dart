@@ -69,6 +69,10 @@ class EditAccountScreenState extends State<EditAccountScreen> {
 
   @override
   Widget build(BuildContext context) {
+
+    final Color optimalTextColor = _selectedColor.computeLuminance() < 0.5 
+      ? Colors.white 
+      : Colors.black;
     return Scaffold(
       appBar: AppBar(
         leading: Padding(
@@ -157,6 +161,7 @@ class EditAccountScreenState extends State<EditAccountScreen> {
                                 ? "0000"
                                 : _lastFourDigitsController.text,
                             accountColor: _selectedColor,
+                            textColor: optimalTextColor,
                           )
                         : MyAccountCash(
                             accountName: _accountNameController.text.isEmpty
@@ -171,6 +176,7 @@ class EditAccountScreenState extends State<EditAccountScreen> {
                                       0.0,
                             accountColor: _selectedColor,
                             accountIcon: _selectedIcon,
+                            textColor: optimalTextColor,
                           ),
                     SizedBox(height: 40.0),
                   ],

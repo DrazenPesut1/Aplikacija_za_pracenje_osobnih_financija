@@ -1,4 +1,5 @@
 import 'package:app/core/app_converters.dart';
+import 'package:app/core/app_font.dart';
 import 'package:app/core/widgets/my_button.dart';
 import 'package:app/features/accounts/financial/financial_account_controller.dart';
 import 'package:app/features/accounts/savings/savings_account_controller.dart';
@@ -49,6 +50,7 @@ class _SavingsAccountScreenState extends State<SavingsAccountScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -102,15 +104,38 @@ class _SavingsAccountScreenState extends State<SavingsAccountScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Scaffold(
       floatingActionButton: FloatingActionButton(
         onPressed: _openAddModal,
-        child: const Icon(Iconsax.money_add_copy, color: Colors.white),
+        backgroundColor: colors.surfaceContainer,
+        child: Icon(Iconsax.money_add_copy, color: colors.onSurface),
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _savingsAccounts.isEmpty
-          ? const Center(child: Text("No savings goals yet."))
+          ? Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Iconsax.wallet_money,
+                    color: colors.onSurfaceVariant,
+                    size: 48,
+                  ),
+                  const SizedBox(height: 5.0),
+                  Text(
+                    "No savings goals yet.",
+                    style: TextStyle(
+                      fontFamily: AppFont.font,
+                      fontSize: 16.0,
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            )
           : CustomScrollView(
               slivers: [
                 SliverPadding(

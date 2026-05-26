@@ -1,6 +1,7 @@
 import 'package:app/core/app_converters.dart';
 import 'package:app/core/app_font.dart';
 import 'package:app/core/app_formatters.dart';
+import 'package:app/core/app_sizes.dart';
 import 'package:app/core/app_themes.dart';
 import 'package:app/core/widgets/my_action_button.dart';
 import 'package:app/core/widgets/my_button.dart';
@@ -33,7 +34,7 @@ class TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
       categoryId: widget.data["category_id"],
       accountId: widget.data["account_id"],
     );
-    
+
     if (mounted) {
       context.router.maybePop(true);
     }
@@ -49,6 +50,8 @@ class TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     DateTime rawDate = DateTime.parse(widget.data["date"]);
 
     DateTime localDate = rawDate.toLocal();
@@ -58,83 +61,62 @@ class TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          onPressed: () {
-            context.router.pop();
-          },
-          icon: Icon(
-            Icons.arrow_back_ios_new_rounded,
-            size: 24,
-            color: Theme.of(context).colorScheme.primary,
+        leading: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
+          child: IconButton(
+            onPressed: () {
+              context.router.pop();
+            },
+            icon: Icon(Icons.arrow_back, size: 24.0, color: colors.onSurface),
           ),
         ),
         title: Text(
           "Details",
           style: TextStyle(
             fontFamily: AppFont.font,
-            fontSize: 20,
+            fontSize: 20.0,
             fontWeight: FontWeight.bold,
           ),
         ),
         centerTitle: true,
       ),
       body: Padding(
-        padding: const EdgeInsets.fromLTRB(25.0, 12.0, 25.0, 0.0),
+        padding: const EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
         child: Column(
           children: [
+            const SizedBox(height: 16.0),
             Container(
-              height: 350, // Increased slightly for breathing room
+              height: 350,
               padding: const EdgeInsets.all(20.0),
               decoration: BoxDecoration(
-                color: Theme.of(
-                  context,
-                ).colorScheme.surface, // Use a solid surface color
-                border: Border.all(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.primary.withValues(alpha: 0.2), // Softer border
-                  width: 2,
-                ),
-                borderRadius: BorderRadius.circular(
-                  24.0,
-                ), // More modern rounded corners
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, 5),
-                  ),
-                ],
+                color: colors.surfaceContainer,
+                borderRadius: BorderRadius.circular(24.0),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Date & Time Section (Small and subtle)
                   Text(
                     formattedDate,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: 18.0,
                       fontWeight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.onSurface,
+                      color: colors.onSurface,
                     ),
                   ),
-                  // Time Section (Now below the date)
                   Text(
                     formattedTime,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 14,
-                      color: Colors.grey,
-                      fontWeight: FontWeight.w500,
+                      color: colors.onSurfaceVariant,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 20),
-
                   // Category & Account
                   Row(
                     children: [
-                      // Left side: Category
                       Expanded(
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.end,
@@ -143,29 +125,29 @@ class TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                               AppConverters.categoryIconFromString(
                                 widget.data["category_icon"],
                               ),
-                              size: 20,
+                              size: 20.0,
                             ),
-                            const SizedBox(width: 5),
+                            const SizedBox(width: 6.0),
                             Text(
                               "${widget.data["category_name"]}", // Aligns text TO the dot
                               style: TextStyle(
-                                fontSize: 14,
+                                fontSize: 14.0,
                                 fontWeight: FontWeight.bold,
-                                color: Theme.of(context).colorScheme.primary,
+                                color: colors.onSurface,
                               ),
                             ),
                           ],
                         ),
                       ),
 
-                      // The Center: The Dot
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 8.0),
                         child: Text(
                           "•",
                           style: TextStyle(
                             fontSize: 12,
-                            color: Theme.of(context).colorScheme.primary,
+                            fontWeight: FontWeight.bold,
+                            color: colors.onSurface,
                           ),
                         ),
                       ),
@@ -174,14 +156,12 @@ class TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                       Expanded(
                         child: Text(
                           "${widget.data["account_name"]}",
-                          textAlign:
-                              TextAlign.start, // Aligns text AWAY from the dot
-                          overflow: TextOverflow
-                              .ellipsis, // Prevents long names from breaking the layout
+                          textAlign: TextAlign.start,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: 14.0,
                             fontWeight: FontWeight.bold,
-                            color: Theme.of(context).colorScheme.primary,
+                            color: colors.onSurface,
                           ),
                         ),
                       ),
@@ -190,7 +170,6 @@ class TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
 
                   const Spacer(),
 
-                  // Amount
                   Text(
                     widget.data["category_type"] == "expense"
                         ? "- ${AppFormatters.currency(widget.data["amount"])}"
@@ -198,7 +177,7 @@ class TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 36,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.bold,
                       color: widget.data["category_type"] == "expense"
                           ? IndicatorColors.negativeFlowColor
                           : IndicatorColors.positiveFlowColor,
@@ -212,12 +191,10 @@ class TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                           widget.data["description"].isNotEmpty)
                       ? Container(
                           width: double.maxFinite,
-                          padding: const EdgeInsets.all(12),
+                          padding: const EdgeInsets.all(12.0),
                           decoration: BoxDecoration(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.primary.withValues(alpha: 0.05),
-                            borderRadius: BorderRadius.circular(12),
+                            color: colors.surfaceContainerHigh,
+                            borderRadius: BorderRadius.circular(16.0),
                           ),
                           child: Text(
                             "${widget.data["description"]}",
@@ -225,6 +202,8 @@ class TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                             style: TextStyle(
                               fontStyle: FontStyle.italic,
                               fontFamily: AppFont.font,
+                              fontSize: 14.0,
+                              color: colors.onSurface,
                             ),
                           ),
                         )
@@ -232,9 +211,7 @@ class TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                           width: double.maxFinite,
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.primary.withValues(alpha: 0.05),
+                            color: colors.surfaceContainerHigh,
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
@@ -243,6 +220,8 @@ class TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                             style: TextStyle(
                               fontStyle: FontStyle.italic,
                               fontFamily: AppFont.font,
+                              fontSize: 14.0,
+                              color: colors.onSurface,
                             ),
                           ),
                         ),
@@ -250,22 +229,14 @@ class TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
               ),
             ),
 
-            const SizedBox(height: 15.0),
+            const SizedBox(height: 16.0),
 
             //* Action Buttons
             Container(
-              height: 130, // Increased slightly for breathing room
+              height: 130,
               padding: const EdgeInsets.all(20.0),
               decoration: BoxDecoration(
-                color: Theme.of(
-                  context,
-                ).colorScheme.surface, // Use a solid surface color
-                border: Border.all(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.primary.withValues(alpha: 0.2), // Softer border
-                  width: 2,
-                ),
+                color: colors.surfaceContainer,
                 borderRadius: BorderRadius.circular(
                   24.0,
                 ), // More modern rounded corners

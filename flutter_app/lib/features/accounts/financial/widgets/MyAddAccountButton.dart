@@ -1,3 +1,4 @@
+import 'package:app/core/app_font.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
@@ -8,19 +9,31 @@ class MyAddAccountButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return InkWell(
       onTap: () => onTap(),
       child: Container(
-        height: 32,
-        width: 32,
+        height: 30,
+        width: 150,
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.primary,
-          borderRadius: BorderRadius.circular(50.0),
+          color: colors.surfaceContainer,
+          borderRadius: BorderRadius.circular(40.0),
         ),
-        child: Icon(
-          Iconsax.card_add,
-          size: 20,
-          color: Theme.of(context).colorScheme.surface,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Iconsax.card_add,
+              size: 20,
+              color: colors.onSurfaceVariant,
+            ),
+            const SizedBox(width: 5.0,),
+            Text("Add Account", style: TextStyle(
+              fontFamily: AppFont.font,
+              fontSize: 14.0
+            ),),
+          ],
         ),
       ),
     );

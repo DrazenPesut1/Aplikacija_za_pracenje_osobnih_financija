@@ -23,7 +23,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
-      theme: lightMode,
+      theme: darkMode,
       routerConfig: _appRouter.config(
         navigatorObservers: () => [AutoRouteObserver()],
       ),

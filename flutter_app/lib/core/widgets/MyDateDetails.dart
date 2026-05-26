@@ -20,16 +20,18 @@ class MyDateDetails extends StatefulWidget {
 class _MyDateDetailsState extends State<MyDateDetails> {
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Container(
-      color: Theme.of(context).colorScheme.surface,
+      color: Theme.of(context).scaffoldBackgroundColor,
       child: Row(
         children: [
           Container(
-            width: 95,
-            height: 20,
+            width: 95.0,
+            height: 20.0,
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary,
-              borderRadius: BorderRadius.circular(12),
+              color: colors.surfaceContainer,
+              borderRadius: BorderRadius.circular(12.0),
             ),
             child: Center(
               child: Text(
@@ -37,20 +39,20 @@ class _MyDateDetailsState extends State<MyDateDetails> {
                 style: TextStyle(
                   fontFamily: AppFont.font,
                   fontSize: 12.0,
-                  color: Theme.of(context).colorScheme.surface,
+                  color: colors.onSurface
                 ),
               ),
             ),
           ),
           Expanded(
-            child: Divider(color: Theme.of(context).colorScheme.primary),
+            child: Divider(color: colors.surfaceContainer),
           ),
           Container(
             height: 20,
             width: 45,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(50.0),
-              color: Theme.of(context).colorScheme.primary,
+              color: colors.surfaceContainer,
             ),
             child: Center(
               child: Row(
@@ -59,7 +61,7 @@ class _MyDateDetailsState extends State<MyDateDetails> {
                   Text(
                     "${widget.transactionCount}",
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.surface,
+                      color: colors.onSurface,
                       fontFamily: AppFont.font,
                       fontSize: 12.0
                     ),
@@ -67,7 +69,7 @@ class _MyDateDetailsState extends State<MyDateDetails> {
                   SizedBox(width: 3.0),
                   Icon(
                     Iconsax.receipt_2_1,
-                    color: Theme.of(context).colorScheme.surface,
+                    color: colors.onSurface,
                     size: 14,
                   ),
                 ],

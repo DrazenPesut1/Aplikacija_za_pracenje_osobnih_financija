@@ -9,6 +9,7 @@ class MyAccountCard extends StatefulWidget {
   final FaIconData accountIcon;
   final String lastFourDigits;
   final Color accountColor;
+  final Color textColor;
 
   const MyAccountCard({
     super.key,
@@ -16,7 +17,8 @@ class MyAccountCard extends StatefulWidget {
     required this.accountBalance,
     required this.accountIcon,
     required this.lastFourDigits,
-    required this.accountColor
+    required this.accountColor,
+    required this.textColor,
   });
 
   @override
@@ -26,14 +28,16 @@ class MyAccountCard extends StatefulWidget {
 class _MyAccountCardState extends State<MyAccountCard> {
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Padding(
-      padding: const EdgeInsets.only(right: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 6.0),
       child: Container(
-        padding: EdgeInsets.all(10),
+        padding: EdgeInsets.all(10.0),
         width: 300,
         decoration: BoxDecoration(
           color: widget.accountColor,
-          borderRadius: BorderRadius.circular(12.0),
+          borderRadius: BorderRadius.circular(12.0), 
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -45,7 +49,7 @@ class _MyAccountCardState extends State<MyAccountCard> {
                 style: TextStyle(
                   fontFamily: AppFont.font,
                   fontSize: 12.0,
-                  color: Colors.grey.shade400,
+                  color: widget.textColor,
                 ),
               ),
               subtitle: Text(
@@ -54,16 +58,16 @@ class _MyAccountCardState extends State<MyAccountCard> {
                   fontFamily: AppFont.font,
                   fontSize: 22.0,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: widget.textColor,
                 ),
               ),
               trailing: FaIcon(
                 widget.accountIcon,
-                color: Theme.of(context).colorScheme.secondary,
+                color: widget.textColor,
                 size: 30.0,
               ),
             ),
-            SizedBox(height: 15),
+            const SizedBox(height: 16),
             Padding(
               padding: EdgeInsetsGeometry.all(10),
               child: Text(
@@ -71,7 +75,7 @@ class _MyAccountCardState extends State<MyAccountCard> {
                 style: TextStyle(
                   fontFamily: AppFont.font,
                   fontSize: 14.0,
-                  color: Colors.grey.shade400,
+                  color: widget.textColor,
                   letterSpacing: 2,
                 ),
               ),
