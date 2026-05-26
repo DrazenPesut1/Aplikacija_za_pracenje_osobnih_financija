@@ -102,7 +102,7 @@ Android emulatori pruženi od strane Android Studia se koriste za razvoj i testi
 
 
 
-<img width="569" height="552" alt="image" src="https://github.com/user-attachments/assets/a973ae42-bab7-42a0-a07b-83e1f6cbecca" />
+<img width="659" height="553" alt="Snimka zaslona 2026-05-26 022447" src="https://github.com/user-attachments/assets/8faa3cff-1037-4ab8-8d10-d8e6ef1156cc" />
 
 
 ## Tijek projekta
@@ -120,3 +120,4 @@ Android emulatori pruženi od strane Android Studia se koriste za razvoj i testi
 - 20.5. - dodane ponavljajuće transakcije
 - 20.5. - dodane ponavljajuće transakcije
 - 21.5. - dodano praćenje štednji i dugovanja
+- 24.5. - dodan pregled analitike i poboljšan dizajn
