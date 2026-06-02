@@ -142,9 +142,7 @@ class DashboardScreenState extends State<DashboardScreen> {
                   bottom: 20,
                 ),
                 width: double.infinity,
-                decoration: BoxDecoration(
-                  color: colors.surfaceContainer,
-                ),
+                decoration: BoxDecoration(color: colors.surfaceContainer),
                 child: CalendarModal(
                   initialPeriod: _selectedPeriod,
                   initialRange: _selectedRange,
@@ -471,10 +469,21 @@ class DashboardScreenState extends State<DashboardScreen> {
                 const Spacer(),
 
                 //* Settings button
-                MyDrawerButton(
-                  label: "Toggle Light Mode",
-                  icon: Iconsax.sun_1,
-                  onTap: () {},
+                ValueListenableBuilder<ThemeMode>(
+                  valueListenable: themeNotifier,
+                  builder: (context, currentMode, child) {
+                    final isLight = currentMode == ThemeMode.light;
+
+                    return MyDrawerButton(
+                      label: isLight ? "Toggle Dark Mode" : "Toggle Light Mode",
+                      icon: isLight ? Iconsax.moon : Iconsax.sun_1,
+                      onTap: () {
+                        themeNotifier.value = isLight
+                            ? ThemeMode.dark
+                            : ThemeMode.light;
+                      },
+                    );
+                  },
                 ),
 
                 //* Signout button
@@ -495,20 +504,16 @@ class DashboardScreenState extends State<DashboardScreen> {
       appBar: AppBar(
         leading: Builder(
           builder: (context) {
-            return Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSizes.edgePadding,
+            return IconButton(
+              padding: const EdgeInsets.only(left: AppSizes.edgePadding),
+              icon: Icon(
+                Iconsax.menu_1,
+                size: 24.0,
+                color: colors.onSurfaceVariant,
               ),
-              child: IconButton(
-                icon: Icon(
-                  Iconsax.menu_1,
-                  size: 24.0,
-                  color: colors.onSurfaceVariant,
-                ),
-                onPressed: () {
-                  Scaffold.of(context).openDrawer();
-                },
-              ),
+              onPressed: () {
+                Scaffold.of(context).openDrawer();
+              },
             );
           },
         ),
@@ -859,7 +864,7 @@ class DashboardScreenState extends State<DashboardScreen> {
                       children: [
                         Icon(
                           Iconsax.receipt_copy,
-                          size: 48,
+                          size: 44,
                           color: colors.onSurface,
                         ),
                         const SizedBox(height: 8.0),
@@ -867,7 +872,7 @@ class DashboardScreenState extends State<DashboardScreen> {
                           "Transactions will appear here",
                           style: TextStyle(
                             fontFamily: AppFont.font,
-                            fontSize: 16.0,
+                            fontSize: 14.0,
                             color: colors.onSurfaceVariant,
                           ),
                         ),
@@ -957,7 +962,8 @@ class DashboardScreenState extends State<DashboardScreen> {
                                     });
                                     _resetDashBoardData();
                                   },
-                                  backgroundColor: IndicatorColors.negativeFlowColor,
+                                  backgroundColor:
+                                      IndicatorColors.negativeFlowColor,
                                   foregroundColor: colors.onSurface,
                                   icon: Iconsax.trash,
                                   label: 'Delete',

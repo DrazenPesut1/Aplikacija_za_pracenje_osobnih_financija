@@ -1,9 +1,12 @@
+import 'package:app/core/app_font.dart';
+import 'package:app/core/app_sizes.dart';
 import 'package:app/features/drawer_actions/recurring_transactions/recurring_transactions_controller.dart';
 import 'package:app/features/drawer_actions/recurring_transactions/widgets/AddRecurringTransactionModal.dart';
 import 'package:app/features/drawer_actions/recurring_transactions/widgets/MyRecurringTransaction.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 @RoutePage()
 class RecurringTransactionsScreen extends StatefulWidget {
@@ -73,28 +76,42 @@ class RecurringTransactionsScreenState
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
+          padding: const EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
           onPressed: () => context.router.pop(),
           icon: Icon(
-            Icons.arrow_back_ios_new_rounded,
+            Icons.arrow_back,
             size: 24,
-            color: Theme.of(context).colorScheme.primary,
+            color: colors.onSurface,
           ),
         ),
-        title: const Text("Recurring Transactions"),
+        title: Text("Recurring Transactions", style: 
+        TextStyle(
+          fontFamily: AppFont.font,
+          fontSize: 20.0,
+          fontWeight: FontWeight.bold,
+          color: colors.onSurface
+        ),),
         centerTitle: true,
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: _openAddModal,
-        backgroundColor: Colors.blue.shade600,
-        child: const Icon(Icons.add, color: Colors.white),
+        backgroundColor: colors.surfaceContainer,
+        child: Icon(Iconsax.add_square_copy, color: colors.onSurface),
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _recurringTransactions.isEmpty
-          ? const Center(child: Text("No recurring transactions yet."))
+          ? Center(child: Text("No recurring transactions yet.", style: 
+          TextStyle(
+            fontFamily: AppFont.font,
+            fontSize: 14.0,
+            color: colors.onSurfaceVariant
+        ),),)
           : CustomScrollView(
               slivers: [
                 SliverPadding(

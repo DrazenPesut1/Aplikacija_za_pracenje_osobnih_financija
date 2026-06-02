@@ -30,6 +30,8 @@ class _CategoriesScreenState extends State<CategoriesScreen>
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -37,7 +39,8 @@ class _CategoriesScreenState extends State<CategoriesScreen>
           style: TextStyle(
             fontFamily: AppFont.font,
             fontSize: 20.0,
-            color: Theme.of(context).colorScheme.primary,
+            color: colors.onSurface,
+            fontWeight: FontWeight.bold
           ),
         ),
         centerTitle: true,
@@ -49,31 +52,30 @@ class _CategoriesScreenState extends State<CategoriesScreen>
               height: 50,
               decoration: BoxDecoration(
                 color:
-                    Colors.grey.shade900, // Or use Theme.of(context).cardColor
+                    colors.surfaceContainer, 
                 borderRadius: BorderRadius.circular(25),
               ),
               child: TabBar(
                 controller: _tabController,
-                // The Indicator: Removed horizontal padding so it fits the container better
                 indicator: BoxDecoration(
                   borderRadius: BorderRadius.circular(22),
-                  color: Theme.of(context).colorScheme.primary,
+                  color: colors.primary,
                 ),
                 indicatorSize: TabBarIndicatorSize.tab,
                 indicatorPadding: const EdgeInsets.all(4),
                 dividerColor: Colors.transparent,
                 labelColor:
-                    Theme.of(context).colorScheme.surface, // Dark text on bright primary looks sharp
-                unselectedLabelColor: Colors.grey.shade500,
+                    colors.onSurface, 
+                unselectedLabelColor: colors.onSurfaceVariant,
 
                 labelStyle: TextStyle(
                   fontFamily: AppFont.font,
-                  fontSize: 15.0,
+                  fontSize: 14.0,
                   fontWeight: FontWeight.bold,
                 ),
                 unselectedLabelStyle: TextStyle(
                   fontFamily: AppFont.font,
-                  fontSize: 15.0,
+                  fontSize: 14.0,
                   fontWeight: FontWeight.w500,
                 ),
                 overlayColor: WidgetStateProperty.all(Colors.transparent),

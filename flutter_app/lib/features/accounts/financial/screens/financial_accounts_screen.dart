@@ -356,7 +356,7 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
                                         "Added accounts will be shown here.",
                                         style: TextStyle(
                                           fontFamily: AppFont.font,
-                                          fontSize: 12.0,
+                                          fontSize: 14.0,
                                           color: colors.onSurfaceVariant,
                                         ),
                                       ),
@@ -426,9 +426,13 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
                 child: Center(child: CircularProgressIndicator()),
               )
             : _transactions.isEmpty
-            ? const SliverFillRemaining(
+            ? SliverFillRemaining(
                 hasScrollBody: false,
-                child: Center(child: Text("No transactions")),
+                child: Center(child: Text("No transactions", style: TextStyle(
+                  fontSize: 14.0,
+                  fontFamily: AppFont.font,
+                  color: colors.onSurfaceVariant
+                ))),
               )
             : SliverPadding(
                 padding: EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),

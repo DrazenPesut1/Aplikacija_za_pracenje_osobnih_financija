@@ -23,24 +23,26 @@ class MyCategory extends StatefulWidget {
 class MyCategoryState extends State<MyCategory> {
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5.0),
       child: ListTile(
-        leading: Icon(widget.icon, size: 24),
+        leading: Icon(widget.icon, size: 24, color: colors.onSurfaceVariant,),
         title: Text(
           widget.name,
           style: TextStyle(
             fontFamily: AppFont.font,
-            fontSize: 14.0,
-            color: Colors.grey.shade900,
+            fontSize: 16.0,
+            color: colors.onSurface,
           ),
         ),
         trailing: Icon(
           Iconsax.arrow_square_left,
-          color: Colors.blue.shade600,
+          color: colors.primary,
           size: 24,
         ),
-        tileColor: Colors.grey.shade200,
+        tileColor: colors.surfaceContainer,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadiusGeometry.circular(16.0),
         ),

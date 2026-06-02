@@ -46,11 +46,13 @@ class _MyRecurringTransactionState extends State<MyRecurringTransaction> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(20.0),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16.0),
-        color: Colors.grey.shade300,
+        color: colors.surfaceContainer,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -64,6 +66,7 @@ class _MyRecurringTransactionState extends State<MyRecurringTransaction> {
                   fontFamily: AppFont.font,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
+                  color: colors.onSurface
                 ),
               ),
               Text(
@@ -72,7 +75,7 @@ class _MyRecurringTransactionState extends State<MyRecurringTransaction> {
                   fontFamily: AppFont.font,
                   fontSize: 18,
                   fontStyle: FontStyle.italic,
-                  color: Colors.grey.shade500,
+                  color: colors.onSurfaceVariant,
                 ),
               ),
             ],
@@ -86,7 +89,7 @@ class _MyRecurringTransactionState extends State<MyRecurringTransaction> {
                 style: TextStyle(
                   fontFamily: AppFont.font,
                   fontSize: 14,
-                  color: Theme.of(context).colorScheme.primary,
+                  color: colors.onSurfaceVariant,
                 ),
               ),
               Text(
@@ -112,7 +115,7 @@ class _MyRecurringTransactionState extends State<MyRecurringTransaction> {
             style: TextStyle(
               fontFamily: AppFont.font,
               fontSize: 14,
-              color: Theme.of(context).colorScheme.primary,
+              color: colors.onSurfaceVariant,
             ),
           ),
           Text(
@@ -120,11 +123,11 @@ class _MyRecurringTransactionState extends State<MyRecurringTransaction> {
             style: TextStyle(
               fontFamily: AppFont.font,
               fontSize: 14,
-              color: Theme.of(context).colorScheme.primary,
+              color: colors.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: 10.0),
-          const Divider(thickness: 1, height: 5, color: Colors.black),
+          Divider(thickness: 1, height: 5, color: colors.surfaceContainerHigh),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -133,7 +136,7 @@ class _MyRecurringTransactionState extends State<MyRecurringTransaction> {
                 style: TextStyle(
                   fontFamily: AppFont.font,
                   fontSize: 14,
-                  color: Theme.of(context).colorScheme.primary,
+                  color: colors.onSurface,
                 ),
               ),
               Transform.scale(
@@ -144,10 +147,10 @@ class _MyRecurringTransactionState extends State<MyRecurringTransaction> {
                     setState(() => isActiveToggle = value);
                     widget.onToggle();
                   },
-                  activeThumbColor: Colors.white,
-                  activeTrackColor: Colors.blue.shade600,
-                  inactiveThumbColor: Colors.white,
-                  inactiveTrackColor: Colors.grey,
+                  activeThumbColor: colors.onSurface,
+                  activeTrackColor: colors.primary,
+                  inactiveThumbColor: colors.onSurface,
+                  inactiveTrackColor: colors.onSurfaceVariant,
                 ),
               ),
             ],

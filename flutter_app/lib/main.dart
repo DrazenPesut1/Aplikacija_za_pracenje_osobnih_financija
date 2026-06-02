@@ -19,14 +19,22 @@ class MyApp extends StatelessWidget {
   MyApp({super.key, required this.authController}) 
       : _appRouter = AppRouter(authController);
 
+
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp.router(
-      debugShowCheckedModeBanner: false,
-      theme: darkMode,
-      routerConfig: _appRouter.config(
-        navigatorObservers: () => [AutoRouteObserver()],
-      ),
-    );
-  }
+Widget build(BuildContext context) {
+  return ValueListenableBuilder<ThemeMode>(
+    valueListenable: themeNotifier,
+    builder: (_, ThemeMode currentMode, __) {
+      return MaterialApp.router(
+        debugShowCheckedModeBanner: false,
+        theme: lightMode, 
+        darkTheme: darkMode,
+        themeMode: currentMode,
+        routerConfig: _appRouter.config(
+          navigatorObservers: () => [AutoRouteObserver()],
+        ),
+      );
+    },
+  );
+}
 }

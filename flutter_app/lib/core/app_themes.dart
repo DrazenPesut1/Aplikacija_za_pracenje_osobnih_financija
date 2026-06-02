@@ -2,17 +2,24 @@ import 'package:flutter/material.dart';
 
 ThemeData lightMode = ThemeData(
   brightness: Brightness.light,
+
+  scaffoldBackgroundColor: Colors.grey.shade300,
   colorScheme: ColorScheme.light(
-    surface: Color.fromRGBO(251, 249, 248, 1),
-    primary: Color.fromRGBO(95, 94, 94, 1),
-    secondary: Color.fromRGBO(231, 206, 170, 1),
+
+    surfaceContainer: Colors.grey.shade200,
+    surfaceContainerHigh: Colors.grey.shade100,
+    
+    onSurface: Colors.black,
+    onSurfaceVariant: Colors.grey.shade500,
+
+    primary: Colors.blue.shade600
   ),
 
-  appBarTheme: const AppBarTheme(
+  appBarTheme: AppBarTheme(
     surfaceTintColor: Colors.transparent,
     elevation: 0,
     scrolledUnderElevation: 0,
-    backgroundColor: Color.fromRGBO(251, 249, 248, 1),
+    backgroundColor: Colors.blue.shade600,
   ),
 );
 
@@ -47,3 +54,5 @@ class IndicatorColors {
   static final Color positiveFlowColor = Colors.green.shade600;
   static final Color negativeFlowColor = Colors.red.shade600;
 }
+
+final ValueNotifier<ThemeMode> themeNotifier = ValueNotifier(ThemeMode.dark);

@@ -1,4 +1,7 @@
 import 'package:app/core/app_converters.dart';
+import 'package:app/core/app_font.dart';
+import 'package:app/core/app_sizes.dart';
+import 'package:app/core/app_themes.dart';
 import 'package:app/core/widgets/my_button.dart';
 import 'package:app/features/categories/widgets/MyCategory.dart';
 import 'package:app/features/categories/categories_controller.dart';
@@ -165,13 +168,19 @@ class ExpenseCategoriesScreenState extends State<ExpenseCategoriesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(15.0, 5.0, 15.0, 0),
+      padding: const EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
       child: Column(
         children: [
           _expenseCategories.isEmpty
-              ? const Expanded(
-                  child: Center(child: Text("No categories")),
+              ? Expanded(
+                  child: Center(child: Text("No categories", style: TextStyle(
+                    fontFamily: AppFont.font,
+                    fontSize: 14,
+                    color: colors.onSurfaceVariant
+                  ),)),
                 )
               : Expanded(
                   child: ListView.builder(
@@ -180,7 +189,7 @@ class ExpenseCategoriesScreenState extends State<ExpenseCategoriesScreen> {
                       final category = _expenseCategories[index];
                       return Slidable(
                         endActionPane: ActionPane(
-                          motion: const ScrollMotion(),
+                          motion: const DrawerMotion(),
                           children: [
                             SlidableAction(
                               onPressed: (_) async  {
@@ -190,12 +199,11 @@ class ExpenseCategoriesScreenState extends State<ExpenseCategoriesScreen> {
                                   await _handleGetCategories();
                                 }
                               },
-                              backgroundColor: Colors.green.shade600,
-                              foregroundColor: Colors.white,
+                              backgroundColor: colors.primary,
+                              foregroundColor: colors.onSurface,
                               icon: Iconsax.more,
                               label: 'Details',
                               borderRadius: BorderRadius.circular(16.0),
-                              padding: EdgeInsets.zero,
                             ),
                             SlidableAction(
                               onPressed: (_) async {
@@ -206,8 +214,8 @@ class ExpenseCategoriesScreenState extends State<ExpenseCategoriesScreen> {
                                   _expenseCategories.removeAt(index);
                                 });
                               },
-                              backgroundColor: Colors.red.shade600,
-                              foregroundColor: Colors.white,
+                              backgroundColor: IndicatorColors.negativeFlowColor,
+                              foregroundColor: colors.onSurface,
                               icon: Iconsax.trash,
                               label: 'Delete',
                               borderRadius: BorderRadius.circular(16.0),
@@ -231,6 +239,10 @@ class ExpenseCategoriesScreenState extends State<ExpenseCategoriesScreen> {
             text: "Add Category",
             onTap: () async => await _showAddCategoryDialog(context),
           ),
+
+          const SizedBox(
+            height: 24.0,
+          )
         ],
       ),
     );
