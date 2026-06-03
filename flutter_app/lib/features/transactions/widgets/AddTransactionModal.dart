@@ -1,9 +1,11 @@
 import 'package:app/core/app_converters.dart';
+import 'package:app/core/app_font.dart';
+import 'package:app/core/app_sizes.dart';
 import 'package:app/core/widgets/my_button.dart';
 import 'package:app/features/accounts/financial/financial_account_controller.dart';
 import 'package:app/features/categories/categories_controller.dart';
+import 'package:app/features/drawer_actions/monthly_budgets/budgets_controller.dart';
 import 'package:app/features/transactions/transactions_controller.dart';
-import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
@@ -15,7 +17,7 @@ class AddTransactionModal extends StatefulWidget {
 }
 
 class AddTransactionModalState extends State<AddTransactionModal> {
-  String _selectedType = "expense"; // expense or income
+  String _selectedType = "expense";
   String? _selectedCategoryId;
   String? _selectedAccountId;
 
@@ -27,8 +29,8 @@ class AddTransactionModalState extends State<AddTransactionModal> {
 
   final _categoriesController = CategoriesController();
   final _financialAccountsController = FinancialAccountController();
-
   final _transactionsController = TransactionsController();
+  final _budgetsController = BudgetsController();
 
   List<Map<String, dynamic>> _categories = [];
   List<Map<String, dynamic>> _accounts = [];
@@ -40,6 +42,63 @@ class AddTransactionModalState extends State<AddTransactionModal> {
       initialDate: _selectedDate,
       firstDate: DateTime(2000),
       lastDate: DateTime.now(),
+      builder: (context, child) {
+        final colors = Theme.of(context).colorScheme;
+        return Theme(
+          data: Theme.of(context).copyWith(
+            datePickerTheme: DatePickerThemeData(
+              backgroundColor: colors.surfaceContainer,
+              headerBackgroundColor: colors.surfaceContainer,
+              headerForegroundColor: colors.onSurface,
+              dayForegroundColor: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.selected))
+                  return colors.onSurface;
+                return colors.onSurface;
+              }),
+              dayBackgroundColor: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.selected))
+                  return colors.primary;
+                return Colors.transparent;
+              }),
+              todayForegroundColor: WidgetStateProperty.all(colors.primary),
+              todayBackgroundColor: WidgetStateProperty.all(Colors.transparent),
+              todayBorder: BorderSide(color: colors.primary),
+              yearForegroundColor: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.selected))
+                  return colors.onSurface;
+                return colors.onSurface;
+              }),
+              yearBackgroundColor: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.selected))
+                  return colors.primary;
+                return Colors.transparent;
+              }),
+              dividerColor: colors.onSurface.withAlpha(100),
+              surfaceTintColor: Colors.transparent,
+            ),
+            textTheme: Theme.of(context).textTheme.copyWith(
+              bodyLarge: TextStyle(
+                fontFamily: AppFont.font,
+                fontSize: 14.0,
+                fontWeight: FontWeight.bold,
+                color: colors.onSurface,
+              ),
+              titleMedium: TextStyle(
+                fontFamily: AppFont.font,
+                fontWeight: FontWeight.bold,
+                fontSize: 14.0,
+                color: colors.onSurface,
+              ),
+              labelLarge: TextStyle(
+                fontFamily: AppFont.font,
+                fontWeight: FontWeight.bold,
+                color: colors.primary,
+              ),
+            ),
+          ),
+          child: child!,
+        );
+      },
     );
     if (picked != null) {
       setState(() => _selectedDate = picked);
@@ -50,6 +109,69 @@ class AddTransactionModalState extends State<AddTransactionModal> {
     final TimeOfDay? picked = await showTimePicker(
       context: context,
       initialTime: _selectedTime,
+      builder: (context, child) {
+        final colors = Theme.of(context).colorScheme;
+        return Theme(
+          data: Theme.of(context).copyWith(
+            timePickerTheme: TimePickerThemeData(
+              backgroundColor: colors.surfaceContainer,
+              hourMinuteColor: WidgetStateColor.resolveWith((states) {
+                if (states.contains(WidgetState.selected))
+                  return colors.primary;
+                return colors.surfaceContainer;
+              }),
+              hourMinuteTextColor: WidgetStateColor.resolveWith((states) {
+                if (states.contains(WidgetState.selected))
+                  return colors.onSurface;
+                return colors.onSurface;
+              }),
+              dialBackgroundColor: colors.surfaceContainer,
+              dialHandColor: colors.primary,
+              dialTextColor: WidgetStateColor.resolveWith((states) {
+                if (states.contains(WidgetState.selected))
+                  return colors.onSurface;
+                return colors.onSurface;
+              }),
+              entryModeIconColor: colors.onSurface,
+              helpTextStyle: TextStyle(
+                fontFamily: AppFont.font,
+                fontWeight: FontWeight.bold,
+                color: colors.onSurface,
+              ),
+              dayPeriodColor: WidgetStateColor.resolveWith((states) {
+                if (states.contains(WidgetState.selected))
+                  return colors.primary;
+                return colors.surfaceContainer;
+              }),
+              dayPeriodTextColor: WidgetStateColor.resolveWith((states) {
+                if (states.contains(WidgetState.selected))
+                  return colors.onSurface;
+                return colors.onSurface;
+              }),
+              dayPeriodBorderSide: BorderSide(
+                color: colors.onSurface.withOpacity(0.2),
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+            ),
+            textTheme: Theme.of(context).textTheme.copyWith(
+              bodyLarge: TextStyle(
+                fontFamily: AppFont.font,
+                fontSize: 14.0,
+                fontWeight: FontWeight.bold,
+                color: colors.onSurface,
+              ),
+              labelLarge: TextStyle(
+                fontFamily: AppFont.font,
+                fontWeight: FontWeight.bold,
+                color: colors.primary,
+              ),
+            ),
+          ),
+          child: child!,
+        );
+      },
     );
     if (picked != null) {
       setState(() => _selectedTime = picked);
@@ -59,16 +181,13 @@ class AddTransactionModalState extends State<AddTransactionModal> {
   Future<void> _loadModalData() async {
     try {
       final categories = await _categoriesController.getCategories();
-
       final accounts = await _financialAccountsController
           .getFinancialAccounts();
-
       setState(() {
         _categories = categories;
         _accounts = accounts;
         _isLoading = false;
       });
-
     } catch (e) {
       print('Error loading data: $e');
       setState(() => _isLoading = false);
@@ -108,44 +227,49 @@ class AddTransactionModalState extends State<AddTransactionModal> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Padding(
-      padding: EdgeInsets.only(
-        left: 20,
-        right: 20,
-        top: 20,
-        bottom: 15,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
       child: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? const SizedBox(
+              height: 200,
+              child: Center(child: CircularProgressIndicator()),
+            )
           : Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Title
+                const SizedBox(height: 16.0),
+
                 Center(
                   child: Text(
                     "Add Transaction",
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: AppFont.font,
+                      color: colors.onSurface,
+                    ),
                   ),
                 ),
 
                 const SizedBox(height: 20),
 
-                // Expense / Income toggle
                 Row(
                   children: [
                     Expanded(
                       child: GestureDetector(
                         onTap: () => setState(() {
                           _selectedType = "expense";
-                          _selectedCategoryId = null; // ← reset category
+                          _selectedCategoryId = null;
                         }),
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           decoration: BoxDecoration(
                             color: _selectedType == "expense"
-                                ? Theme.of(context).colorScheme.primary
-                                : Colors.grey.shade200,
+                                ? colors.primary
+                                : colors.surfaceContainerHigh,
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Center(
@@ -153,9 +277,10 @@ class AddTransactionModalState extends State<AddTransactionModal> {
                               "Expense",
                               style: TextStyle(
                                 color: _selectedType == "expense"
-                                    ? Colors.white
-                                    : Colors.grey,
+                                    ? colors.onSurface
+                                    : colors.onSurfaceVariant,
                                 fontWeight: FontWeight.bold,
+                                fontFamily: AppFont.font,
                               ),
                             ),
                           ),
@@ -167,14 +292,14 @@ class AddTransactionModalState extends State<AddTransactionModal> {
                       child: GestureDetector(
                         onTap: () => setState(() {
                           _selectedType = "income";
-                          _selectedCategoryId = null; // ← reset category
+                          _selectedCategoryId = null;
                         }),
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           decoration: BoxDecoration(
                             color: _selectedType == "income"
-                                ? Theme.of(context).colorScheme.primary
-                                : Colors.grey.shade200,
+                                ? colors.primary
+                                : colors.surfaceContainerHigh,
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Center(
@@ -182,9 +307,10 @@ class AddTransactionModalState extends State<AddTransactionModal> {
                               "Income",
                               style: TextStyle(
                                 color: _selectedType == "income"
-                                    ? Colors.white
-                                    : Colors.grey,
+                                    ? colors.onSurface
+                                    : colors.onSurfaceVariant,
                                 fontWeight: FontWeight.bold,
+                                fontFamily: AppFont.font,
                               ),
                             ),
                           ),
@@ -196,22 +322,26 @@ class AddTransactionModalState extends State<AddTransactionModal> {
 
                 const SizedBox(height: 20),
 
-                // More steps coming here
                 Text(
                   "Category",
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontFamily: AppFont.font,
+                    color: colors.onSurface,
+                  ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6.0),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade200,
+                    color: colors.surfaceContainerHigh,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       isExpanded: true,
                       hint: const Text("Select category"),
+                      dropdownColor: colors.surfaceContainerHigh,
                       value: _selectedCategoryId,
                       items: _categories
                           .where((c) => c["category_type"] == _selectedType)
@@ -225,9 +355,7 @@ class AddTransactionModalState extends State<AddTransactionModal> {
                                       c["icon"],
                                     ),
                                     size: 18,
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.primary,
+                                    color: colors.onSurface,
                                   ),
                                   const SizedBox(width: 8),
                                   Text(c["name"]),
@@ -235,32 +363,35 @@ class AddTransactionModalState extends State<AddTransactionModal> {
                               ),
                             ),
                           )
-                          .toList(), // we fill this next
-                      onChanged: (value) {
-                        setState(() => _selectedCategoryId = value);
-                      },
+                          .toList(),
+                      onChanged: (value) =>
+                          setState(() => _selectedCategoryId = value),
                     ),
                   ),
                 ),
 
                 const SizedBox(height: 16),
 
-                // Account dropdown
                 Text(
                   "Account",
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontFamily: AppFont.font,
+                    color: colors.onSurface,
+                  ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6.0),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade200,
+                    color: colors.surfaceContainerHigh,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       isExpanded: true,
                       hint: const Text("Select account"),
+                      dropdownColor: colors.surfaceContainerHigh,
                       value: _selectedAccountId,
                       items: _accounts
                           .map(
@@ -273,9 +404,7 @@ class AddTransactionModalState extends State<AddTransactionModal> {
                                       a["icon"],
                                     ),
                                     size: 18,
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.primary,
+                                    color: colors.onSurface,
                                   ),
                                   const SizedBox(width: 8),
                                   Text(a["name"]),
@@ -283,29 +412,36 @@ class AddTransactionModalState extends State<AddTransactionModal> {
                               ),
                             ),
                           )
-                          .toList(), // we fill this next
-                      onChanged: (value) {
-                        setState(() => _selectedAccountId = value);
-                      },
+                          .toList(),
+                      onChanged: (value) =>
+                          setState(() => _selectedAccountId = value),
                     ),
                   ),
                 ),
 
                 const SizedBox(height: 16),
 
-                // Amount field
                 Text(
                   "Amount",
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontFamily: AppFont.font,
+                    color: colors.onSurface,
+                  ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6.0),
                 TextFormField(
                   controller: _amountController,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
                     hintText: "0.00",
+                    hintStyle: TextStyle(
+                      fontSize: 14,
+                      fontFamily: AppFont.font,
+                      color: colors.onSurface,
+                    ),
                     filled: true,
-                    fillColor: Colors.grey.shade200,
+                    fillColor: colors.surfaceContainerHigh,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide.none,
@@ -316,18 +452,26 @@ class AddTransactionModalState extends State<AddTransactionModal> {
 
                 const SizedBox(height: 16),
 
-                // Description field
                 Text(
                   "Description (optional)",
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontFamily: AppFont.font,
+                    color: colors.onSurface,
+                  ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6.0),
                 TextFormField(
                   controller: _descriptionController,
                   decoration: InputDecoration(
                     hintText: "Add a note...",
+                    hintStyle: TextStyle(
+                      fontSize: 14,
+                      fontFamily: AppFont.font,
+                      color: colors.onSurface,
+                    ),
                     filled: true,
-                    fillColor: Colors.grey.shade200,
+                    fillColor: colors.surfaceContainerHigh,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide.none,
@@ -337,16 +481,17 @@ class AddTransactionModalState extends State<AddTransactionModal> {
 
                 const SizedBox(height: 16),
 
-                // Date and Time
                 Text(
                   "Date & Time",
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontFamily: AppFont.font,
+                    color: colors.onSurface,
+                  ),
                 ),
-                const SizedBox(height: 8),
-
+                const SizedBox(height: 6.0),
                 Row(
                   children: [
-                    // Date picker
                     Expanded(
                       child: GestureDetector(
                         onTap: _pickDate,
@@ -356,7 +501,7 @@ class AddTransactionModalState extends State<AddTransactionModal> {
                             vertical: 14,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.grey.shade200,
+                            color: colors.surfaceContainerHigh,
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Row(
@@ -364,7 +509,7 @@ class AddTransactionModalState extends State<AddTransactionModal> {
                               Icon(
                                 Icons.calendar_today,
                                 size: 16,
-                                color: Theme.of(context).colorScheme.primary,
+                                color: colors.onSurface,
                               ),
                               const SizedBox(width: 8),
                               Text(
@@ -376,10 +521,7 @@ class AddTransactionModalState extends State<AddTransactionModal> {
                         ),
                       ),
                     ),
-
                     const SizedBox(width: 10),
-
-                    // Time picker
                     Expanded(
                       child: GestureDetector(
                         onTap: _pickTime,
@@ -389,7 +531,7 @@ class AddTransactionModalState extends State<AddTransactionModal> {
                             vertical: 14,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.grey.shade200,
+                            color: colors.surfaceContainerHigh,
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Row(
@@ -397,7 +539,7 @@ class AddTransactionModalState extends State<AddTransactionModal> {
                               Icon(
                                 Icons.access_time,
                                 size: 16,
-                                color: Theme.of(context).colorScheme.primary,
+                                color: colors.onSurface,
                               ),
                               const SizedBox(width: 8),
                               Text(
@@ -414,16 +556,38 @@ class AddTransactionModalState extends State<AddTransactionModal> {
 
                 const SizedBox(height: 24),
 
-                // Save button
                 MyButton(
                   text: "Save Transaction",
                   onTap: () async {
                     await _handleAddTransaction();
-                    if (mounted) {
-                      Navigator.pop(context); // ← call the callback
+
+                    if (_selectedType == "expense") {
+                      try {
+                        // Instantiate your helper layer class containing the GET status methods
+                        
+                        // Fire the category alert math loop
+                        await _budgetsController.getCategoryBudgetStatus(
+                          categoryId: _selectedCategoryId!,
+                          month: _selectedDate,
+                        );
+
+                        // Fire the overall global monthly limit loop
+                        await _budgetsController.getMonthlyBudget(
+                          month: _selectedDate,
+                        );
+  
+                      } catch (e) {
+                        debugPrint("⚠️ Budget limit check failed running in background: $e");
+                        // Kept inside a try/catch block so a network timeout here 
+                        // won't freeze the modal or stop the app from returning to the dashboard.
+                      }
                     }
+
+                    if (mounted) Navigator.pop(context);
                   },
                 ),
+
+                const SizedBox(height: 32.0),
               ],
             ),
     );

@@ -140,7 +140,7 @@ class _MyRecurringTransactionState extends State<MyRecurringTransaction> {
                 ),
               ),
               Transform.scale(
-                scale: 0.8,
+                scale: 0.9,
                 child: Switch(
                   value: isActiveToggle,
                   onChanged: (value) {
@@ -151,6 +151,7 @@ class _MyRecurringTransactionState extends State<MyRecurringTransaction> {
                   activeTrackColor: colors.primary,
                   inactiveThumbColor: colors.onSurface,
                   inactiveTrackColor: colors.onSurfaceVariant,
+                  trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
                 ),
               ),
             ],

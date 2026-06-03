@@ -33,6 +33,10 @@ class EditFinancialAccountRequest(BaseModel):
 
     model_config = {"from_attributes": True}
 
+class TransferRequest(BaseModel):
+    from_account_id: str
+    to_account_id: str
+    amount: float
 
 # Savings
 

@@ -39,6 +39,22 @@ class FinancialAccountController {
     }
   }
 
+  Future<void> transferFunds({
+    required String fromAccountId,
+    required String toAccountId,
+    required double amount,
+  }) async {
+    final response = await ApiClient.post('/accounts/financial/transfer', {
+      "from_account_id" : fromAccountId,
+      "to_account_id" : toAccountId,
+      "amount" : amount,
+    });
+
+    if(response.statusCode != 200){
+      throw Exception(jsonDecode(response.body)['detail']?? 'Something went wrong');
+    }
+  }
+
   Future<void> deleteFinancialAccounts({required String id}) async {
     final response = await ApiClient.delete('/accounts/financial/$id');
 

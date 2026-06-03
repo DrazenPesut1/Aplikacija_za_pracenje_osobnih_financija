@@ -1,5 +1,6 @@
 import 'package:app/core/app_converters.dart';
 import 'package:app/core/app_font.dart';
+import 'package:app/core/app_sizes.dart';
 import 'package:app/core/widgets/my_button.dart';
 import 'package:app/features/accounts/financial/financial_account_controller.dart';
 import 'package:app/features/accounts/financial/widgets/MyAccountCard.dart';
@@ -69,28 +70,28 @@ class EditAccountScreenState extends State<EditAccountScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final Color optimalTextColor = _selectedColor.computeLuminance() < 0.5
+        ? Colors.white
+        : Colors.black;
 
-    final Color optimalTextColor = _selectedColor.computeLuminance() < 0.5 
-      ? Colors.white 
-      : Colors.black;
     return Scaffold(
       appBar: AppBar(
         leading: Padding(
-          padding: const EdgeInsets.only(left: 15.0),
+          padding: const EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
           child: IconButton(
-            onPressed: () {
-              context.router.pop();
-            },
-            icon: Icon(Icons.arrow_back_ios_new_rounded),
+            onPressed: () => context.router.pop(),
+            icon: Icon(Icons.arrow_back, size: 24.0, color: colors.onSurface),
           ),
         ),
         centerTitle: true,
         title: Text(
-          "Add financial account",
+          "Edit Account",
           style: TextStyle(
-            color: Theme.of(context).colorScheme.primary,
+            color: colors.onSurface,
             fontFamily: AppFont.font,
-            fontSize: 20,
+            fontSize: 20.0,
+            fontWeight: FontWeight.bold,
           ),
         ),
       ),
@@ -100,25 +101,26 @@ class EditAccountScreenState extends State<EditAccountScreen> {
           headerSliverBuilder: (context, innerBoxIsScrolled) => [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(15.0, 20.0, 15.0, 0),
+                padding: EdgeInsets.fromLTRB(
+                  AppSizes.edgePadding,
+                  20.0,
+                  AppSizes.edgePadding,
+                  0,
+                ),
                 child: Column(
                   children: [
                     GestureDetector(
                       onTap: () => setState(() {}),
                       child: Container(
-                        padding: EdgeInsets.symmetric(
+                        padding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.primary.withValues(alpha: 0.1),
+                          color: colors.primary.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.primary.withValues(alpha: 0.3),
+                            color: colors.primary.withValues(alpha: 0.3),
                           ),
                         ),
                         child: Row(
@@ -127,22 +129,23 @@ class EditAccountScreenState extends State<EditAccountScreen> {
                             Icon(
                               Icons.refresh_rounded,
                               size: 14,
-                              color: Theme.of(context).colorScheme.primary,
+                              color: colors.primary,
                             ),
-                            SizedBox(width: 6),
+                            const SizedBox(width: 6),
                             Text(
                               "Refresh preview",
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Theme.of(context).colorScheme.primary,
+                                color: colors.primary,
                                 fontWeight: FontWeight.w500,
+                                fontFamily: AppFont.font,
                               ),
                             ),
                           ],
                         ),
                       ),
                     ),
-                    SizedBox(height: 15.0),
+                    const SizedBox(height: 15.0),
                     _selected == "card"
                         ? MyAccountCard(
                             accountName: _accountNameController.text.isEmpty
@@ -178,7 +181,7 @@ class EditAccountScreenState extends State<EditAccountScreen> {
                             accountIcon: _selectedIcon,
                             textColor: optimalTextColor,
                           ),
-                    SizedBox(height: 40.0),
+                    const SizedBox(height: 40.0),
                   ],
                 ),
               ),
@@ -186,25 +189,31 @@ class EditAccountScreenState extends State<EditAccountScreen> {
           ],
           body: SingleChildScrollView(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(15.0, 10.0, 15.0, 0),
+              padding: EdgeInsets.fromLTRB(
+                AppSizes.edgePadding,
+                10.0,
+                AppSizes.edgePadding,
+                0,
+              ),
               child: Column(
                 children: [
+                  // Card / Cash toggle
                   Row(
                     children: [
                       Expanded(
                         child: GestureDetector(
                           onTap: () => setState(() => _selected = "card"),
                           child: AnimatedContainer(
-                            duration: Duration(milliseconds: 200),
-                            padding: EdgeInsets.symmetric(vertical: 12),
+                            duration: const Duration(milliseconds: 200),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
                             decoration: BoxDecoration(
                               color: _selected == "card"
-                                  ? Theme.of(context).colorScheme.primary
+                                  ? colors.primary
                                   : Colors.transparent,
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(16.0),
                               border: Border.all(
-                                color: Theme.of(context).colorScheme.primary,
-                                width: 1.5,
+                                color: colors.primary,
+                                width: 2,
                               ),
                             ),
                             child: Row(
@@ -213,18 +222,20 @@ class EditAccountScreenState extends State<EditAccountScreen> {
                                 Icon(
                                   Iconsax.card,
                                   color: _selected == "card"
-                                      ? Colors.white
-                                      : Theme.of(context).colorScheme.primary,
-                                  size: 18,
+                                      ? colors.onSurface
+                                      : colors.primary,
+                                  size: 20.0,
                                 ),
-                                SizedBox(width: 8),
+                                const SizedBox(width: 8),
                                 Text(
                                   "Card",
                                   style: TextStyle(
                                     color: _selected == "card"
-                                        ? Colors.white
-                                        : Theme.of(context).colorScheme.primary,
-                                    fontWeight: FontWeight.w500,
+                                        ? colors.onSurface
+                                        : colors.primary,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14.0,
+                                    fontFamily: AppFont.font,
                                   ),
                                 ),
                               ],
@@ -232,21 +243,21 @@ class EditAccountScreenState extends State<EditAccountScreen> {
                           ),
                         ),
                       ),
-                      SizedBox(width: 12),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: GestureDetector(
                           onTap: () => setState(() => _selected = "cash"),
                           child: AnimatedContainer(
-                            duration: Duration(milliseconds: 200),
-                            padding: EdgeInsets.symmetric(vertical: 12),
+                            duration: const Duration(milliseconds: 200),
+                            padding: const EdgeInsets.symmetric(vertical: 12.0),
                             decoration: BoxDecoration(
                               color: _selected == "cash"
-                                  ? Theme.of(context).colorScheme.primary
+                                  ? colors.primary
                                   : Colors.transparent,
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(16.0),
                               border: Border.all(
-                                color: Theme.of(context).colorScheme.primary,
-                                width: 1.5,
+                                color: colors.primary,
+                                width: 2.0,
                               ),
                             ),
                             child: Row(
@@ -255,18 +266,20 @@ class EditAccountScreenState extends State<EditAccountScreen> {
                                 Icon(
                                   Iconsax.wallet_3,
                                   color: _selected == "cash"
-                                      ? Colors.white
-                                      : Theme.of(context).colorScheme.primary,
-                                  size: 18,
+                                      ? colors.onSurface
+                                      : colors.primary,
+                                  size: 20,
                                 ),
-                                SizedBox(width: 8),
+                                const SizedBox(width: 8),
                                 Text(
                                   "Cash",
                                   style: TextStyle(
                                     color: _selected == "cash"
-                                        ? Colors.white
-                                        : Theme.of(context).colorScheme.primary,
-                                    fontWeight: FontWeight.w500,
+                                        ? colors.onSurface
+                                        : colors.primary,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14.0,
+                                    fontFamily: AppFont.font,
                                   ),
                                 ),
                               ],
@@ -277,8 +290,9 @@ class EditAccountScreenState extends State<EditAccountScreen> {
                     ],
                   ),
 
-                  SizedBox(height: 20.0),
+                  const SizedBox(height: 12.0),
 
+                  // Account Name
                   Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
@@ -286,35 +300,35 @@ class EditAccountScreenState extends State<EditAccountScreen> {
                       style: TextStyle(
                         fontFamily: AppFont.font,
                         fontSize: 14.0,
-                        color: Theme.of(context).colorScheme.primary,
+                        color: colors.onSurface,
                       ),
                     ),
                   ),
-
-                  SizedBox(height: 10.0),
-
+                  const SizedBox(height: 10.0),
                   TextFormField(
                     controller: _accountNameController,
                     keyboardType: TextInputType.text,
+                    style: TextStyle(color: colors.onSurface),
                     validator: (value) => value == null || value.trim().isEmpty
                         ? 'Required'
                         : null,
                     decoration: InputDecoration(
                       filled: true,
-                      fillColor: Colors.grey.shade300,
+                      fillColor: colors.surfaceContainer,
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12.0),
+                        borderRadius: BorderRadius.circular(16.0),
                         borderSide: BorderSide.none,
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12.0),
-                        borderSide: BorderSide(width: 1),
+                        borderRadius: BorderRadius.circular(16.0),
+                        borderSide: BorderSide(color: colors.primary, width: 2),
                       ),
                     ),
                   ),
 
-                  SizedBox(height: 20.0),
+                  const SizedBox(height: 12.0),
 
+                  // Balance
                   Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
@@ -322,39 +336,39 @@ class EditAccountScreenState extends State<EditAccountScreen> {
                       style: TextStyle(
                         fontFamily: AppFont.font,
                         fontSize: 14.0,
-                        color: Theme.of(context).colorScheme.primary,
+                        color: colors.onSurface,
                       ),
                     ),
                   ),
-
-                  SizedBox(height: 10.0),
-
+                  const SizedBox(height: 10.0),
                   TextFormField(
                     controller: _accountBalanceController,
-                    keyboardType: TextInputType.numberWithOptions(
+                    keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
+                    style: TextStyle(color: colors.onSurface),
                     validator: (value) => value == null || value.trim().isEmpty
                         ? 'Required'
                         : null,
                     decoration: InputDecoration(
                       filled: true,
-                      fillColor: Colors.grey.shade300,
+                      fillColor: colors.surfaceContainer,
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12.0),
+                        borderRadius: BorderRadius.circular(16.0),
                         borderSide: BorderSide.none,
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12.0),
-                        borderSide: BorderSide(width: 1),
+                        borderRadius: BorderRadius.circular(16.0),
+                        borderSide: BorderSide(color: colors.primary, width: 2),
                       ),
                       prefixText: "€ ",
+                      prefixStyle: TextStyle(color: colors.onSurface),
                     ),
                   ),
 
+                  // Last 4 digits
                   if (_selected == "card") ...[
-                    SizedBox(height: 20.0),
-
+                    const SizedBox(height: 12.0),
                     Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
@@ -362,39 +376,42 @@ class EditAccountScreenState extends State<EditAccountScreen> {
                         style: TextStyle(
                           fontFamily: AppFont.font,
                           fontSize: 14.0,
-                          color: Theme.of(context).colorScheme.primary,
+                          color: colors.onSurface,
                         ),
                       ),
                     ),
-
-                    SizedBox(height: 10.0),
-
+                    const SizedBox(height: 10.0),
                     TextFormField(
                       controller: _lastFourDigitsController,
                       keyboardType: TextInputType.number,
                       maxLength: 4,
+                      style: TextStyle(color: colors.onSurface),
                       validator: (value) =>
                           value == null || value.trim().isEmpty
                           ? 'Required'
                           : null,
                       decoration: InputDecoration(
                         filled: true,
-                        fillColor: Colors.grey.shade300,
+                        fillColor: colors.surfaceContainer,
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12.0),
+                          borderRadius: BorderRadius.circular(16.0),
                           borderSide: BorderSide.none,
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12.0),
-                          borderSide: BorderSide(width: 1),
+                          borderRadius: BorderRadius.circular(16.0),
+                          borderSide: BorderSide(
+                            color: colors.primary,
+                            width: 2,
+                          ),
                         ),
                         counterText: "",
                       ),
                     ),
                   ],
 
-                  SizedBox(height: 20.0),
+                  const SizedBox(height: 12.0),
 
+                  // Icon & Color pickers
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -407,16 +424,29 @@ class EditAccountScreenState extends State<EditAccountScreen> {
                               style: TextStyle(
                                 fontFamily: AppFont.font,
                                 fontSize: 14.0,
-                                color: Theme.of(context).colorScheme.primary,
+                                color: colors.onSurface,
                               ),
                             ),
-                            SizedBox(height: 10.0),
-                            GestureDetector(
+                            const SizedBox(height: 10.0),
+                            InkWell(
                               onTap: () {
                                 showDialog(
                                   context: context,
                                   builder: (context) => AlertDialog(
-                                    title: Text("Pick an icon"),
+                                    backgroundColor: colors.surfaceContainer,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    title: Text(
+                                      "Pick an icon",
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontFamily: AppFont.font,
+                                        fontSize: 18.0,
+                                        fontWeight: FontWeight.bold,
+                                        color: colors.onSurface,
+                                      ),
+                                    ),
                                     content: Wrap(
                                       spacing: 10,
                                       runSpacing: 10,
@@ -439,7 +469,7 @@ class EditAccountScreenState extends State<EditAccountScreen> {
                                                     Navigator.pop(context);
                                                   },
                                                   child: AnimatedContainer(
-                                                    duration: Duration(
+                                                    duration: const Duration(
                                                       milliseconds: 200,
                                                     ),
                                                     width: 48,
@@ -447,28 +477,19 @@ class EditAccountScreenState extends State<EditAccountScreen> {
                                                     decoration: BoxDecoration(
                                                       color:
                                                           _selectedIcon == icon
-                                                          ? Theme.of(context)
-                                                                .colorScheme
-                                                                .primary
-                                                          : Colors
-                                                                .grey
-                                                                .shade300,
+                                                          ? colors.primary
+                                                          : colors
+                                                                .surfaceContainerHigh,
                                                       borderRadius:
                                                           BorderRadius.circular(
-                                                            12,
+                                                            16,
                                                           ),
                                                     ),
                                                     child: Center(
                                                       child: FaIcon(
                                                         icon,
                                                         size: 20,
-                                                        color:
-                                                            _selectedIcon ==
-                                                                icon
-                                                            ? Colors.white
-                                                            : Theme.of(context)
-                                                                  .colorScheme
-                                                                  .primary,
+                                                        color: colors.onSurface,
                                                       ),
                                                     ),
                                                   ),
@@ -482,16 +503,14 @@ class EditAccountScreenState extends State<EditAccountScreen> {
                               child: Container(
                                 height: 48,
                                 decoration: BoxDecoration(
-                                  color: Colors.grey.shade300,
-                                  borderRadius: BorderRadius.circular(12),
+                                  color: colors.surfaceContainer,
+                                  borderRadius: BorderRadius.circular(16),
                                 ),
                                 child: Center(
                                   child: FaIcon(
                                     _selectedIcon,
                                     size: 20,
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.primary,
+                                    color: colors.onSurface,
                                   ),
                                 ),
                               ),
@@ -499,7 +518,7 @@ class EditAccountScreenState extends State<EditAccountScreen> {
                           ],
                         ),
                       ),
-                      SizedBox(width: 12),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -509,16 +528,29 @@ class EditAccountScreenState extends State<EditAccountScreen> {
                               style: TextStyle(
                                 fontFamily: AppFont.font,
                                 fontSize: 14.0,
-                                color: Theme.of(context).colorScheme.primary,
+                                color: colors.onSurface,
                               ),
                             ),
-                            SizedBox(height: 10.0),
+                            const SizedBox(height: 10.0),
                             GestureDetector(
                               onTap: () {
                                 showDialog(
                                   context: context,
                                   builder: (context) => AlertDialog(
-                                    title: Text("Pick a color"),
+                                    backgroundColor: colors.surfaceContainer,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    title: Text(
+                                      "Pick a color",
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontFamily: AppFont.font,
+                                        fontSize: 18.0,
+                                        fontWeight: FontWeight.bold,
+                                        color: colors.onSurface,
+                                      ),
+                                    ),
                                     content: BlockPicker(
                                       pickerColor: _selectedColor,
                                       onColorChanged: (color) {
@@ -533,7 +565,7 @@ class EditAccountScreenState extends State<EditAccountScreen> {
                                 height: 48,
                                 decoration: BoxDecoration(
                                   color: _selectedColor,
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(16),
                                 ),
                               ),
                             ),
@@ -543,18 +575,18 @@ class EditAccountScreenState extends State<EditAccountScreen> {
                     ],
                   ),
 
-                  SizedBox(height: 20.0),
+                  const SizedBox(height: 20.0),
 
                   MyButton(
                     text: "Save",
                     onTap: () async {
                       if (!_formKey.currentState!.validate()) return;
                       await _handleEditFinancialAccount();
-                      context.router.pop();
+                      if (context.mounted) context.router.pop();
                     },
                   ),
 
-                  SizedBox(height: 20.0),
+                  const SizedBox(height: 36.0),
                 ],
               ),
             ),

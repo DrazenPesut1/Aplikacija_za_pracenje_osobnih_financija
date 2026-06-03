@@ -3,6 +3,7 @@
 import 'package:app/core/app_converters.dart';
 import 'package:app/core/app_font.dart';
 import 'package:app/core/app_formatters.dart';
+import 'package:app/core/app_sizes.dart';
 import 'package:app/core/app_themes.dart';
 import 'package:app/core/widgets/MyDateDetails.dart';
 import 'package:app/core/widgets/my_action_button.dart';
@@ -89,6 +90,7 @@ class CategoryDetailsScreenState extends State<CategoryDetailsScreen> {
     IconData selectedIcon = AppConverters.categoryIconFromString(
       widget.data["icon"],
     );
+    final colors = Theme.of(context).colorScheme;
 
     await showDialog(
       context: context,
@@ -96,20 +98,61 @@ class CategoryDetailsScreenState extends State<CategoryDetailsScreen> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
+              backgroundColor: colors.surfaceContainer,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
               title: Text(
                 "Edit ${widget.data["name"]}",
                 textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: AppFont.font,
+                  fontWeight: FontWeight.bold,
+                  color: colors.onSurface,
+                ),
               ),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Text(
+                    "Name",
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontFamily: AppFont.font,
+                      color: colors.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
                   TextFormField(
                     controller: nameController,
-                    decoration: const InputDecoration(label: Text("Name")),
+                    decoration: InputDecoration(
+                      hintText: widget.data["name"],
+                      hintStyle: TextStyle(
+                        fontSize: 14,
+                        fontFamily: AppFont.font,
+                        color: colors.onSurfaceVariant,
+                      ),
+                      filled: true,
+                      fillColor: colors.surfaceContainerHigh,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
                   ),
 
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 16),
 
+                  Text(
+                    "Icon",
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontFamily: AppFont.font,
+                      color: colors.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
                   Wrap(
                     spacing: 10,
                     runSpacing: 10,
@@ -135,8 +178,8 @@ class CategoryDetailsScreenState extends State<CategoryDetailsScreen> {
                               height: 48,
                               decoration: BoxDecoration(
                                 color: isSelected
-                                    ? Theme.of(context).colorScheme.primary
-                                    : Colors.grey.shade300,
+                                    ? colors.primary
+                                    : colors.surfaceContainerHigh,
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Center(
@@ -144,8 +187,8 @@ class CategoryDetailsScreenState extends State<CategoryDetailsScreen> {
                                   icon,
                                   size: 20,
                                   color: isSelected
-                                      ? Colors.white
-                                      : Theme.of(context).colorScheme.primary,
+                                      ? colors.onSurface
+                                      : colors.onSurfaceVariant,
                                 ),
                               ),
                             ),
@@ -157,9 +200,21 @@ class CategoryDetailsScreenState extends State<CategoryDetailsScreen> {
               actions: [
                 TextButton(
                   onPressed: () => context.router.pop(context),
-                  child: const Text("Cancel"),
+                  child: Text(
+                    "Cancel",
+                    style: TextStyle(
+                      fontFamily: AppFont.font,
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
                 ),
                 ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: colors.primary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
                   onPressed: () async {
                     await _handleUpdateCategory(
                       id: widget.data["id"],
@@ -167,16 +222,21 @@ class CategoryDetailsScreenState extends State<CategoryDetailsScreen> {
                       icon: AppConverters.categoryIconToString(selectedIcon),
                     );
 
-                    setState(() {
-                      didUpdate = true;
-                    });
+                    setState(() => didUpdate = true);
 
-                    if(context.mounted){
+                    if (context.mounted) {
                       context.router.pop(context);
-                      await _handleGetCategory(id:widget.data["id"]);
+                      await _handleGetCategory(id: widget.data["id"]);
                     }
                   },
-                  child: const Text("Save"),
+                  child: Text(
+                    "Save",
+                    style: TextStyle(
+                      fontFamily: AppFont.font,
+                      fontWeight: FontWeight.bold,
+                      color: colors.onSurface,
+                    ),
+                  ),
                 ),
               ],
             );
@@ -436,24 +496,33 @@ class CategoryDetailsScreenState extends State<CategoryDetailsScreen> {
   }
 
   Future<bool?> _showSetBudgetDialog(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Center(
-          child: Text(
-            "${widget.data["name"]} Budget",
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+        backgroundColor: colors.surfaceContainer,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(
+          "${widget.data["name"]} Budget",
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontFamily: AppFont.font,
+            fontWeight: FontWeight.bold,
+            fontSize: 18,
+            color: colors.onSurface,
           ),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               "Set your monthly ${widget.data["name"]} budget",
               style: TextStyle(
                 fontFamily: AppFont.font,
                 fontSize: 14,
-                color: Theme.of(context).colorScheme.primary,
+                color: colors.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: 16),
@@ -462,9 +531,14 @@ class CategoryDetailsScreenState extends State<CategoryDetailsScreen> {
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
                 hintText: "0.00",
+                hintStyle: TextStyle(
+                  fontSize: 14,
+                  fontFamily: AppFont.font,
+                  color: colors.onSurfaceVariant,
+                ),
                 prefixText: "€ ",
                 filled: true,
-                fillColor: Colors.grey.shade200,
+                fillColor: colors.surfaceContainerHigh,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none,
@@ -476,38 +550,54 @@ class CategoryDetailsScreenState extends State<CategoryDetailsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text("Cancel"),
+            child: Text(
+              "Cancel",
+              style: TextStyle(
+                fontFamily: AppFont.font,
+                color: colors.onSurfaceVariant,
+              ),
+            ),
           ),
           ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: colors.primary,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
             onPressed: _isSaving
                 ? null
                 : () async {
                     var budget = double.tryParse(_budgetAmountController.text);
-
                     budget ??= 0.0;
-
                     setState(() => _isSaving = true);
-
                     try {
                       await _handleSetMonthlyCategoryBudget(
                         id: widget.data["id"],
                         limit: budget,
                       );
-
-                      if (context.mounted) {
-                        Navigator.pop(context);
-                      }
+                      if (context.mounted) Navigator.pop(context);
                     } catch (e) {
                       setState(() => _isSaving = false);
                     }
                   },
             child: _isSaving
-                ? const SizedBox(
+                ? SizedBox(
                     height: 20,
                     width: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: colors.onSurface,
+                    ),
                   )
-                : const Text("Set Budget"),
+                : Text(
+                    "Set Budget",
+                    style: TextStyle(
+                      fontFamily: AppFont.font,
+                      fontWeight: FontWeight.bold,
+                      color: colors.onSurface,
+                    ),
+                  ),
           ),
         ],
       ),
@@ -547,6 +637,8 @@ class CategoryDetailsScreenState extends State<CategoryDetailsScreen> {
 
     int textPercentage = (percentage * 100).round();
 
+    final colors = Theme.of(context).colorScheme;
+
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -554,16 +646,16 @@ class CategoryDetailsScreenState extends State<CategoryDetailsScreen> {
             context.router.maybePop(didUpdate);
           },
           icon: Icon(
-            Icons.arrow_back_ios_new_rounded,
+            Icons.arrow_back,
             size: 24,
-            color: Theme.of(context).colorScheme.primary,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         title: Text(
           "Details",
           style: TextStyle(
             fontFamily: AppFont.font,
-            fontSize: 20,
+            fontSize: 20.0,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -573,7 +665,7 @@ class CategoryDetailsScreenState extends State<CategoryDetailsScreen> {
             onPressed: () => _showCalendarModal(context),
             icon: Icon(
               Iconsax.calendar,
-              color: Theme.of(context).colorScheme.primary,
+              color: Theme.of(context).colorScheme.onSurface,
               size: 24,
             ),
             padding: const EdgeInsets.only(right: 15.0),
@@ -584,10 +676,8 @@ class CategoryDetailsScreenState extends State<CategoryDetailsScreen> {
         bottom: PreferredSize(
           preferredSize: Size.fromHeight(40),
           child: Padding(
-            padding: const EdgeInsets.only(
-              bottom: 10.0,
-              right: 15.0,
-              left: 15.0,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSizes.edgePadding,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -601,7 +691,7 @@ class CategoryDetailsScreenState extends State<CategoryDetailsScreen> {
                   _getFormattedRange(),
                   style: TextStyle(
                     fontFamily: AppFont.font,
-                    fontSize: 16.0,
+                    fontSize: 18.0,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -624,28 +714,11 @@ class CategoryDetailsScreenState extends State<CategoryDetailsScreen> {
               child: Column(
                 children: [
                   Container(
-                    height: 300, // Increased slightly for breathing room
+                    height: 300,
                     padding: const EdgeInsets.all(20.0),
                     decoration: BoxDecoration(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.surface, // Use a solid surface color
-                      border: Border.all(
-                        color: Theme.of(context).colorScheme.primary.withValues(
-                          alpha: 0.2,
-                        ), // Softer border
-                        width: 2,
-                      ),
-                      borderRadius: BorderRadius.circular(
-                        24.0,
-                      ), // More modern rounded corners
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.05),
-                          blurRadius: 10,
-                          offset: const Offset(0, 5),
-                        ),
-                      ],
+                      color: Theme.of(context).colorScheme.surfaceContainer,
+                      borderRadius: BorderRadius.circular(24.0),
                     ),
                     child: Column(
                       children: [
@@ -654,7 +727,7 @@ class CategoryDetailsScreenState extends State<CategoryDetailsScreen> {
                           width: 45,
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(50.0),
-                            color: Colors.grey.shade300,
+                            color: colors.surfaceContainerHigh,
                           ),
                           child: Center(
                             child: Icon(
@@ -662,7 +735,7 @@ class CategoryDetailsScreenState extends State<CategoryDetailsScreen> {
                                 widget.data["icon"],
                               ),
                               size: 24,
-                              color: Theme.of(context).colorScheme.primary,
+                              color: colors.onSurface,
                             ),
                           ),
                         ),
@@ -674,6 +747,7 @@ class CategoryDetailsScreenState extends State<CategoryDetailsScreen> {
                             fontFamily: AppFont.font,
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
+                            color: colors.onSurface,
                           ),
                         ),
                         const Spacer(),
@@ -723,32 +797,16 @@ class CategoryDetailsScreenState extends State<CategoryDetailsScreen> {
                     ),
                   ),
 
-                  const SizedBox(height: 15.0),
+                  const SizedBox(height: 16.0),
 
                   //* Category Budget Container
                   if (widget.data["category_type"] == "expense")
                     Container(
-                      height: 100, // Increased slightly for breathing room
+                      height: 100,
                       padding: const EdgeInsets.all(15.0),
                       decoration: BoxDecoration(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.surface, // Use a solid surface color
-                        border: Border.all(
-                          color: Theme.of(context).colorScheme.primary
-                              .withValues(alpha: 0.2), // Softer border
-                          width: 2,
-                        ),
-                        borderRadius: BorderRadius.circular(
-                          24.0,
-                        ), // More modern rounded corners
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.05),
-                            blurRadius: 10,
-                            offset: const Offset(0, 5),
-                          ),
-                        ],
+                        color: colors.surfaceContainer,
+                        borderRadius: BorderRadius.circular(24.0),
                       ),
                       child: _isSyncing
                           ? const Center(child: CircularProgressIndicator())
@@ -773,9 +831,7 @@ class CategoryDetailsScreenState extends State<CategoryDetailsScreen> {
                                         fontFamily: AppFont.font,
                                         fontSize: 14,
                                         fontWeight: FontWeight.bold,
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.primary,
+                                        color: colors.onSurface,
                                       ),
                                     ),
                                     Text(
@@ -783,9 +839,7 @@ class CategoryDetailsScreenState extends State<CategoryDetailsScreen> {
                                       style: TextStyle(
                                         fontFamily: AppFont.font,
                                         fontSize: 14,
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.primary,
+                                        color: colors.onSurfaceVariant,
                                       ),
                                     ),
                                   ],
@@ -800,8 +854,9 @@ class CategoryDetailsScreenState extends State<CategoryDetailsScreen> {
                                         animationDuration: 800,
                                         percent: percentage,
                                         barRadius: const Radius.circular(10.0),
-                                        progressColor: Colors.blue.shade300,
-                                        backgroundColor: Colors.grey.shade200,
+                                        progressColor: Colors.blue.shade600,
+                                        backgroundColor:
+                                            colors.surfaceContainerHigh,
                                         padding: EdgeInsets.zero,
                                       ),
                                     ),
@@ -814,9 +869,7 @@ class CategoryDetailsScreenState extends State<CategoryDetailsScreen> {
                                         style: TextStyle(
                                           fontFamily: AppFont.font,
                                           fontSize: 14,
-                                          color: Theme.of(
-                                            context,
-                                          ).colorScheme.primary,
+                                          color: colors.onSurface,
                                         ),
                                       ),
                                     ),
@@ -826,7 +879,7 @@ class CategoryDetailsScreenState extends State<CategoryDetailsScreen> {
                             ),
                     ),
 
-                  const SizedBox(height: 15.0),
+                  const SizedBox(height: 16.0),
                 ],
               ),
             ),
@@ -834,12 +887,14 @@ class CategoryDetailsScreenState extends State<CategoryDetailsScreen> {
 
           //* Sliver 2 - Transactions Header
           SliverPadding(
-            padding: EdgeInsetsGeometry.symmetric(horizontal: 15.0),
+            padding: EdgeInsetsGeometry.symmetric(
+              horizontal: AppSizes.edgePadding,
+            ),
             sliver: SliverPersistentHeader(
               pinned: true,
               delegate: _SliverHeaderDelegate(
                 child: Container(
-                  color: Theme.of(context).colorScheme.surface,
+                  color: Theme.of(context).scaffoldBackgroundColor,
                   child: Column(
                     children: [
                       SizedBox(height: 10.0),
@@ -880,12 +935,23 @@ class CategoryDetailsScreenState extends State<CategoryDetailsScreen> {
                   child: Center(child: CircularProgressIndicator()),
                 )
               : _transactions.isEmpty
-              ? const SliverFillRemaining(
+              ? SliverFillRemaining(
                   hasScrollBody: false,
-                  child: Center(child: Text("No transactions")),
+                  child: Center(
+                    child: Text(
+                      "No transactions",
+                      style: TextStyle(
+                        fontFamily: AppFont.font,
+                        fontSize: 14.0,
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
                 )
               : SliverPadding(
-                  padding: EdgeInsets.fromLTRB(15.0, 10.0, 15.0, 10),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppSizes.edgePadding,
+                  ),
                   sliver: SliverList(
                     delegate: SliverChildBuilderDelegate((context, index) {
                       final transaction = _transactions[index];

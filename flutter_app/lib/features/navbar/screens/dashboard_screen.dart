@@ -13,6 +13,7 @@ import 'package:app/features/accounts/financial/financial_account_controller.dar
 import 'package:app/core/widgets/MyDateDetails.dart';
 import 'package:app/features/auth/auth_controller.dart';
 import 'package:app/features/categories/categories_controller.dart';
+import 'package:app/features/notifications/notifications_service.dart';
 import 'package:app/features/transactions/enums/TransactionPeriod.dart';
 import 'package:app/features/transactions/transactions_controller.dart';
 import 'package:app/features/transactions/widgets/AddTransactionModal.dart';
@@ -91,6 +92,7 @@ class DashboardScreenState extends State<DashboardScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(24.0),
@@ -459,6 +461,15 @@ class DashboardScreenState extends State<DashboardScreen> {
                   },
                 ),
 
+                //* Notifications
+                MyDrawerButton(
+                  label: "Notifications",
+                  icon: Iconsax.notification,
+                  onTap: () {
+                    context.router.push(const NotificationSettingsRoute());
+                  },
+                ),
+
                 //* Export Data to .csv file
                 MyDrawerButton(
                   label: "Export To .csv File",
@@ -506,11 +517,7 @@ class DashboardScreenState extends State<DashboardScreen> {
           builder: (context) {
             return IconButton(
               padding: const EdgeInsets.only(left: AppSizes.edgePadding),
-              icon: Icon(
-                Iconsax.menu_1,
-                size: 24.0,
-                color: colors.onSurfaceVariant,
-              ),
+              icon: Icon(Iconsax.menu_1, size: 24.0, color: colors.onSurface),
               onPressed: () {
                 Scaffold.of(context).openDrawer();
               },
@@ -529,21 +536,8 @@ class DashboardScreenState extends State<DashboardScreen> {
         actions: [
           IconButton(
             onPressed: () => _showCalendarModal(context),
-            icon: Icon(
-              Iconsax.calendar,
-              color: colors.onSurfaceVariant,
-              size: 24.0,
-            ),
+            icon: Icon(Iconsax.calendar, color: colors.onSurface, size: 24.0),
             padding: const EdgeInsets.only(right: 10.0),
-          ),
-          IconButton(
-            onPressed: () {},
-            icon: Icon(
-              Iconsax.notification_copy,
-              color: colors.onSurfaceVariant,
-              size: 24.0,
-            ),
-            padding: const EdgeInsets.only(right: AppSizes.edgePadding),
           ),
         ],
 

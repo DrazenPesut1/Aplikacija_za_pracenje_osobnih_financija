@@ -344,6 +344,22 @@ class NavBarRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [NotificationSettingsScreen]
+class NotificationSettingsRoute extends PageRouteInfo<void> {
+  const NotificationSettingsRoute({List<PageRouteInfo>? children})
+    : super(NotificationSettingsRoute.name, initialChildren: children);
+
+  static const String name = 'NotificationSettingsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const NotificationSettingsScreen();
+    },
+  );
+}
+
+/// generated route for
 /// [RecurringTransactionsScreen]
 class RecurringTransactionsRoute extends PageRouteInfo<void> {
   const RecurringTransactionsRoute({List<PageRouteInfo>? children})
@@ -439,6 +455,76 @@ class TransactionDetailsRouteArgs {
   @override
   int get hashCode =>
       key.hashCode ^ const MapEquality<String, dynamic>().hash(data);
+}
+
+/// generated route for
+/// [TransferFundsScreen]
+class TransferFundsRoute extends PageRouteInfo<TransferFundsRouteArgs> {
+  TransferFundsRoute({
+    Key? key,
+    required Map<String, dynamic> fromAccount,
+    required List<dynamic> allAccounts,
+    List<PageRouteInfo>? children,
+  }) : super(
+         TransferFundsRoute.name,
+         args: TransferFundsRouteArgs(
+           key: key,
+           fromAccount: fromAccount,
+           allAccounts: allAccounts,
+         ),
+         initialChildren: children,
+       );
+
+  static const String name = 'TransferFundsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<TransferFundsRouteArgs>();
+      return TransferFundsScreen(
+        key: args.key,
+        fromAccount: args.fromAccount,
+        allAccounts: args.allAccounts,
+      );
+    },
+  );
+}
+
+class TransferFundsRouteArgs {
+  const TransferFundsRouteArgs({
+    this.key,
+    required this.fromAccount,
+    required this.allAccounts,
+  });
+
+  final Key? key;
+
+  final Map<String, dynamic> fromAccount;
+
+  final List<dynamic> allAccounts;
+
+  @override
+  String toString() {
+    return 'TransferFundsRouteArgs{key: $key, fromAccount: $fromAccount, allAccounts: $allAccounts}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! TransferFundsRouteArgs) return false;
+    return key == other.key &&
+        const MapEquality<String, dynamic>().equals(
+          fromAccount,
+          other.fromAccount,
+        ) &&
+        const ListEquality<dynamic>().equals(allAccounts, other.allAccounts);
+  }
+
+  @override
+  int get hashCode =>
+      key.hashCode ^
+      const MapEquality<String, dynamic>().hash(fromAccount) ^
+      const ListEquality<dynamic>().hash(allAccounts);
 }
 
 /// generated route for

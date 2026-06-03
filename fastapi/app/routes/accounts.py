@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app import models
-from app.schemas.account_schemas import FinancialAccountRequest, FinancialAccountResponse, EditFinancialAccountRequest, SavingsAccountRequest, SavingsAccountResponse, SavingsAccountDepositRequest, DebtPaymentRequest, DebtRequest, DebtResponse
+from app.schemas.account_schemas import FinancialAccountRequest, FinancialAccountResponse, EditFinancialAccountRequest, SavingsAccountRequest, SavingsAccountResponse, SavingsAccountDepositRequest, DebtPaymentRequest, DebtRequest, DebtResponse, TransferRequest
 from app.exceptions import not_found, supabaseError
 from supabase import create_client
 from dotenv import load_dotenv
@@ -87,6 +87,33 @@ def edit_financial_account(account_id: str, data: EditFinancialAccountRequest , 
     db.commit()
 
     return {"message" : "Account modified successfully"}
+
+@router.post("/financial/transfer")
+def transfer_funds(data: TransferRequest, db: db_dependency, authorization: Annotated[str, Header()]):
+    token = authorization.split(" ")[1]
+    user = supabase.auth.get_user(token)
+    user_id = user.user.id
+
+    from_account = db.query(models.FinancialAccount).filter(models.FinancialAccount.id == data.from_account_id, models.FinancialAccount.user_id == user_id).first()
+    to_account = db.query(models.FinancialAccount).filter(models.FinancialAccount.id == data.to_account_id, models.FinancialAccount.user_id == user_id).first()
+
+    # Replace the custom helper with native None checking
+    if from_account is None:
+        raise HTTPException(status_code=404, detail="Source account not found or access denied")
+
+    if to_account is None:
+        raise HTTPException(status_code=404, detail="Destination account not found or access denied")
+    
+    if from_account.balance < data.amount:
+        raise HTTPException(status_code=400, detail="Insufficient funds to make transfer")
+
+    from_account.balance -= data.amount
+    to_account.balance += data.amount
+
+    db.commit()
+
+    return {"message" : "Transfer successful"}
+
 
 # SAVINGS
 

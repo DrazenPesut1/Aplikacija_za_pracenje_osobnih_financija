@@ -1,10 +1,11 @@
+import 'package:app/core/app_converters.dart';
+import 'package:app/core/app_font.dart';
 import 'package:app/core/app_sizes.dart';
 import 'package:app/core/widgets/my_button.dart';
 import 'package:app/features/accounts/financial/financial_account_controller.dart';
 import 'package:app/features/accounts/savings/savings_account_controller.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:app/core/app_converters.dart';
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class AddSavingsAccountModal extends StatefulWidget {
   final VoidCallback onSuccess;
@@ -43,7 +44,8 @@ class AddSavingsAccountModalState extends State<AddSavingsAccountModal> {
 
   Future<void> _loadAccounts() async {
     try {
-      final accounts = await _financialAccountsController.getFinancialAccounts();
+      final accounts = await _financialAccountsController
+          .getFinancialAccounts();
       setState(() {
         _accounts = accounts;
         _isLoading = false;
@@ -56,20 +58,19 @@ class AddSavingsAccountModalState extends State<AddSavingsAccountModal> {
 
   Future<void> _handleCreate() async {
     final initialAmount = double.tryParse(_initialAmountController.text) ?? 0.0;
-
     await _savingsController.createSavingsAccount(
       name: _nameController.text,
       goal: double.parse(_goalController.text),
       initialAmount: initialAmount,
       accountId: initialAmount > 0 ? _selectedAccountId : null,
     );
-
     widget.onSuccess();
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+
     return Padding(
       padding: EdgeInsets.only(
         left: AppSizes.edgePadding,
@@ -77,7 +78,12 @@ class AddSavingsAccountModalState extends State<AddSavingsAccountModal> {
         top: AppSizes.edgePadding,
         bottom: MediaQuery.of(context).viewInsets.bottom + 15,
       ),
-      child: SingleChildScrollView(
+      child: _isLoading
+          ? const SizedBox(
+              height: 200,
+              child: Center(child: CircularProgressIndicator()),
+            )
+          : SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,98 +92,179 @@ class AddSavingsAccountModalState extends State<AddSavingsAccountModal> {
                     child: Text(
                       "New Savings Goal",
                       style: TextStyle(
-                        fontSize: 18,
+                        fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: colors.onSurface
+                        fontFamily: AppFont.font,
+                        color: colors.onSurface,
                       ),
                     ),
                   ),
 
                   const SizedBox(height: 20),
 
-                  Text("Name", style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 8),
+                  Text(
+                    "Name",
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontFamily: AppFont.font,
+                      color: colors.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
                   TextFormField(
                     controller: _nameController,
+                    style: TextStyle(color: colors.onSurface),
                     decoration: InputDecoration(
                       hintText: "e.g. New Laptop",
+                      hintStyle: TextStyle(
+                        fontSize: 14,
+                        fontFamily: AppFont.font,
+                        color: colors.onSurfaceVariant,
+                      ),
                       filled: true,
-                      fillColor: Colors.grey.shade200,
+                      fillColor: colors.surfaceContainerHigh,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: BorderSide.none,
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: colors.primary, width: 2),
                       ),
                     ),
                   ),
 
                   const SizedBox(height: 16),
 
-                  Text("Goal Amount", style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 8),
+                  Text(
+                    "Goal Amount",
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontFamily: AppFont.font,
+                      color: colors.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
                   TextFormField(
                     controller: _goalController,
                     keyboardType: TextInputType.number,
+                    style: TextStyle(color: colors.onSurface),
                     decoration: InputDecoration(
                       hintText: "0.00",
+                      hintStyle: TextStyle(
+                        fontSize: 14,
+                        fontFamily: AppFont.font,
+                        color: colors.onSurfaceVariant,
+                      ),
                       filled: true,
-                      fillColor: Colors.grey.shade200,
+                      fillColor: colors.surfaceContainerHigh,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: BorderSide.none,
                       ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: colors.primary, width: 2),
+                      ),
                       prefixText: "€ ",
+                      prefixStyle: TextStyle(color: colors.onSurface),
                     ),
                   ),
 
                   const SizedBox(height: 16),
 
-                  Text("Initial Amount (optional)", style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 8),
+                  Text(
+                    "Initial Amount (optional)",
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontFamily: AppFont.font,
+                      color: colors.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
                   TextFormField(
                     controller: _initialAmountController,
                     keyboardType: TextInputType.number,
+                    style: TextStyle(color: colors.onSurface),
                     decoration: InputDecoration(
                       hintText: "0.00",
+                      hintStyle: TextStyle(
+                        fontSize: 14,
+                        fontFamily: AppFont.font,
+                        color: colors.onSurfaceVariant,
+                      ),
                       filled: true,
-                      fillColor: Colors.grey.shade200,
+                      fillColor: colors.surfaceContainerHigh,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: BorderSide.none,
                       ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: colors.primary, width: 2),
+                      ),
                       prefixText: "€ ",
+                      prefixStyle: TextStyle(color: colors.onSurface),
                     ),
                   ),
 
                   const SizedBox(height: 16),
 
-                  Text("Account (required if initial amount > 0)", style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 8),
+                  Text(
+                    "Account (required if initial amount > 0)",
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontFamily: AppFont.font,
+                      color: colors.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     decoration: BoxDecoration(
-                      color: Colors.grey.shade200,
+                      color: colors.surfaceContainerHigh,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         isExpanded: true,
-                        hint: const Text("Select account"),
-                        value: _selectedAccountId,
-                        items: _accounts.map((a) => DropdownMenuItem<String>(
-                          value: a["id"],
-                          child: Row(
-                            children: [
-                              FaIcon(
-                                AppConverters.brandIconFromString(a["icon"]),
-                                size: 18,
-                                color: Theme.of(context).colorScheme.primary,
-                              ),
-                              const SizedBox(width: 8),
-                              Text(a["name"]),
-                            ],
+                        hint: Text(
+                          "Select account",
+                          style: TextStyle(
+                            fontFamily: AppFont.font,
+                            color: colors.onSurfaceVariant,
                           ),
-                        )).toList(),
-                        onChanged: (value) => setState(() => _selectedAccountId = value),
+                        ),
+                        dropdownColor: colors.surfaceContainerHigh,
+                        value: _selectedAccountId,
+                        items: _accounts
+                            .map(
+                              (a) => DropdownMenuItem<String>(
+                                value: a["id"],
+                                child: Row(
+                                  children: [
+                                    FaIcon(
+                                      AppConverters.brandIconFromString(
+                                        a["icon"],
+                                      ),
+                                      size: 18,
+                                      color: colors.onSurface,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      a["name"],
+                                      style: TextStyle(
+                                        fontFamily: AppFont.font,
+                                        color: colors.onSurface,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: (value) =>
+                            setState(() => _selectedAccountId = value),
                       ),
                     ),
                   ),
@@ -192,7 +279,7 @@ class AddSavingsAccountModalState extends State<AddSavingsAccountModal> {
                     },
                   ),
 
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 32.0),
                 ],
               ),
             ),

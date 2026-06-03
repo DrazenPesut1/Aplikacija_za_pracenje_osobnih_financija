@@ -8,6 +8,8 @@ class MonthlyBudgetRequest(BaseModel):
 class MonthlyBudgetResponse(BaseModel):
     limit: float
     total_spent: float
+    percentage_used: float
+    trigger_alert : bool
 
     model_config = {"from_attributes": True}
 

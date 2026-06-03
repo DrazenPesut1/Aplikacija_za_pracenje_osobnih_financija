@@ -58,6 +58,7 @@ class ExpenseCategoriesScreenState extends State<ExpenseCategoriesScreen> {
     final nameController = TextEditingController();
     IconData selectedIcon = Iconsax.shopping_cart;
     String selectedType = "expense";
+    final colors = Theme.of(context).colorScheme;
 
     await showDialog(
       context: context,
@@ -65,86 +66,193 @@ class ExpenseCategoriesScreenState extends State<ExpenseCategoriesScreen> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              title: const Text("New Category"),
+              backgroundColor: colors.surfaceContainer,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              title: Text(
+                "New Category",
+                style: TextStyle(
+                  fontFamily: AppFont.font,
+                  fontWeight: FontWeight.bold,
+                  color: colors.onSurface,
+                ),
+              ),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Text(
+                    "Name",
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontFamily: AppFont.font,
+                      color: colors.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
                   TextFormField(
                     controller: nameController,
-                    decoration: const InputDecoration(label: Text("Name")),
+                    decoration: InputDecoration(
+                      hintText: "e.g. Groceries",
+                      hintStyle: TextStyle(
+                        fontSize: 14,
+                        fontFamily: AppFont.font,
+                        color: colors.onSurfaceVariant,
+                      ),
+                      filled: true,
+                      fillColor: colors.surfaceContainerHigh,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
                   ),
 
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 16),
 
+                  Text(
+                    "Type",
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontFamily: AppFont.font,
+                      color: colors.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
                   Row(
                     children: [
-                      ChoiceChip(
-                        label: const Text("Expense"),
-                        selected: selectedType == 'expense',
-                        onSelected: (_) =>
-                            setDialogState(() => selectedType = 'expense'),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () =>
+                              setDialogState(() => selectedType = "expense"),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            decoration: BoxDecoration(
+                              color: selectedType == "expense"
+                                  ? colors.primary
+                                  : colors.surfaceContainerHigh,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Center(
+                              child: Text(
+                                "Expense",
+                                style: TextStyle(
+                                  fontFamily: AppFont.font,
+                                  fontWeight: FontWeight.bold,
+                                  color: selectedType == "expense"
+                                      ? colors.onSurface
+                                      : colors.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                       const SizedBox(width: 10),
-                      ChoiceChip(
-                        label: const Text("Income"),
-                        selected: selectedType == 'income',
-                        onSelected: (_) =>
-                            setDialogState(() => selectedType = 'income'),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () =>
+                              setDialogState(() => selectedType = "income"),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            decoration: BoxDecoration(
+                              color: selectedType == "income"
+                                  ? colors.primary
+                                  : colors.surfaceContainerHigh,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Center(
+                              child: Text(
+                                "Income",
+                                style: TextStyle(
+                                  fontFamily: AppFont.font,
+                                  fontWeight: FontWeight.bold,
+                                  color: selectedType == "income"
+                                      ? colors.onSurface
+                                      : colors.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ],
                   ),
 
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 16),
 
+                  Text(
+                    "Icon",
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontFamily: AppFont.font,
+                      color: colors.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
                   Wrap(
                     spacing: 10,
                     runSpacing: 10,
-                    children: [
-                      Iconsax.coffee,
-                      Iconsax.car,
-                      Iconsax.health,
-                      Iconsax.bill,
-                      Iconsax.shopping_cart,
-                      Iconsax.game,
-                      Iconsax.bag,
-                      Iconsax.people,
-                      Iconsax.pet
-                    ].map((icon) {
-                      final isSelected = selectedIcon == icon;
-                      return GestureDetector(
-                        onTap: () =>
-                            setDialogState(() => selectedIcon = icon),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? Theme.of(context).colorScheme.primary
-                                : Colors.grey.shade300,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Center(
-                            child: Icon(
-                              icon,
-                              size: 20,
-                              color: isSelected
-                                  ? Colors.white
-                                  : Theme.of(context).colorScheme.primary,
+                    children:
+                        [
+                          Iconsax.coffee,
+                          Iconsax.car,
+                          Iconsax.health,
+                          Iconsax.bill,
+                          Iconsax.shopping_cart,
+                          Iconsax.game,
+                          Iconsax.bag,
+                          Iconsax.people,
+                          Iconsax.pet,
+                        ].map((icon) {
+                          final isSelected = selectedIcon == icon;
+                          return GestureDetector(
+                            onTap: () =>
+                                setDialogState(() => selectedIcon = icon),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              width: 48,
+                              height: 48,
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? colors.primary
+                                    : colors.surfaceContainerHigh,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Center(
+                                child: Icon(
+                                  icon,
+                                  size: 20,
+                                  color: isSelected
+                                      ? colors.onSurface
+                                      : colors.onSurfaceVariant,
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
-                      );
-                    }).toList(),
+                          );
+                        }).toList(),
                   ),
                 ],
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text("Cancel"),
+                  child: Text(
+                    "Cancel",
+                    style: TextStyle(
+                      fontFamily: AppFont.font,
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
                 ),
                 ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: colors.primary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
                   onPressed: () async {
                     await _handleAddCategory(
                       nameController.text.trim(),
@@ -156,7 +264,14 @@ class ExpenseCategoriesScreenState extends State<ExpenseCategoriesScreen> {
                       await _handleGetCategories();
                     }
                   },
-                  child: const Text("Save"),
+                  child: Text(
+                    "Save",
+                    style: TextStyle(
+                      fontFamily: AppFont.font,
+                      fontWeight: FontWeight.bold,
+                      color: colors.onSurface,
+                    ),
+                  ),
                 ),
               ],
             );
@@ -176,59 +291,69 @@ class ExpenseCategoriesScreenState extends State<ExpenseCategoriesScreen> {
         children: [
           _expenseCategories.isEmpty
               ? Expanded(
-                  child: Center(child: Text("No categories", style: TextStyle(
-                    fontFamily: AppFont.font,
-                    fontSize: 14,
-                    color: colors.onSurfaceVariant
-                  ),)),
+                  child: Center(
+                    child: Text(
+                      "No categories",
+                      style: TextStyle(
+                        fontFamily: AppFont.font,
+                        fontSize: 14,
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
                 )
               : Expanded(
                   child: ListView.builder(
                     itemCount: _expenseCategories.length,
                     itemBuilder: (context, index) {
                       final category = _expenseCategories[index];
-                      return Slidable(
-                        endActionPane: ActionPane(
-                          motion: const DrawerMotion(),
-                          children: [
-                            SlidableAction(
-                              onPressed: (_) async  {
-                                final didUpdate = await context.router.push(CategoryDetailsRoute(data: category));
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 10.0),
+                        child: Slidable(
+                          endActionPane: ActionPane(
+                            motion: const DrawerMotion(),
+                            children: [
+                              SlidableAction(
+                                onPressed: (_) async {
+                                  final didUpdate = await context.router.push(
+                                    CategoryDetailsRoute(data: category),
+                                  );
 
-                                if(didUpdate == true && mounted){
-                                  await _handleGetCategories();
-                                }
-                              },
-                              backgroundColor: colors.primary,
-                              foregroundColor: colors.onSurface,
-                              icon: Iconsax.more,
-                              label: 'Details',
-                              borderRadius: BorderRadius.circular(16.0),
-                            ),
-                            SlidableAction(
-                              onPressed: (_) async {
-                                await _handleDeleteCategory(
-                                  id: category["id"],
-                                );
-                                setState(() {
-                                  _expenseCategories.removeAt(index);
-                                });
-                              },
-                              backgroundColor: IndicatorColors.negativeFlowColor,
-                              foregroundColor: colors.onSurface,
-                              icon: Iconsax.trash,
-                              label: 'Delete',
-                              borderRadius: BorderRadius.circular(16.0),
-                              padding: EdgeInsets.zero,
-                            ),
-                          ],
-                        ),
-                        child: MyCategory(
-                          name: category["name"],
-                          icon: AppConverters.categoryIconFromString(
-                            category["icon"],
+                                  if (didUpdate == true && mounted) {
+                                    await _handleGetCategories();
+                                  }
+                                },
+                                backgroundColor: colors.primary,
+                                foregroundColor: colors.onSurface,
+                                icon: Iconsax.more,
+                                label: 'Details',
+                                borderRadius: BorderRadius.circular(16.0),
+                              ),
+                              SlidableAction(
+                                onPressed: (_) async {
+                                  await _handleDeleteCategory(
+                                    id: category["id"],
+                                  );
+                                  setState(() {
+                                    _expenseCategories.removeAt(index);
+                                  });
+                                },
+                                backgroundColor:
+                                    IndicatorColors.negativeFlowColor,
+                                foregroundColor: colors.onSurface,
+                                icon: Iconsax.trash,
+                                label: 'Delete',
+                                borderRadius: BorderRadius.circular(16.0),
+                              ),
+                            ],
                           ),
-                          categoryType: category["category_type"],
+                          child: MyCategory(
+                            name: category["name"],
+                            icon: AppConverters.categoryIconFromString(
+                              category["icon"],
+                            ),
+                            categoryType: category["category_type"],
+                          ),
                         ),
                       );
                     },
@@ -237,12 +362,12 @@ class ExpenseCategoriesScreenState extends State<ExpenseCategoriesScreen> {
 
           MyButton(
             text: "Add Category",
-            onTap: () async => await _showAddCategoryDialog(context),
+            onTap: () async {
+              await _showAddCategoryDialog(context);
+            },
           ),
 
-          const SizedBox(
-            height: 24.0,
-          )
+          const SizedBox(height: 16.0),
         ],
       ),
     );

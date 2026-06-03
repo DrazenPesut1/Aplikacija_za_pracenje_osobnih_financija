@@ -44,6 +44,7 @@ class _DebtsAccountScreenState extends State<DebtsAccountScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -82,41 +83,41 @@ class _DebtsAccountScreenState extends State<DebtsAccountScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Scaffold(
       floatingActionButton: FloatingActionButton(
         onPressed: _openAddModal,
-        child: const Icon(Iconsax.money_remove, color: Colors.white),
+        backgroundColor: colors.surfaceContainer,
+        child: Icon(Iconsax.money_add_copy, color: colors.onSurface),
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _debts.isEmpty
-              ? const Center(child: Text("No debts yet."))
-              : CustomScrollView(
-                  slivers: [
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(25, 20, 25, 100),
-                      sliver: SliverList(
-                        delegate: SliverChildBuilderDelegate(
-                          (context, index) {
-                            final d = _debts[index];
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 15.0),
-                              child: MyDebtAccount(
-                                id: d["id"],
-                                name: d["name"],
-                                paidOff: (d["paid_off"] as num).toDouble(),
-                                amount: (d["amount"] as num).toDouble(),
-                                onPay: () => _openPayModal(d["id"]),
-                                onDelete: () => _handleDelete(d["id"]),
-                              ),
-                            );
-                          },
-                          childCount: _debts.length,
+          ? const Center(child: Text("No debts yet."))
+          : CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(25, 20, 25, 100),
+                  sliver: SliverList(
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      final d = _debts[index];
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 15.0),
+                        child: MyDebtAccount(
+                          id: d["id"],
+                          name: d["name"],
+                          paidOff: (d["paid_off"] as num).toDouble(),
+                          amount: (d["amount"] as num).toDouble(),
+                          onPay: () => _openPayModal(d["id"]),
+                          onDelete: () => _handleDelete(d["id"]),
                         ),
-                      ),
-                    ),
-                  ],
+                      );
+                    }, childCount: _debts.length),
+                  ),
                 ),
+              ],
+            ),
     );
   }
 }

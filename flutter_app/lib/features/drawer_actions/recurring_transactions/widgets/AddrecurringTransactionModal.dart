@@ -1,4 +1,6 @@
 import 'package:app/core/app_converters.dart';
+import 'package:app/core/app_font.dart';
+import 'package:app/core/app_sizes.dart';
 import 'package:app/core/widgets/my_button.dart';
 import 'package:app/features/accounts/financial/financial_account_controller.dart';
 import 'package:app/features/categories/categories_controller.dart';
@@ -48,8 +50,8 @@ class AddRecurringTransactionModalState
   Future<void> _loadModalData() async {
     try {
       final categories = await _categoriesController.getCategories();
-      final accounts =
-          await _financialAccountsController.getFinancialAccounts();
+      final accounts = await _financialAccountsController
+          .getFinancialAccounts();
       setState(() {
         _categories = categories;
         _accounts = accounts;
@@ -67,6 +69,63 @@ class AddRecurringTransactionModalState
       initialDate: _selectedStartDate,
       firstDate: DateTime.now(),
       lastDate: DateTime(2100),
+      builder: (context, child) {
+        final colors = Theme.of(context).colorScheme;
+        return Theme(
+          data: Theme.of(context).copyWith(
+            datePickerTheme: DatePickerThemeData(
+              backgroundColor: colors.surfaceContainer,
+              headerBackgroundColor: colors.surfaceContainer,
+              headerForegroundColor: colors.onSurface,
+              dayForegroundColor: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.selected))
+                  return colors.onSurface;
+                return colors.onSurface;
+              }),
+              dayBackgroundColor: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.selected))
+                  return colors.primary;
+                return Colors.transparent;
+              }),
+              todayForegroundColor: WidgetStateProperty.all(colors.primary),
+              todayBackgroundColor: WidgetStateProperty.all(Colors.transparent),
+              todayBorder: BorderSide(color: colors.primary),
+              yearForegroundColor: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.selected))
+                  return colors.onSurface;
+                return colors.onSurface;
+              }),
+              yearBackgroundColor: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.selected))
+                  return colors.primary;
+                return Colors.transparent;
+              }),
+              dividerColor: colors.onSurface.withAlpha(100),
+              surfaceTintColor: Colors.transparent,
+            ),
+            textTheme: Theme.of(context).textTheme.copyWith(
+              bodyLarge: TextStyle(
+                fontFamily: AppFont.font,
+                fontSize: 14.0,
+                fontWeight: FontWeight.bold,
+                color: colors.onSurface,
+              ),
+              titleMedium: TextStyle(
+                fontFamily: AppFont.font,
+                fontWeight: FontWeight.bold,
+                fontSize: 14.0,
+                color: colors.onSurface,
+              ),
+              labelLarge: TextStyle(
+                fontFamily: AppFont.font,
+                fontWeight: FontWeight.bold,
+                color: colors.primary,
+              ),
+            ),
+          ),
+          child: child!,
+        );
+      },
     );
     if (picked != null) {
       setState(() => _selectedStartDate = picked);
@@ -86,50 +145,60 @@ class AddRecurringTransactionModalState
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Padding(
       padding: EdgeInsets.only(
-        left: 20,
-        right: 20,
-        top: 20,
+        left: AppSizes.edgePadding,
+        right: AppSizes.edgePadding,
         bottom: MediaQuery.of(context).viewInsets.bottom + 15,
       ),
       child: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? const SizedBox(
+              height: 200,
+              child: Center(child: CircularProgressIndicator()),
+            )
           : SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Title
+                  const SizedBox(height: 16.0),
+
                   Center(
                     child: Text(
                       "Add Recurring Transaction",
                       style: TextStyle(
-                        fontSize: 18,
+                        fontSize: 16,
                         fontWeight: FontWeight.bold,
+                        fontFamily: AppFont.font,
+                        color: colors.onSurface,
                       ),
                     ),
                   ),
 
                   const SizedBox(height: 20),
 
-                  // Category dropdown
                   Text(
                     "Category",
-                    style:
-                        TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontFamily: AppFont.font,
+                      color: colors.onSurface,
+                    ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6.0),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     decoration: BoxDecoration(
-                      color: Colors.grey.shade200,
+                      color: colors.surfaceContainerHigh,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         isExpanded: true,
                         hint: const Text("Select category"),
+                        dropdownColor: colors.surfaceContainerHigh,
                         value: _selectedCategoryId,
                         items: _categories
                             .map(
@@ -139,11 +208,10 @@ class AddRecurringTransactionModalState
                                   children: [
                                     Icon(
                                       AppConverters.categoryIconFromString(
-                                          c["icon"]),
+                                        c["icon"],
+                                      ),
                                       size: 18,
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .primary,
+                                      color: colors.onSurface,
                                     ),
                                     const SizedBox(width: 8),
                                     Text(c["name"]),
@@ -152,32 +220,34 @@ class AddRecurringTransactionModalState
                               ),
                             )
                             .toList(),
-                        onChanged: (value) {
-                          setState(() => _selectedCategoryId = value);
-                        },
+                        onChanged: (value) =>
+                            setState(() => _selectedCategoryId = value),
                       ),
                     ),
                   ),
 
                   const SizedBox(height: 16),
 
-                  // Account dropdown
                   Text(
                     "Account",
-                    style:
-                        TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontFamily: AppFont.font,
+                      color: colors.onSurface,
+                    ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6.0),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     decoration: BoxDecoration(
-                      color: Colors.grey.shade200,
+                      color: colors.surfaceContainerHigh,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         isExpanded: true,
                         hint: const Text("Select account"),
+                        dropdownColor: colors.surfaceContainerHigh,
                         value: _selectedAccountId,
                         items: _accounts
                             .map(
@@ -187,11 +257,10 @@ class AddRecurringTransactionModalState
                                   children: [
                                     FaIcon(
                                       AppConverters.brandIconFromString(
-                                          a["icon"]),
+                                        a["icon"],
+                                      ),
                                       size: 18,
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .primary,
+                                      color: colors.onSurface,
                                     ),
                                     const SizedBox(width: 8),
                                     Text(a["name"]),
@@ -200,29 +269,35 @@ class AddRecurringTransactionModalState
                               ),
                             )
                             .toList(),
-                        onChanged: (value) {
-                          setState(() => _selectedAccountId = value);
-                        },
+                        onChanged: (value) =>
+                            setState(() => _selectedAccountId = value),
                       ),
                     ),
                   ),
 
                   const SizedBox(height: 16),
 
-                  // Amount field
                   Text(
                     "Amount",
-                    style:
-                        TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontFamily: AppFont.font,
+                      color: colors.onSurface,
+                    ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6.0),
                   TextFormField(
                     controller: _amountController,
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
                       hintText: "0.00",
+                      hintStyle: TextStyle(
+                        fontSize: 14,
+                        fontFamily: AppFont.font,
+                        color: colors.onSurface,
+                      ),
                       filled: true,
-                      fillColor: Colors.grey.shade200,
+                      fillColor: colors.surfaceContainerHigh,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: BorderSide.none,
@@ -233,19 +308,26 @@ class AddRecurringTransactionModalState
 
                   const SizedBox(height: 16),
 
-                  // Description field
                   Text(
                     "Description",
-                    style:
-                        TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontFamily: AppFont.font,
+                      color: colors.onSurface,
+                    ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6.0),
                   TextFormField(
                     controller: _descriptionController,
                     decoration: InputDecoration(
                       hintText: "e.g. Netflix subscription",
+                      hintStyle: TextStyle(
+                        fontSize: 14,
+                        fontFamily: AppFont.font,
+                        color: colors.onSurface,
+                      ),
                       filled: true,
-                      fillColor: Colors.grey.shade200,
+                      fillColor: colors.surfaceContainerHigh,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: BorderSide.none,
@@ -255,38 +337,40 @@ class AddRecurringTransactionModalState
 
                   const SizedBox(height: 16),
 
-                  // Frequency selector
                   Text(
                     "Frequency",
-                    style:
-                        TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontFamily: AppFont.font,
+                      color: colors.onSurface,
+                    ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6.0),
                   Row(
                     children: ["daily", "weekly", "monthly"].map((f) {
                       final isSelected = _selectedFrequency == f;
                       return Expanded(
                         child: GestureDetector(
-                          onTap: () =>
-                              setState(() => _selectedFrequency = f),
+                          onTap: () => setState(() => _selectedFrequency = f),
                           child: Container(
                             margin: EdgeInsets.only(
-                                right: f != "monthly" ? 8 : 0),
-                            padding:
-                                const EdgeInsets.symmetric(vertical: 12),
+                              right: f != "monthly" ? 8 : 0,
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
                             decoration: BoxDecoration(
                               color: isSelected
-                                  ? Theme.of(context).colorScheme.primary
-                                  : Colors.grey.shade200,
+                                  ? colors.primary
+                                  : colors.surfaceContainerHigh,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Center(
                               child: Text(
                                 f[0].toUpperCase() + f.substring(1),
                                 style: TextStyle(
+                                  fontFamily: AppFont.font,
                                   color: isSelected
-                                      ? Colors.white
-                                      : Colors.grey,
+                                      ? colors.onSurface
+                                      : colors.onSurfaceVariant,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -299,21 +383,25 @@ class AddRecurringTransactionModalState
 
                   const SizedBox(height: 16),
 
-                  // Start date picker
                   Text(
                     "Start Date",
-                    style:
-                        TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontFamily: AppFont.font,
+                      color: colors.onSurface,
+                    ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6.0),
                   GestureDetector(
                     onTap: _pickStartDate,
                     child: Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 14),
+                        horizontal: 12,
+                        vertical: 14,
+                      ),
                       decoration: BoxDecoration(
-                        color: Colors.grey.shade200,
+                        color: colors.surfaceContainerHigh,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
@@ -321,12 +409,16 @@ class AddRecurringTransactionModalState
                           Icon(
                             Icons.calendar_today,
                             size: 16,
-                            color: Theme.of(context).colorScheme.primary,
+                            color: colors.onSurface,
                           ),
                           const SizedBox(width: 8),
                           Text(
                             "${_selectedStartDate.day}/${_selectedStartDate.month}/${_selectedStartDate.year}",
-                            style: const TextStyle(fontSize: 14),
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontFamily: AppFont.font,
+                              color: colors.onSurface,
+                            ),
                           ),
                         ],
                       ),
@@ -335,7 +427,6 @@ class AddRecurringTransactionModalState
 
                   const SizedBox(height: 24),
 
-                  // Save button
                   MyButton(
                     text: "Save",
                     onTap: () async {
@@ -344,7 +435,7 @@ class AddRecurringTransactionModalState
                     },
                   ),
 
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 32.0),
                 ],
               ),
             ),

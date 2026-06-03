@@ -4,6 +4,7 @@ import 'package:app/core/app_font.dart';
 import 'package:app/core/app_formatters.dart';
 import 'package:app/core/app_sizes.dart';
 import 'package:app/core/widgets/my_action_button.dart';
+import 'package:app/core/widgets/my_button.dart';
 import 'package:app/features/accounts/financial/financial_account_controller.dart';
 import 'package:app/features/accounts/financial/widgets/MyAccountCard.dart';
 import 'package:app/features/accounts/financial/widgets/MyAccountCash.dart';
@@ -16,6 +17,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
@@ -147,7 +149,22 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
                     MyActionButton(
-                      onTap: () => {},
+                      onTap: () {
+                        // Dismiss the action sheet prior to routing
+                        Navigator.pop(context);
+                        
+                        // Push full page screen and reload data upon back action confirmation
+                        context.router.push(
+                          TransferFundsRoute(
+                            fromAccount: account,
+                            allAccounts: _accountsData,
+                          ),
+                        ).then((hasChanged) {
+                          if (hasChanged == true) {
+                            _handleGetFinancialAccounts(targetIndex: _currentAccountIndex);
+                          }
+                        });
+                      },
                       icon: Iconsax.arrange_square,
                       label: "Transfer",
                       color: Colors.blue.shade600,
@@ -428,11 +445,16 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
             : _transactions.isEmpty
             ? SliverFillRemaining(
                 hasScrollBody: false,
-                child: Center(child: Text("No transactions", style: TextStyle(
-                  fontSize: 14.0,
-                  fontFamily: AppFont.font,
-                  color: colors.onSurfaceVariant
-                ))),
+                child: Center(
+                  child: Text(
+                    "No transactions",
+                    style: TextStyle(
+                      fontSize: 14.0,
+                      fontFamily: AppFont.font,
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ),
               )
             : SliverPadding(
                 padding: EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),

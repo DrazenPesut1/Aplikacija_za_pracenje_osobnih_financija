@@ -25,27 +25,24 @@ class MyCategoryState extends State<MyCategory> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5.0),
-      child: ListTile(
-        leading: Icon(widget.icon, size: 24, color: colors.onSurfaceVariant,),
-        title: Text(
-          widget.name,
-          style: TextStyle(
-            fontFamily: AppFont.font,
-            fontSize: 16.0,
-            color: colors.onSurface,
-          ),
+    return ListTile(
+      leading: Icon(widget.icon, size: 24, color: colors.onSurfaceVariant,),
+      title: Text(
+        widget.name,
+        style: TextStyle(
+          fontFamily: AppFont.font,
+          fontSize: 16.0,
+          color: colors.onSurface,
         ),
-        trailing: Icon(
-          Iconsax.arrow_square_left,
-          color: colors.primary,
-          size: 24,
-        ),
-        tileColor: colors.surfaceContainer,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadiusGeometry.circular(16.0),
-        ),
+      ),
+      trailing: Icon(
+        Iconsax.arrow_square_left,
+        color: colors.primary,
+        size: 24,
+      ),
+      tileColor: colors.surfaceContainer,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadiusGeometry.circular(16.0),
       ),
     );
   }
