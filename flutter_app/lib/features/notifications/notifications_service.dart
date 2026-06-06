@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -21,28 +22,18 @@ class NotificationsService {
   Future<void> initNotifications() async {
     if (_isInitialized) return;
 
-    // 1. Load the comprehensive database layout mapping
     tz.initializeTimeZones();
 
     try {
-      // 2. Fetch the native wrapper object from the plugin
       final TimezoneInfo locationData =
           await FlutterTimezone.getLocalTimezone();
 
-      // 3. Extract the clean string ("Europe/Zagreb")
       final String currentTimezone = locationData.identifier;
-
-      // 4. Use 'tz.' for both methods to register the location
       tz.setLocalLocation(tz.getLocation(currentTimezone));
-
-      debugPrint("🌎 Timezone successfully matched to: $currentTimezone");
     } catch (e) {
-      // Safe emergency backup so your app never crashes on startup
       tz.setLocalLocation(tz.getLocation('UTC'));
-      debugPrint("⚠️ Timezone fallback applied to UTC because: $e");
     }
 
-    //* PREPARE ANDROID
     const initSettingsAndroid = AndroidInitializationSettings(
       "@mipmap/ic_launcher",
     );
@@ -53,9 +44,18 @@ class NotificationsService {
       requestSoundPermission: true,
     );
 
-    const initSettings = InitializationSettings(
+    const initSettingsWindows = WindowsInitializationSettings(
+    appName: 'Walleto', 
+    appUserModelId: 'com.yourcompany.budgetapp',
+    guid: '8f3b236d-62bc-4fa1-8263-6dcd4268e6f1',
+    );
+
+    final initSettings = InitializationSettings(
       android: initSettingsAndroid,
       iOS: initSettingsIOS,
+      windows: defaultTargetPlatform == TargetPlatform.windows 
+        ? initSettingsWindows
+        : null,
     );
 
     await notificationsPlugin.initialize(settings: initSettings);

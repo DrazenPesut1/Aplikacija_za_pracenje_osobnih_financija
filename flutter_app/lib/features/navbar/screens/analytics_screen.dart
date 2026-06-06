@@ -91,20 +91,23 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 bottom: Radius.circular(25),
               ),
               clipBehavior: Clip.antiAlias,
-              child: Container(
-                padding: EdgeInsets.only(
-                  top: MediaQuery.of(context).padding.top + kToolbarHeight,
-                  left: 20,
-                  right: 20,
-                  bottom: 20,
-                ),
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface,
-                ),
-                child: CalendarModal(
-                  initialPeriod: _selectedPeriod,
-                  initialRange: _selectedRange,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 600),
+                child: Container(
+                  padding: EdgeInsets.only(
+                    top: MediaQuery.of(context).padding.top + kToolbarHeight,
+                    left: 20,
+                    right: 20,
+                    bottom: 20,
+                  ),
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surfaceContainer,
+                  ),
+                  child: CalendarModal(
+                    initialPeriod: _selectedPeriod,
+                    initialRange: _selectedRange,
+                  ),
                 ),
               ),
             ),
@@ -336,11 +339,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          padding: const EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
-          onPressed: () => context.router.pop(),
-          icon: Icon(Icons.arrow_back, size: 24, color: colors.onSurface),
-        ),
         title: Text(
           "Analytics",
           style: TextStyle(
@@ -352,528 +350,533 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         ),
         centerTitle: true,
       ),
-      body: CustomScrollView(
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSizes.edgePadding,
-              10.0,
-              AppSizes.edgePadding,
-              24.0,
-            ),
-            sliver: SliverList(
-              delegate: SliverChildListDelegate([
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    IconButton(
-                      onPressed: _filterRangePrevious,
-                      icon: Icon(
-                        Iconsax.arrow_left_3,
-                        color: colors.onSurface,
-                        size: 24.0,
-                      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSizes.edgePadding,
+                  10.0,
+                  AppSizes.edgePadding,
+                  24.0,
+                ),
+                sliver: SliverList(
+                  delegate: SliverChildListDelegate([
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        IconButton(
+                          onPressed: _filterRangePrevious,
+                          icon: Icon(
+                            Iconsax.arrow_left_3,
+                            color: colors.onSurface,
+                            size: 24.0,
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: () => _showCalendarModal(context),
+                          child: Row(
+                            children: [
+                              Text(
+                                _selectedRange.isNotEmpty
+                                    ? _getFormattedRange()
+                                    : "",
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  fontFamily: AppFont.font
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Icon(
+                                Iconsax.calendar,
+                                size: 20,
+                                color: colors.onSurface,
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: _filterRangeNext,
+                          icon: Icon(
+                            Iconsax.arrow_right_2,
+                            color: colors.onSurface,
+                            size: 24.0,
+                          ),
+                        ),
+                      ],
                     ),
-                    GestureDetector(
-                      onTap: () => _showCalendarModal(context),
-                      child: Row(
+          
+                    const SizedBox(height: 16.0),
+          
+                    // ── Net Flow Chart ──
+                    Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: colors.surfaceContainer,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            _selectedRange.isNotEmpty
-                                ? _getFormattedRange()
-                                : "",
+                            "Net Flow",
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              fontFamily: AppFont.font
+                              color: colors.onSurface
                             ),
                           ),
-                          const SizedBox(width: 6),
-                          Icon(
-                            Iconsax.calendar,
-                            size: 20,
-                            color: colors.onSurface,
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              Container(
+                                width: 12,
+                                height: 12,
+                                decoration: BoxDecoration(
+                                  color: IndicatorColors.positiveFlowColor,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                "Income",
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: colors.onSurfaceVariant,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Container(
+                                width: 12,
+                                height: 12,
+                                decoration: BoxDecoration(
+                                  color: IndicatorColors.negativeFlowColor,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                "Expense",
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: colors.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: _filterRangeNext,
-                      icon: Icon(
-                        Iconsax.arrow_right_2,
-                        color: colors.onSurface,
-                        size: 24.0,
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 16.0),
-
-                // ── Net Flow Chart ──
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: colors.surfaceContainer,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "Net Flow",
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: colors.onSurface
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          Container(
-                            width: 12,
-                            height: 12,
-                            decoration: BoxDecoration(
-                              color: IndicatorColors.positiveFlowColor,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            "Income",
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: colors.onSurfaceVariant,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Container(
-                            width: 12,
-                            height: 12,
-                            decoration: BoxDecoration(
-                              color: IndicatorColors.negativeFlowColor,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            "Expense",
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: colors.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 20),
-                      SizedBox(
-                        height: 220,
-                        child: _isLoading
-                            ? const Center(child: CircularProgressIndicator())
-                            : _netFlow.isEmpty
-                            ? const Center(
-                                child: Text("No data for this period"),
-                              )
-                            : LineChart(
-                                LineChartData(
-                                  minY: -_maxAbs,
-                                  maxY: _maxAbs,
-                                  gridData: FlGridData(
-                                    show: true,
-                                    drawVerticalLine: false,
-                                    horizontalInterval: _maxAbs / 2,
-                                    getDrawingHorizontalLine: (value) => FlLine(
-                                      color: colors.onSurfaceVariant,
-                                      strokeWidth: value == 0 ? 1.5 : 1,
-                                    ),
-                                  ),
-                                  borderData: FlBorderData(show: false),
-                                  titlesData: FlTitlesData(
-                                    leftTitles: AxisTitles(
-                                      sideTitles: SideTitles(
-                                        showTitles: true,
-                                        reservedSize: 50,
-                                        interval: _maxAbs / 2,
-                                        getTitlesWidget: (value, meta) {
-                                          if (value == 0) {
-                                            return const SizedBox.shrink();
-                                          }
-                                          return Text(
-                                            "${value.toInt()} €",
-                                            style: TextStyle(
-                                              fontSize: 10,
-                                              color: colors.onSurface,
+                          const SizedBox(height: 20),
+                          SizedBox(
+                            height: 220,
+                            child: _isLoading
+                                ? const Center(child: CircularProgressIndicator())
+                                : _netFlow.isEmpty
+                                ? const Center(
+                                    child: Text("No data for this period"),
+                                  )
+                                : LineChart(
+                                    LineChartData(
+                                      minY: -_maxAbs,
+                                      maxY: _maxAbs,
+                                      gridData: FlGridData(
+                                        show: true,
+                                        drawVerticalLine: false,
+                                        horizontalInterval: _maxAbs / 2,
+                                        getDrawingHorizontalLine: (value) => FlLine(
+                                          color: colors.onSurfaceVariant,
+                                          strokeWidth: value == 0 ? 1.5 : 1,
+                                        ),
+                                      ),
+                                      borderData: FlBorderData(show: false),
+                                      titlesData: FlTitlesData(
+                                        leftTitles: AxisTitles(
+                                          sideTitles: SideTitles(
+                                            showTitles: true,
+                                            reservedSize: 50,
+                                            interval: _maxAbs / 2,
+                                            getTitlesWidget: (value, meta) {
+                                              if (value == 0) {
+                                                return const SizedBox.shrink();
+                                              }
+                                              return Text(
+                                                "${value.toInt()} €",
+                                                style: TextStyle(
+                                                  fontSize: 10,
+                                                  color: colors.onSurface,
+                                                ),
+                                              );
+                                            },
+                                          ),
+                                        ),
+                                        bottomTitles: AxisTitles(
+                                          sideTitles: SideTitles(
+                                            showTitles: true,
+                                            interval: 1,
+                                            getTitlesWidget: _buildBottomLabel,
+                                          ),
+                                        ),
+                                        rightTitles: const AxisTitles(
+                                          sideTitles: SideTitles(showTitles: false),
+                                        ),
+                                        topTitles: const AxisTitles(
+                                          sideTitles: SideTitles(showTitles: false),
+                                        ),
+                                      ),
+                                      lineBarsData: [
+                                        LineChartBarData(
+                                          spots: _buildPositiveSpots(),
+                                          isCurved: true,
+                                          color: IndicatorColors.positiveFlowColor,
+                                          barWidth: 3,
+                                          dotData: const FlDotData(show: false),
+                                          belowBarData: BarAreaData(
+                                            show: true,
+                                            color: IndicatorColors.positiveFlowColor
+                                                .withValues(alpha: 0.15),
+                                          ),
+                                        ),
+                                        LineChartBarData(
+                                          spots: _buildNegativeSpots(),
+                                          isCurved: true,
+                                          color: IndicatorColors.negativeFlowColor,
+                                          barWidth: 3,
+                                          dotData: const FlDotData(show: false),
+                                          aboveBarData: BarAreaData(
+                                            show: true,
+                                            color: IndicatorColors.negativeFlowColor.withValues(
+                                              alpha: 0.15,
                                             ),
-                                          );
-                                        },
-                                      ),
-                                    ),
-                                    bottomTitles: AxisTitles(
-                                      sideTitles: SideTitles(
-                                        showTitles: true,
-                                        interval: 1,
-                                        getTitlesWidget: _buildBottomLabel,
-                                      ),
-                                    ),
-                                    rightTitles: const AxisTitles(
-                                      sideTitles: SideTitles(showTitles: false),
-                                    ),
-                                    topTitles: const AxisTitles(
-                                      sideTitles: SideTitles(showTitles: false),
-                                    ),
-                                  ),
-                                  lineBarsData: [
-                                    LineChartBarData(
-                                      spots: _buildPositiveSpots(),
-                                      isCurved: true,
-                                      color: IndicatorColors.positiveFlowColor,
-                                      barWidth: 3,
-                                      dotData: const FlDotData(show: false),
-                                      belowBarData: BarAreaData(
-                                        show: true,
-                                        color: IndicatorColors.positiveFlowColor
-                                            .withValues(alpha: 0.15),
-                                      ),
-                                    ),
-                                    LineChartBarData(
-                                      spots: _buildNegativeSpots(),
-                                      isCurved: true,
-                                      color: IndicatorColors.negativeFlowColor,
-                                      barWidth: 3,
-                                      dotData: const FlDotData(show: false),
-                                      aboveBarData: BarAreaData(
-                                        show: true,
-                                        color: IndicatorColors.negativeFlowColor.withValues(
-                                          alpha: 0.15,
+                                          ),
+                                        ),
+                                      ],
+                                      lineTouchData: LineTouchData(
+                                        touchTooltipData: LineTouchTooltipData(
+                                          getTooltipItems: (spots) => spots.map((
+                                            spot,
+                                          ) {
+                                            final index = spot.x.toInt();
+                                            final date = index < _netFlow.length
+                                                ? _netFlow[index]['date']
+                                                : '';
+                                            return LineTooltipItem(
+                                              "$date\n€${spot.y.toStringAsFixed(2)}",
+                                              TextStyle(
+                                                color: colors.onSurface,
+                                                fontSize: 12,
+                                              ),
+                                            );
+                                          }).toList(),
                                         ),
                                       ),
                                     ),
-                                  ],
-                                  lineTouchData: LineTouchData(
-                                    touchTooltipData: LineTouchTooltipData(
-                                      getTooltipItems: (spots) => spots.map((
-                                        spot,
+                                  ),
+                          ),
+                        ],
+                      ),
+                    ),
+          
+                    const SizedBox(height: 16.0),
+          
+                    // ── Pie Chart ──
+                    Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: colors.surfaceContainer,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "Spending by Category",
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              fontFamily: AppFont.font,
+                              color: colors.onSurface
+                            ),
+                          ),
+                          const SizedBox(height: 28.0),
+                          _isLoading
+                              ? const Center(child: CircularProgressIndicator())
+                              : _categoryBreakdown.isEmpty
+                              ? const Center(
+                                  child: Text("No expense data for this period"),
+                                )
+                              : Column(
+                                  children: [
+                                    SizedBox(
+                                      height: 160,
+                                      child: PieChart(
+                                        PieChartData(
+                                          sections: _buildPieSections(),
+                                          sectionsSpace: 2,
+                                          centerSpaceRadius: 30,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 20),
+                                    Column(
+                                      children: _categoryBreakdown.asMap().entries.map((
+                                        entry,
                                       ) {
-                                        final index = spot.x.toInt();
-                                        final date = index < _netFlow.length
-                                            ? _netFlow[index]['date']
-                                            : '';
-                                        return LineTooltipItem(
-                                          "$date\n€${spot.y.toStringAsFixed(2)}",
-                                          TextStyle(
-                                            color: colors.onSurface,
-                                            fontSize: 12,
+                                        final index = entry.key;
+                                        final item = entry.value;
+                                        final percent = totalCategorySpend > 0
+                                            ? (item['total'] as num).toDouble() /
+                                                  totalCategorySpend *
+                                                  100
+                                            : 0.0;
+                                        return Padding(
+                                          padding: const EdgeInsets.only(
+                                            bottom: 10,
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              Container(
+                                                width: 10,
+                                                height: 10,
+                                                decoration: BoxDecoration(
+                                                  color:
+                                                      _pieColors[index %
+                                                          _pieColors.length],
+                                                  shape: BoxShape.circle,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 8),
+                                              Expanded(
+                                                child: Text(
+                                                  item['category'],
+                                                  style: TextStyle(
+                                                    fontSize: 14,
+                                                    fontFamily: AppFont.font,
+                                                    color: colors.onSurface
+                                                  ),
+                                                ),
+                                              ),
+                                              const SizedBox(width: 8),
+                                              Text(
+                                                "${percent.toStringAsFixed(0)}%",
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: colors.onSurfaceVariant,
+                                                  fontFamily: AppFont.font,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 8),
+                                              Text(
+                                                "€${(item['total'] as num).toStringAsFixed(2)}",
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  fontWeight: FontWeight.bold,
+                                                  fontFamily: AppFont.font,
+                                                  color: colors.onSurface
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         );
                                       }).toList(),
                                     ),
-                                  ),
+                                  ],
                                 ),
-                              ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 16.0),
-
-                // ── Pie Chart ──
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: colors.surfaceContainer,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "Spending by Category",
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          fontFamily: AppFont.font,
-                          color: colors.onSurface
-                        ),
-                      ),
-                      const SizedBox(height: 28.0),
-                      _isLoading
-                          ? const Center(child: CircularProgressIndicator())
-                          : _categoryBreakdown.isEmpty
-                          ? const Center(
-                              child: Text("No expense data for this period"),
-                            )
-                          : Column(
-                              children: [
-                                SizedBox(
-                                  height: 160,
-                                  child: PieChart(
-                                    PieChartData(
-                                      sections: _buildPieSections(),
-                                      sectionsSpace: 2,
-                                      centerSpaceRadius: 30,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 20),
-                                Column(
-                                  children: _categoryBreakdown.asMap().entries.map((
-                                    entry,
-                                  ) {
-                                    final index = entry.key;
-                                    final item = entry.value;
-                                    final percent = totalCategorySpend > 0
-                                        ? (item['total'] as num).toDouble() /
-                                              totalCategorySpend *
-                                              100
-                                        : 0.0;
-                                    return Padding(
-                                      padding: const EdgeInsets.only(
-                                        bottom: 10,
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Container(
-                                            width: 10,
-                                            height: 10,
-                                            decoration: BoxDecoration(
-                                              color:
-                                                  _pieColors[index %
-                                                      _pieColors.length],
-                                              shape: BoxShape.circle,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 8),
-                                          Expanded(
-                                            child: Text(
-                                              item['category'],
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                fontFamily: AppFont.font,
-                                                color: colors.onSurface
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 8),
-                                          Text(
-                                            "${percent.toStringAsFixed(0)}%",
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                              color: colors.onSurfaceVariant,
-                                              fontFamily: AppFont.font,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 8),
-                                          Text(
-                                            "€${(item['total'] as num).toStringAsFixed(2)}",
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.bold,
-                                              fontFamily: AppFont.font,
-                                              color: colors.onSurface
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                  }).toList(),
-                                ),
-                              ],
-                            ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 16.0),
-
-                // ── Budget Bar Chart ──
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: colors.surfaceContainer,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "Budget vs Spent",
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          fontFamily: AppFont.font,
-                          color: colors.onSurface
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          Container(
-                            width: 10,
-                            height: 10,
-                            decoration: BoxDecoration(
-                              color: colors.primary,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            "Limit",
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: colors.onSurfaceVariant,
-                              fontFamily: AppFont.font,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Container(
-                            width: 10,
-                            height: 10,
-                            decoration: BoxDecoration(
-                              color: IndicatorColors.negativeFlowColor,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            "Spent",
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: colors.onSurfaceVariant,
-                              fontFamily: AppFont.font,
-                            ),
-                          ),
                         ],
                       ),
-                      const SizedBox(height: 20),
-                      _isLoading
-                          ? const Center(child: CircularProgressIndicator())
-                          : _filteredBudgets.isEmpty
-                          ? const Center(
-                              child: Text("No budget data for this period"),
-                            )
-                          : SizedBox(
-                              height: _filteredBudgets.length * 56.0,
-                              child: BarChart(
-                                BarChartData(
-                                  alignment: BarChartAlignment.spaceAround,
-                                  barTouchData: BarTouchData(
-                                    touchTooltipData: BarTouchTooltipData(
-                                      getTooltipItem:
-                                          (group, groupIndex, rod, rodIndex) {
-                                            final item =
-                                                _filteredBudgets[groupIndex];
-                                            final label = rodIndex == 0
-                                                ? "Limit"
-                                                : "Spent";
-                                            return BarTooltipItem(
-                                              "${item['category']}\n$label: €${rod.toY.toStringAsFixed(2)}",
-                                              TextStyle(
-                                                color: colors.onSurface,
-                                                fontSize: 14,
-                                              ),
-                                            );
-                                          },
-                                    ),
-                                  ),
-                                  titlesData: FlTitlesData(
-                                    leftTitles: const AxisTitles(
-                                      sideTitles: SideTitles(showTitles: false),
-                                    ),
-                                    rightTitles: const AxisTitles(
-                                      sideTitles: SideTitles(showTitles: false),
-                                    ),
-                                    topTitles: const AxisTitles(
-                                      sideTitles: SideTitles(showTitles: false),
-                                    ),
-                                    bottomTitles: AxisTitles(
-                                      sideTitles: SideTitles(
-                                        showTitles: true,
-                                        getTitlesWidget: (value, meta) {
-                                          final index = value.toInt();
-                                          if (index < 0 ||
-                                              index >=
-                                                  _filteredBudgets.length) {
-                                            return const SizedBox.shrink();
-                                          }
-                                          final name =
-                                              _filteredBudgets[index]['category']
-                                                  as String;
-                                          final truncated = name.length > 6
-                                              ? "${name.substring(0, 6)}..."
-                                              : name;
-                                          return Padding(
-                                            padding: const EdgeInsets.only(
-                                              top: 6,
-                                            ),
-                                            child: Text(
-                                              truncated,
-                                              style: TextStyle(
-                                                fontSize: 10,
-                                                color: colors.onSurfaceVariant,
-                                              ),
-                                            ),
-                                          );
-                                        },
-                                      ),
-                                    ),
-                                  ),
-                                  borderData: FlBorderData(show: false),
-                                  gridData: FlGridData(
-                                    show: true,
-                                    drawVerticalLine: false,
-                                    getDrawingHorizontalLine: (value) => FlLine(
-                                      color: colors.onSurface,
-                                      strokeWidth: 1,
-                                    ),
-                                  ),
-                                  barGroups: _filteredBudgets
-                                      .asMap()
-                                      .entries
-                                      .map((entry) {
-                                        final index = entry.key;
-                                        final item = entry.value;
-                                        final spent = (item['spent'] as num)
-                                            .toDouble();
-                                        final limit = (item['limit'] as num)
-                                            .toDouble();
-                                        final isOverBudget =
-                                            limit > 0 && spent > limit;
-                                        return BarChartGroupData(
-                                          x: index,
-                                          barRods: [
-                                            if (limit > 0)
-                                              BarChartRodData(
-                                                toY: limit,
-                                                color: Colors.blue.shade400,
-                                                width: 12,
-                                                borderRadius:
-                                                    BorderRadius.circular(4),
-                                              ),
-                                            BarChartRodData(
-                                              toY: spent,
-                                              color: isOverBudget
-                                                  ? Colors.red.shade600
-                                                  : Colors.red.shade400,
-                                              width: 12,
-                                              borderRadius:
-                                                  BorderRadius.circular(4),
-                                            ),
-                                          ],
-                                        );
-                                      })
-                                      .toList(),
+                    ),
+          
+                    const SizedBox(height: 16.0),
+          
+                    // ── Budget Bar Chart ──
+                    Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: colors.surfaceContainer,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "Budget vs Spent",
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              fontFamily: AppFont.font,
+                              color: colors.onSurface
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              Container(
+                                width: 10,
+                                height: 10,
+                                decoration: BoxDecoration(
+                                  color: colors.primary,
+                                  shape: BoxShape.circle,
                                 ),
                               ),
-                            ),
-                    ],
-                  ),
+                              const SizedBox(width: 4),
+                              Text(
+                                "Limit",
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: colors.onSurfaceVariant,
+                                  fontFamily: AppFont.font,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Container(
+                                width: 10,
+                                height: 10,
+                                decoration: BoxDecoration(
+                                  color: IndicatorColors.negativeFlowColor,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                "Spent",
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: colors.onSurfaceVariant,
+                                  fontFamily: AppFont.font,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 20),
+                          _isLoading
+                              ? const Center(child: CircularProgressIndicator())
+                              : _filteredBudgets.isEmpty
+                              ? const Center(
+                                  child: Text("No budget data for this period"),
+                                )
+                              : SizedBox(
+                                  height: _filteredBudgets.length * 56.0,
+                                  child: BarChart(
+                                    BarChartData(
+                                      alignment: BarChartAlignment.spaceAround,
+                                      barTouchData: BarTouchData(
+                                        touchTooltipData: BarTouchTooltipData(
+                                          getTooltipItem:
+                                              (group, groupIndex, rod, rodIndex) {
+                                                final item =
+                                                    _filteredBudgets[groupIndex];
+                                                final label = rodIndex == 0
+                                                    ? "Limit"
+                                                    : "Spent";
+                                                return BarTooltipItem(
+                                                  "${item['category']}\n$label: €${rod.toY.toStringAsFixed(2)}",
+                                                  TextStyle(
+                                                    color: colors.onSurface,
+                                                    fontSize: 14,
+                                                  ),
+                                                );
+                                              },
+                                        ),
+                                      ),
+                                      titlesData: FlTitlesData(
+                                        leftTitles: const AxisTitles(
+                                          sideTitles: SideTitles(showTitles: false),
+                                        ),
+                                        rightTitles: const AxisTitles(
+                                          sideTitles: SideTitles(showTitles: false),
+                                        ),
+                                        topTitles: const AxisTitles(
+                                          sideTitles: SideTitles(showTitles: false),
+                                        ),
+                                        bottomTitles: AxisTitles(
+                                          sideTitles: SideTitles(
+                                            showTitles: true,
+                                            getTitlesWidget: (value, meta) {
+                                              final index = value.toInt();
+                                              if (index < 0 ||
+                                                  index >=
+                                                      _filteredBudgets.length) {
+                                                return const SizedBox.shrink();
+                                              }
+                                              final name =
+                                                  _filteredBudgets[index]['category']
+                                                      as String;
+                                              final truncated = name.length > 6
+                                                  ? "${name.substring(0, 6)}..."
+                                                  : name;
+                                              return Padding(
+                                                padding: const EdgeInsets.only(
+                                                  top: 6,
+                                                ),
+                                                child: Text(
+                                                  truncated,
+                                                  style: TextStyle(
+                                                    fontSize: 10,
+                                                    color: colors.onSurfaceVariant,
+                                                  ),
+                                                ),
+                                              );
+                                            },
+                                          ),
+                                        ),
+                                      ),
+                                      borderData: FlBorderData(show: false),
+                                      gridData: FlGridData(
+                                        show: true,
+                                        drawVerticalLine: false,
+                                        getDrawingHorizontalLine: (value) => FlLine(
+                                          color: colors.onSurface,
+                                          strokeWidth: 1,
+                                        ),
+                                      ),
+                                      barGroups: _filteredBudgets
+                                          .asMap()
+                                          .entries
+                                          .map((entry) {
+                                            final index = entry.key;
+                                            final item = entry.value;
+                                            final spent = (item['spent'] as num)
+                                                .toDouble();
+                                            final limit = (item['limit'] as num)
+                                                .toDouble();
+                                            final isOverBudget =
+                                                limit > 0 && spent > limit;
+                                            return BarChartGroupData(
+                                              x: index,
+                                              barRods: [
+                                                if (limit > 0)
+                                                  BarChartRodData(
+                                                    toY: limit,
+                                                    color: Colors.blue.shade400,
+                                                    width: 12,
+                                                    borderRadius:
+                                                        BorderRadius.circular(4),
+                                                  ),
+                                                BarChartRodData(
+                                                  toY: spent,
+                                                  color: isOverBudget
+                                                      ? Colors.red.shade600
+                                                      : Colors.red.shade400,
+                                                  width: 12,
+                                                  borderRadius:
+                                                      BorderRadius.circular(4),
+                                                ),
+                                              ],
+                                            );
+                                          })
+                                          .toList(),
+                                    ),
+                                  ),
+                                ),
+                        ],
+                      ),
+                    ),
+                  ]),
                 ),
-              ]),
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

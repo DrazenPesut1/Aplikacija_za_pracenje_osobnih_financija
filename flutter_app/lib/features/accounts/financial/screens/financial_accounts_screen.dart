@@ -281,276 +281,281 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
       );
     }).toList();
 
-    return CustomScrollView(
-      slivers: [
-        SliverPadding(
-          padding: EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
-          sliver: SliverToBoxAdapter(
-            child: Column(
-              children: [
-                const SizedBox(height: 5.0),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      "YOUR ACCOUNTS",
-                      style: TextStyle(
-                        fontFamily: AppFont.font,
-                        fontSize: 14.0,
-                        fontWeight: FontWeight.bold,
-                        color: colors.onSurface,
-                      ),
-                    ),
-                    MyAddAccountButton(
-                      onTap: () {
-                        context.router.push(AddAccountRoute()).then((_) {
-                          _handleGetFinancialAccounts(
-                            targetIndex: _currentAccountIndex,
-                          );
-                        });
-                      },
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16.0),
-
-                //* Account Cards Container
-                Container(
-                  height: 200,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16.0),
-                    color: colors.surfaceContainer,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24.0,
-                      vertical: 10,
-                    ),
-                    child: ScrollConfiguration(
-                      behavior: ScrollConfiguration.of(context).copyWith(
-                        dragDevices: {
-                          PointerDeviceKind.mouse,
-                          PointerDeviceKind.touch,
-                        },
-                      ),
-                      child: PageView(
-                        scrollDirection: Axis.horizontal,
-                        controller: _pageIndicatorController,
-                        onPageChanged: (int index) {
-                          if (index < _accountsData.length) {
-                            setState(() {
-                              _currentAccountIndex = index;
-                            });
-                            _handleGetTransactions(
-                              account_id: _accountsData[index]["id"],
-                            );
-                          }
-                        },
-                        children: _isAccountsLoading
-                            ? [
-                                const Center(
-                                  child: Padding(
-                                    padding: EdgeInsets.symmetric(
-                                      vertical: 32.0,
-                                    ),
-                                    child: CircularProgressIndicator(),
-                                  ),
-                                ),
-                              ]
-                            : calculatedAccountWidgets.isEmpty
-                            ? [
-                                Center(
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Iconsax.cards,
-                                        color: colors.onSurfaceVariant,
-                                        size: 48,
-                                      ),
-                                      const SizedBox(height: 5.0),
-                                      Text(
-                                        "Added accounts will be shown here.",
-                                        style: TextStyle(
-                                          fontFamily: AppFont.font,
-                                          fontSize: 14.0,
-                                          color: colors.onSurfaceVariant,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ]
-                            : calculatedAccountWidgets,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10.0),
-
-                //* Page indicator
-                if (calculatedAccountWidgets.length > 1)
-                  SmoothPageIndicator(
-                    controller: _pageIndicatorController,
-                    count: calculatedAccountWidgets.length,
-                    effect: ExpandingDotsEffect(
-                      expansionFactor: 3,
-                      dotHeight: 12.0,
-                      dotWidth: 12.0,
-                      activeDotColor: colors.primary,
-                      dotColor: colors.surfaceContainer,
-                    ),
-                  ),
-                const SizedBox(height: 20.0),
-              ],
-            ),
-          ),
-        ),
-
-        //* Account History Section
-        SliverPadding(
-          padding: EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
-          sliver: SliverPersistentHeader(
-            pinned: true,
-            delegate: _SliverHeaderDelegate(
-              child: Container(
-                color: Theme.of(context).scaffoldBackgroundColor,
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 600),
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
+              sliver: SliverToBoxAdapter(
                 child: Column(
                   children: [
-                    const SizedBox(height: 10.0),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        "ACCOUNT HISTORY",
-                        style: TextStyle(
-                          fontFamily: AppFont.font,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
+                    const SizedBox(height: 5.0),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          "YOUR ACCOUNTS",
+                          style: TextStyle(
+                            fontFamily: AppFont.font,
+                            fontSize: 14.0,
+                            fontWeight: FontWeight.bold,
+                            color: colors.onSurface,
+                          ),
+                        ),
+                        MyAddAccountButton(
+                          onTap: () {
+                            context.router.push(AddAccountRoute()).then((_) {
+                              _handleGetFinancialAccounts(
+                                targetIndex: _currentAccountIndex,
+                              );
+                            });
+                          },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16.0),
+        
+                    //* Account Cards Container
+                    Container(
+                      height: 200,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16.0),
+                        color: colors.surfaceContainer,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24.0,
+                          vertical: 10,
+                        ),
+                        child: ScrollConfiguration(
+                          behavior: ScrollConfiguration.of(context).copyWith(
+                            dragDevices: {
+                              PointerDeviceKind.mouse,
+                              PointerDeviceKind.touch,
+                            },
+                          ),
+                          child: PageView(
+                            scrollDirection: Axis.horizontal,
+                            controller: _pageIndicatorController,
+                            onPageChanged: (int index) {
+                              if (index < _accountsData.length) {
+                                setState(() {
+                                  _currentAccountIndex = index;
+                                });
+                                _handleGetTransactions(
+                                  account_id: _accountsData[index]["id"],
+                                );
+                              }
+                            },
+                            children: _isAccountsLoading
+                                ? [
+                                    const Center(
+                                      child: Padding(
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 32.0,
+                                        ),
+                                        child: CircularProgressIndicator(),
+                                      ),
+                                    ),
+                                  ]
+                                : calculatedAccountWidgets.isEmpty
+                                ? [
+                                    Center(
+                                      child: Column(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Icon(
+                                            Iconsax.cards,
+                                            color: colors.onSurfaceVariant,
+                                            size: 48,
+                                          ),
+                                          const SizedBox(height: 5.0),
+                                          Text(
+                                            "Added accounts will be shown here.",
+                                            style: TextStyle(
+                                              fontFamily: AppFont.font,
+                                              fontSize: 14.0,
+                                              color: colors.onSurfaceVariant,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ]
+                                : calculatedAccountWidgets,
+                          ),
                         ),
                       ),
                     ),
+                    const SizedBox(height: 10.0),
+        
+                    //* Page indicator
+                    if (calculatedAccountWidgets.length > 1)
+                      SmoothPageIndicator(
+                        controller: _pageIndicatorController,
+                        count: calculatedAccountWidgets.length,
+                        effect: ExpandingDotsEffect(
+                          expansionFactor: 3,
+                          dotHeight: 12.0,
+                          dotWidth: 12.0,
+                          activeDotColor: colors.primary,
+                          dotColor: colors.surfaceContainer,
+                        ),
+                      ),
+                    const SizedBox(height: 20.0),
                   ],
                 ),
               ),
             ),
-          ),
-        ),
-
-        // Independent Transaction Loader
-        _isTransactionsLoading
-            ? const SliverFillRemaining(
-                hasScrollBody: false,
-                child: Center(child: CircularProgressIndicator()),
-              )
-            : _transactions.isEmpty
-            ? SliverFillRemaining(
-                hasScrollBody: false,
-                child: Center(
-                  child: Text(
-                    "No transactions",
-                    style: TextStyle(
-                      fontSize: 14.0,
-                      fontFamily: AppFont.font,
-                      color: colors.onSurfaceVariant,
+        
+            //* Account History Section
+            SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
+              sliver: SliverPersistentHeader(
+                pinned: true,
+                delegate: _SliverHeaderDelegate(
+                  child: Container(
+                    color: Theme.of(context).scaffoldBackgroundColor,
+                    child: Column(
+                      children: [
+                        const SizedBox(height: 10.0),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            "ACCOUNT HISTORY",
+                            style: TextStyle(
+                              fontFamily: AppFont.font,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-              )
-            : SliverPadding(
-                padding: EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
-                sliver: SliverList(
-                  delegate: SliverChildBuilderDelegate((context, index) {
-                    final transaction = _transactions[index];
-                    final currentDateTime = DateTime.parse(
-                      transaction["date"],
-                    ).toLocal();
-
-                    bool showDateHeader = false;
-                    int transactionsCount = 0;
-
-                    if (index == 0 ||
-                        _isDifferentDay(
-                          currentDateTime,
-                          _transactions[index - 1]["date"],
-                        )) {
-                      showDateHeader = true;
-                      for (int i = index; i < _transactions.length; i++) {
-                        if (!_isDifferentDay(
-                          currentDateTime,
-                          _transactions[i]["date"],
-                        )) {
-                          transactionsCount++;
-                        } else {
-                          break;
-                        }
-                      }
-                    }
-
-                    return Column(
-                      children: [
-                        if (showDateHeader) ...[
-                          const SizedBox(height: 10),
-                          MyDateDetails(
-                            date: currentDateTime,
-                            transactionCount: transactionsCount,
-                          ),
-                          const SizedBox(height: 15),
-                        ],
-                        Slidable(
-                          endActionPane: ActionPane(
-                            motion: const ScrollMotion(),
-                            children: [
-                              SlidableAction(
-                                onPressed: (_) {
-                                  context.router.push(
-                                    TransactionDetailsRoute(data: transaction),
-                                  );
-                                },
-                                backgroundColor: Colors.green.shade600,
-                                foregroundColor: Colors.white,
-                                icon: Iconsax.more,
-                                label: 'Details',
-                                borderRadius: BorderRadius.circular(16.0),
-                              ),
-                              SlidableAction(
-                                onPressed: (_) async {
-                                  await _handleDeleteTransaction(
-                                    id: transaction["id"],
-                                  );
-                                  setState(() {
-                                    _transactions.removeAt(index);
-                                  });
-                                },
-                                backgroundColor: Colors.red.shade600,
-                                foregroundColor: Colors.white,
-                                icon: Iconsax.trash,
-                                label: 'Delete',
-                                borderRadius: BorderRadius.circular(16.0),
-                              ),
-                            ],
-                          ),
-                          child: MyTransaction(
-                            amount: transaction["amount"],
-                            date: transaction["date"].split("T")[0],
-                            time: transaction["date"]
-                                .split("T")[1]
-                                .substring(0, 5),
-                            categoryName: transaction["category_name"],
-                            categoryType: transaction["category_type"],
-                            categoryIcon: AppConverters.categoryIconFromString(
-                              transaction["category_icon"],
-                            ),
-                            accountName: transaction["account_name"],
-                          ),
-                        ),
-                        if (index != _transactions.length - 1)
-                          const SizedBox(height: 12),
-                      ],
-                    );
-                  }, childCount: _transactions.length),
-                ),
               ),
-      ],
+            ),
+        
+            // Independent Transaction Loader
+            _isTransactionsLoading
+                ? const SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                : _transactions.isEmpty
+                ? SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(
+                      child: Text(
+                        "No transactions",
+                        style: TextStyle(
+                          fontSize: 14.0,
+                          fontFamily: AppFont.font,
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  )
+                : SliverPadding(
+                    padding: EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
+                    sliver: SliverList(
+                      delegate: SliverChildBuilderDelegate((context, index) {
+                        final transaction = _transactions[index];
+                        final currentDateTime = DateTime.parse(
+                          transaction["date"],
+                        ).toLocal();
+        
+                        bool showDateHeader = false;
+                        int transactionsCount = 0;
+        
+                        if (index == 0 ||
+                            _isDifferentDay(
+                              currentDateTime,
+                              _transactions[index - 1]["date"],
+                            )) {
+                          showDateHeader = true;
+                          for (int i = index; i < _transactions.length; i++) {
+                            if (!_isDifferentDay(
+                              currentDateTime,
+                              _transactions[i]["date"],
+                            )) {
+                              transactionsCount++;
+                            } else {
+                              break;
+                            }
+                          }
+                        }
+        
+                        return Column(
+                          children: [
+                            if (showDateHeader) ...[
+                              const SizedBox(height: 10),
+                              MyDateDetails(
+                                date: currentDateTime,
+                                transactionCount: transactionsCount,
+                              ),
+                              const SizedBox(height: 15),
+                            ],
+                            Slidable(
+                              endActionPane: ActionPane(
+                                motion: const ScrollMotion(),
+                                children: [
+                                  SlidableAction(
+                                    onPressed: (_) {
+                                      context.router.push(
+                                        TransactionDetailsRoute(data: transaction),
+                                      );
+                                    },
+                                    backgroundColor: Colors.green.shade600,
+                                    foregroundColor: Colors.white,
+                                    icon: Iconsax.more,
+                                    label: 'Details',
+                                    borderRadius: BorderRadius.circular(16.0),
+                                  ),
+                                  SlidableAction(
+                                    onPressed: (_) async {
+                                      await _handleDeleteTransaction(
+                                        id: transaction["id"],
+                                      );
+                                      setState(() {
+                                        _transactions.removeAt(index);
+                                      });
+                                    },
+                                    backgroundColor: Colors.red.shade600,
+                                    foregroundColor: Colors.white,
+                                    icon: Iconsax.trash,
+                                    label: 'Delete',
+                                    borderRadius: BorderRadius.circular(16.0),
+                                  ),
+                                ],
+                              ),
+                              child: MyTransaction(
+                                amount: transaction["amount"],
+                                date: transaction["date"].split("T")[0],
+                                time: transaction["date"]
+                                    .split("T")[1]
+                                    .substring(0, 5),
+                                categoryName: transaction["category_name"],
+                                categoryType: transaction["category_type"],
+                                categoryIcon: AppConverters.categoryIconFromString(
+                                  transaction["category_icon"],
+                                ),
+                                accountName: transaction["account_name"],
+                              ),
+                            ),
+                            if (index != _transactions.length - 1)
+                              const SizedBox(height: 12),
+                          ],
+                        );
+                      }, childCount: _transactions.length),
+                    ),
+                  ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -567,9 +572,9 @@ class _SliverHeaderDelegate extends SliverPersistentHeaderDelegate {
   ) => child;
 
   @override
-  double get maxExtent => 40.0;
+  double get maxExtent => 56.0;
   @override
-  double get minExtent => 40.0;
+  double get minExtent => 56.0;
   @override
   bool shouldRebuild(covariant _SliverHeaderDelegate oldDelegate) => false;
 }

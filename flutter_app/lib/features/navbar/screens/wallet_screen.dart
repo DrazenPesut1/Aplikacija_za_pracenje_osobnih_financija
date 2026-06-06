@@ -56,53 +56,63 @@ class _WalletScreenState extends State<WalletScreen>
         centerTitle: true,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(70),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 15),
-            child: Container(
-              height: 50,
-              decoration: BoxDecoration(
-                color: colors.surfaceContainer,
-                borderRadius: BorderRadius.circular(25.0),
-              ),
-              child: TabBar(
-                controller: _tabController,
-                indicator: BoxDecoration(
-                  borderRadius: BorderRadius.circular(22),
-                  color: colors.primary,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 600),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 15),
+                child: Container(
+                  height: 50,
+                  decoration: BoxDecoration(
+                    color: colors.surfaceContainer,
+                    borderRadius: BorderRadius.circular(25.0),
+                  ),
+                  child: TabBar(
+                    controller: _tabController,
+                    indicator: BoxDecoration(
+                      borderRadius: BorderRadius.circular(22),
+                      color: colors.primary,
+                    ),
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    indicatorPadding: const EdgeInsets.all(4),
+                    dividerColor: Colors.transparent,
+                    labelColor: colors.onSurface,
+                    unselectedLabelColor: colors.onSurfaceVariant,
+                    labelStyle: TextStyle(
+                      fontFamily: AppFont.font,
+                      fontSize: 14.0,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    unselectedLabelStyle: TextStyle(
+                      fontFamily: AppFont.font,
+                      fontSize: 14.0,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    overlayColor: WidgetStateProperty.all(Colors.transparent),
+                    tabs: const [
+                      Tab(text: 'Financial'),
+                      Tab(text: 'Savings'),
+                      Tab(text: "Debts"),
+                    ],
+                  ),
                 ),
-                indicatorSize: TabBarIndicatorSize.tab,
-                indicatorPadding: const EdgeInsets.all(4),
-                dividerColor: Colors.transparent,
-                labelColor: colors.onSurface,
-                unselectedLabelColor: colors.onSurfaceVariant,
-                labelStyle: TextStyle(
-                  fontFamily: AppFont.font,
-                  fontSize: 14.0,
-                  fontWeight: FontWeight.bold,
-                ),
-                unselectedLabelStyle: TextStyle(
-                  fontFamily: AppFont.font,
-                  fontSize: 14.0,
-                  fontWeight: FontWeight.bold,
-                ),
-                overlayColor: WidgetStateProperty.all(Colors.transparent),
-                tabs: const [
-                  Tab(text: 'Financial'),
-                  Tab(text: 'Savings'),
-                  Tab(text: "Debts"),
-                ],
               ),
             ),
           ),
         ),
       ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          FinancialAccountsScreen(key: ValueKey(_refreshKey)),
-          SavingsAccountScreen(),
-          DebtsAccountScreen(),
-        ],
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: TabBarView(
+            controller: _tabController,
+            children: [
+              FinancialAccountsScreen(key: ValueKey(_refreshKey)),
+              SavingsAccountScreen(),
+              DebtsAccountScreen(),
+            ],
+          ),
+        ),
       ),
     );
   }

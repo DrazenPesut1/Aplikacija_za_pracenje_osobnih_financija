@@ -705,355 +705,360 @@ class CategoryDetailsScreenState extends State<CategoryDetailsScreen> {
           ),
         ),
       ),
-      body: CustomScrollView(
-        slivers: [
-          //* Sliver 1 - Header and Budget
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(25.0, 12.0, 25.0, 0.0),
-            sliver: SliverToBoxAdapter(
-              child: Column(
-                children: [
-                  Container(
-                    height: 300,
-                    padding: const EdgeInsets.all(20.0),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surfaceContainer,
-                      borderRadius: BorderRadius.circular(24.0),
-                    ),
-                    child: Column(
-                      children: [
-                        Container(
-                          height: 45,
-                          width: 45,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(50.0),
-                            color: colors.surfaceContainerHigh,
-                          ),
-                          child: Center(
-                            child: Icon(
-                              AppConverters.categoryIconFromString(
-                                widget.data["icon"],
-                              ),
-                              size: 24,
-                              color: colors.onSurface,
-                            ),
-                          ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: CustomScrollView(
+            slivers: [
+              //* Sliver 1 - Header and Budget
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(25.0, 12.0, 25.0, 0.0),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    children: [
+                      Container(
+                        height: 300,
+                        padding: const EdgeInsets.all(20.0),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.surfaceContainer,
+                          borderRadius: BorderRadius.circular(24.0),
                         ),
-                        const SizedBox(height: 5.0),
-                        Text(
-                          widget.data["name"],
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontFamily: AppFont.font,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: colors.onSurface,
-                          ),
-                        ),
-                        const Spacer(),
-
-                        //* Amount
-                        Text(
-                          widget.data["category_type"] == "expense"
-                              ? "- ${AppFormatters.currency(totalAmount)}"
-                              : "+ ${AppFormatters.currency(totalAmount)}",
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 36,
-                            fontWeight: FontWeight.w900,
-                            color: widget.data["category_type"] == "expense"
-                                ? IndicatorColors.negativeFlowColor
-                                : IndicatorColors.positiveFlowColor,
-                          ),
-                        ),
-
-                        Spacer(),
-
-                        //* Category Action Buttons
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        child: Column(
                           children: [
-                            MyActionButton(
-                              onTap: () async {
-                                await _showEditCategoryDialog(context);
-                              },
-                              icon: Iconsax.edit,
-                              label: "Edit",
-                              color: Colors.blue.shade600,
-                            ),
-                            MyActionButton(
-                              onTap: () async {
-                                await _handleDeleteCategory(
-                                  id: widget.data["id"],
-                                );
-                              },
-                              icon: Iconsax.trash,
-                              label: "Delete",
-                              color: Colors.red.shade600,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 16.0),
-
-                  //* Category Budget Container
-                  if (widget.data["category_type"] == "expense")
-                    Container(
-                      height: 100,
-                      padding: const EdgeInsets.all(15.0),
-                      decoration: BoxDecoration(
-                        color: colors.surfaceContainer,
-                        borderRadius: BorderRadius.circular(24.0),
-                      ),
-                      child: _isSyncing
-                          ? const Center(child: CircularProgressIndicator())
-                          : widget.data["budget"] == 0 ||
-                                widget.data["budget"] == null
-                          ? MyButton(
-                              text: "Set Budget",
-                              onTap: () async {
-                                await _showSetBudgetDialog(context);
-                                await _handleGetCategory(id: widget.data["id"]);
-                              },
-                            )
-                          : Column(
-                              children: [
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      "${widget.data["name"]} Budget",
-                                      style: TextStyle(
-                                        fontFamily: AppFont.font,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.bold,
-                                        color: colors.onSurface,
-                                      ),
-                                    ),
-                                    Text(
-                                      "${widget.data["total_spent"]} / ${widget.data["budget"]}",
-                                      style: TextStyle(
-                                        fontFamily: AppFont.font,
-                                        fontSize: 14,
-                                        color: colors.onSurfaceVariant,
-                                      ),
-                                    ),
-                                  ],
+                            Container(
+                              height: 45,
+                              width: 45,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(50.0),
+                                color: colors.surfaceContainerHigh,
+                              ),
+                              child: Center(
+                                child: Icon(
+                                  AppConverters.categoryIconFromString(
+                                    widget.data["icon"],
+                                  ),
+                                  size: 24,
+                                  color: colors.onSurface,
                                 ),
-                                const SizedBox(height: 12.0),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: LinearPercentIndicator(
-                                        animation: true,
-                                        lineHeight: 30.0,
-                                        animationDuration: 800,
-                                        percent: percentage,
-                                        barRadius: const Radius.circular(10.0),
-                                        progressColor: Colors.blue.shade600,
-                                        backgroundColor:
-                                            colors.surfaceContainerHigh,
-                                        padding: EdgeInsets.zero,
-                                      ),
-                                    ),
-                                    Padding(
-                                      padding: const EdgeInsets.only(
-                                        left: 10.0,
-                                      ),
-                                      child: Text(
-                                        "$textPercentage%",
-                                        style: TextStyle(
-                                          fontFamily: AppFont.font,
-                                          fontSize: 14,
-                                          color: colors.onSurface,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
+                              ),
+                            ),
+                            const SizedBox(height: 5.0),
+                            Text(
+                              widget.data["name"],
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontFamily: AppFont.font,
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: colors.onSurface,
+                              ),
+                            ),
+                            const Spacer(),
+          
+                            //* Amount
+                            Text(
+                              widget.data["category_type"] == "expense"
+                                  ? "- ${AppFormatters.currency(totalAmount)}"
+                                  : "+ ${AppFormatters.currency(totalAmount)}",
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 36,
+                                fontWeight: FontWeight.w900,
+                                color: widget.data["category_type"] == "expense"
+                                    ? IndicatorColors.negativeFlowColor
+                                    : IndicatorColors.positiveFlowColor,
+                              ),
+                            ),
+          
+                            Spacer(),
+          
+                            //* Category Action Buttons
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceAround,
+                              children: [
+                                MyActionButton(
+                                  onTap: () async {
+                                    await _showEditCategoryDialog(context);
+                                  },
+                                  icon: Iconsax.edit,
+                                  label: "Edit",
+                                  color: Colors.blue.shade600,
+                                ),
+                                MyActionButton(
+                                  onTap: () async {
+                                    await _handleDeleteCategory(
+                                      id: widget.data["id"],
+                                    );
+                                  },
+                                  icon: Iconsax.trash,
+                                  label: "Delete",
+                                  color: Colors.red.shade600,
                                 ),
                               ],
                             ),
-                    ),
-
-                  const SizedBox(height: 16.0),
-                ],
-              ),
-            ),
-          ),
-
-          //* Sliver 2 - Transactions Header
-          SliverPadding(
-            padding: EdgeInsetsGeometry.symmetric(
-              horizontal: AppSizes.edgePadding,
-            ),
-            sliver: SliverPersistentHeader(
-              pinned: true,
-              delegate: _SliverHeaderDelegate(
-                child: Container(
-                  color: Theme.of(context).scaffoldBackgroundColor,
-                  child: Column(
-                    children: [
-                      SizedBox(height: 10.0),
-
-                      //* Category Transaction History
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            "Transaction History",
-                            style: TextStyle(
-                              fontFamily: AppFont.font,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          Text(
-                            "View All",
-                            style: TextStyle(
-                              fontFamily: AppFont.font,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.grey.shade600,
-                            ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
+          
+                      const SizedBox(height: 16.0),
+          
+                      //* Category Budget Container
+                      if (widget.data["category_type"] == "expense")
+                        Container(
+                          height: 100,
+                          padding: const EdgeInsets.all(15.0),
+                          decoration: BoxDecoration(
+                            color: colors.surfaceContainer,
+                            borderRadius: BorderRadius.circular(24.0),
+                          ),
+                          child: _isSyncing
+                              ? const Center(child: CircularProgressIndicator())
+                              : widget.data["budget"] == 0 ||
+                                    widget.data["budget"] == null
+                              ? MyButton(
+                                  text: "Set Budget",
+                                  onTap: () async {
+                                    await _showSetBudgetDialog(context);
+                                    await _handleGetCategory(id: widget.data["id"]);
+                                  },
+                                )
+                              : Column(
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          "${widget.data["name"]} Budget",
+                                          style: TextStyle(
+                                            fontFamily: AppFont.font,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.bold,
+                                            color: colors.onSurface,
+                                          ),
+                                        ),
+                                        Text(
+                                          "${widget.data["total_spent"]} / ${widget.data["budget"]}",
+                                          style: TextStyle(
+                                            fontFamily: AppFont.font,
+                                            fontSize: 14,
+                                            color: colors.onSurfaceVariant,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 12.0),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: LinearPercentIndicator(
+                                            animation: true,
+                                            lineHeight: 30.0,
+                                            animationDuration: 800,
+                                            percent: percentage,
+                                            barRadius: const Radius.circular(10.0),
+                                            progressColor: Colors.blue.shade600,
+                                            backgroundColor:
+                                                colors.surfaceContainerHigh,
+                                            padding: EdgeInsets.zero,
+                                          ),
+                                        ),
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            left: 10.0,
+                                          ),
+                                          child: Text(
+                                            "$textPercentage%",
+                                            style: TextStyle(
+                                              fontFamily: AppFont.font,
+                                              fontSize: 14,
+                                              color: colors.onSurface,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                        ),
+          
+                      const SizedBox(height: 16.0),
                     ],
                   ),
                 ),
               ),
-            ),
-          ),
-
-          _isLoading
-              ? const SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Center(child: CircularProgressIndicator()),
-                )
-              : _transactions.isEmpty
-              ? SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Center(
-                    child: Text(
-                      "No transactions",
-                      style: TextStyle(
-                        fontFamily: AppFont.font,
-                        fontSize: 14.0,
-                        color: colors.onSurfaceVariant,
+          
+              //* Sliver 2 - Transactions Header
+              SliverPadding(
+                padding: EdgeInsetsGeometry.symmetric(
+                  horizontal: AppSizes.edgePadding,
+                ),
+                sliver: SliverPersistentHeader(
+                  pinned: true,
+                  delegate: _SliverHeaderDelegate(
+                    child: Container(
+                      color: Theme.of(context).scaffoldBackgroundColor,
+                      child: Column(
+                        children: [
+                          SizedBox(height: 10.0),
+          
+                          //* Category Transaction History
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                "Transaction History",
+                                style: TextStyle(
+                                  fontFamily: AppFont.font,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              Text(
+                                "View All",
+                                style: TextStyle(
+                                  fontFamily: AppFont.font,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.grey.shade600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                )
-              : SliverPadding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: AppSizes.edgePadding,
-                  ),
-                  sliver: SliverList(
-                    delegate: SliverChildBuilderDelegate((context, index) {
-                      final transaction = _transactions[index];
-                      final currentDateTime = DateTime.parse(
-                        transaction["date"],
-                      ).toLocal();
-
-                      //* MyDateDetails header logic
-                      bool showDateHeader = false;
-                      int transactionsCount = 0;
-
-                      if (index == 0 ||
-                          _isDifferentDay(
-                            currentDateTime,
-                            _transactions[index - 1]["date"],
-                          )) {
-                        showDateHeader = true;
-
-                        for (int i = index; i < _transactions.length; i++) {
-                          DateTime.parse(_transactions[i]["date"]).toLocal();
-                          if (!_isDifferentDay(
-                            currentDateTime,
-                            _transactions[i]["date"],
-                          )) {
-                            transactionsCount++;
-                          } else {
-                            break;
-                          }
-                        }
-                      }
-
-                      return Column(
-                        children: [
-                          if (showDateHeader) ...[
-                            const SizedBox(height: 10),
-                            MyDateDetails(
-                              date: currentDateTime,
-                              transactionCount: transactionsCount,
-                            ),
-                            const SizedBox(height: 15),
-                          ],
-
-                          Slidable(
-                            endActionPane: ActionPane(
-                              motion: const ScrollMotion(),
-                              children: [
-                                SlidableAction(
-                                  onPressed: (_) {
-                                    context.router.push(
-                                      TransactionDetailsRoute(
-                                        data: transaction,
-                                      ),
-                                    );
-                                  },
-                                  backgroundColor: Colors.green.shade600,
-                                  foregroundColor: Colors.white,
-                                  icon: Iconsax.more,
-                                  label: 'Details',
-                                  borderRadius: BorderRadius.circular(16.0),
-                                ),
-                                SlidableAction(
-                                  onPressed: (_) async {
-                                    await _handleDeleteTransaction(
-                                      id: transaction["id"],
-                                    );
-                                    setState(() {
-                                      _transactions.removeAt(index);
-                                    });
-                                  },
-                                  backgroundColor: Colors.red.shade600,
-                                  foregroundColor: Colors.white,
-                                  icon: Iconsax.trash,
-                                  label: 'Delete',
-                                  borderRadius: BorderRadius.circular(16.0),
-                                ),
-                              ],
-                            ),
-                            child: MyTransaction(
-                              amount: transaction["amount"],
-                              date: transaction["date"].split("T")[0],
-                              time: transaction["date"]
-                                  .split("T")[1]
-                                  .substring(0, 5),
-                              categoryName: transaction["category_name"],
-                              categoryType: transaction["category_type"],
-                              categoryIcon:
-                                  AppConverters.categoryIconFromString(
-                                    transaction["category_icon"],
-                                  ),
-                              accountName: transaction["account_name"],
-                            ),
-                          ),
-
-                          //* Spacing between items
-                          if (index != _transactions.length - 1)
-                            const SizedBox(height: 12),
-                        ],
-                      );
-                    }, childCount: _transactions.length),
-                  ),
                 ),
-        ],
+              ),
+          
+              _isLoading
+                  ? const SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(child: CircularProgressIndicator()),
+                    )
+                  : _transactions.isEmpty
+                  ? SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(
+                        child: Text(
+                          "No transactions",
+                          style: TextStyle(
+                            fontFamily: AppFont.font,
+                            fontSize: 14.0,
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    )
+                  : SliverPadding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: AppSizes.edgePadding,
+                      ),
+                      sliver: SliverList(
+                        delegate: SliverChildBuilderDelegate((context, index) {
+                          final transaction = _transactions[index];
+                          final currentDateTime = DateTime.parse(
+                            transaction["date"],
+                          ).toLocal();
+          
+                          //* MyDateDetails header logic
+                          bool showDateHeader = false;
+                          int transactionsCount = 0;
+          
+                          if (index == 0 ||
+                              _isDifferentDay(
+                                currentDateTime,
+                                _transactions[index - 1]["date"],
+                              )) {
+                            showDateHeader = true;
+          
+                            for (int i = index; i < _transactions.length; i++) {
+                              DateTime.parse(_transactions[i]["date"]).toLocal();
+                              if (!_isDifferentDay(
+                                currentDateTime,
+                                _transactions[i]["date"],
+                              )) {
+                                transactionsCount++;
+                              } else {
+                                break;
+                              }
+                            }
+                          }
+          
+                          return Column(
+                            children: [
+                              if (showDateHeader) ...[
+                                const SizedBox(height: 10),
+                                MyDateDetails(
+                                  date: currentDateTime,
+                                  transactionCount: transactionsCount,
+                                ),
+                                const SizedBox(height: 15),
+                              ],
+          
+                              Slidable(
+                                endActionPane: ActionPane(
+                                  motion: const ScrollMotion(),
+                                  children: [
+                                    SlidableAction(
+                                      onPressed: (_) {
+                                        context.router.push(
+                                          TransactionDetailsRoute(
+                                            data: transaction,
+                                          ),
+                                        );
+                                      },
+                                      backgroundColor: Colors.green.shade600,
+                                      foregroundColor: Colors.white,
+                                      icon: Iconsax.more,
+                                      label: 'Details',
+                                      borderRadius: BorderRadius.circular(16.0),
+                                    ),
+                                    SlidableAction(
+                                      onPressed: (_) async {
+                                        await _handleDeleteTransaction(
+                                          id: transaction["id"],
+                                        );
+                                        setState(() {
+                                          _transactions.removeAt(index);
+                                        });
+                                      },
+                                      backgroundColor: Colors.red.shade600,
+                                      foregroundColor: Colors.white,
+                                      icon: Iconsax.trash,
+                                      label: 'Delete',
+                                      borderRadius: BorderRadius.circular(16.0),
+                                    ),
+                                  ],
+                                ),
+                                child: MyTransaction(
+                                  amount: transaction["amount"],
+                                  date: transaction["date"].split("T")[0],
+                                  time: transaction["date"]
+                                      .split("T")[1]
+                                      .substring(0, 5),
+                                  categoryName: transaction["category_name"],
+                                  categoryType: transaction["category_type"],
+                                  categoryIcon:
+                                      AppConverters.categoryIconFromString(
+                                        transaction["category_icon"],
+                                      ),
+                                  accountName: transaction["account_name"],
+                                ),
+                              ),
+          
+                              //* Spacing between items
+                              if (index != _transactions.length - 1)
+                                const SizedBox(height: 12),
+                            ],
+                          );
+                        }, childCount: _transactions.length),
+                      ),
+                    ),
+            ],
+          ),
+        ),
       ),
     );
   }

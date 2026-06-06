@@ -113,51 +113,56 @@ class RecurringTransactionsScreenState
             fontSize: 14.0,
             color: colors.onSurfaceVariant
         ),),)
-          : CustomScrollView(
-              slivers: [
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(30.0, 20.0, 30.0, 100.0),
-                  sliver: SliverList(
-                    delegate: SliverChildBuilderDelegate((context, index) {
-                      final rt = _recurringTransactions[index];
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 15.0),
-                        child: Slidable(
-                          endActionPane: ActionPane(
-                            motion: const DrawerMotion(),
-                            extentRatio: 0.25,
-                            children: [
-                              SlidableAction(
-                                onPressed: (_) => _handleDeleteRecurringTransaction(rt["id"]),
-                                backgroundColor: Colors.red,
-                                foregroundColor: Colors.white,
-                                icon: Icons.delete,
-                                borderRadius: BorderRadius.circular(16),
+          : Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 600),
+              child: CustomScrollView(
+                  slivers: [
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(30.0, 20.0, 30.0, 100.0),
+                      sliver: SliverList(
+                        delegate: SliverChildBuilderDelegate((context, index) {
+                          final rt = _recurringTransactions[index];
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 15.0),
+                            child: Slidable(
+                              endActionPane: ActionPane(
+                                motion: const DrawerMotion(),
+                                extentRatio: 0.25,
+                                children: [
+                                  SlidableAction(
+                                    onPressed: (_) => _handleDeleteRecurringTransaction(rt["id"]),
+                                    backgroundColor: Colors.red,
+                                    foregroundColor: Colors.white,
+                                    icon: Icons.delete,
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
-                          child: MyRecurringTransaction(
-                            id: rt["id"],
-                            description: rt["description"],
-                            frequency: rt["frequency"],
-                            categoryName: rt["category_name"],
-                            categoryType: rt["category_type"],
-                            accountName: rt["account_name"],
-                            amount: rt["amount"],
-                            lastPayment: rt["last_processed"] != null
-                                ? DateTime.parse(rt["last_processed"])
-                                : null,
-                            nextPayment: DateTime.parse(rt["next_due_date"]),
-                            isActive: rt["is_active"],
-                            onToggle: () => _handleToggle(rt["id"]),
-                          ),
-                        ),
-                      );
-                    }, childCount: _recurringTransactions.length),
-                  ),
+                              child: MyRecurringTransaction(
+                                id: rt["id"],
+                                description: rt["description"],
+                                frequency: rt["frequency"],
+                                categoryName: rt["category_name"],
+                                categoryType: rt["category_type"],
+                                accountName: rt["account_name"],
+                                amount: rt["amount"],
+                                lastPayment: rt["last_processed"] != null
+                                    ? DateTime.parse(rt["last_processed"])
+                                    : null,
+                                nextPayment: DateTime.parse(rt["next_due_date"]),
+                                isActive: rt["is_active"],
+                                onToggle: () => _handleToggle(rt["id"]),
+                              ),
+                            ),
+                          );
+                        }, childCount: _recurringTransactions.length),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
             ),
+          ),
     );
   }
 }

@@ -75,6 +75,7 @@ class _NotificationSettingsScreenState
       appBar: AppBar(
         elevation: 0,
         leading: IconButton(
+          padding: EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
           onPressed: () {
             context.router.pop();
           },
@@ -93,29 +94,34 @@ class _NotificationSettingsScreenState
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
-              children: [
-                const SizedBox(height: 16.0),
-
-                MyNotificationCard(
-                  title: "Total Monthly Budget",
-                  body:
-                      "Receive a high-priority system alert when your combined monthly spending crosses 90% of your total budget ceiling.",
-                  value: _globalAlertsEnabled,
-                  onChanged: _updateGlobalPreference,
+          : Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 600),
+              child: ListView(
+                  padding: EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
+                  children: [
+                    const SizedBox(height: 16.0),
+              
+                    MyNotificationCard(
+                      title: "Total Monthly Budget",
+                      body:
+                          "Receive a high-priority system alert when your combined monthly spending crosses 90% of your total budget ceiling.",
+                      value: _globalAlertsEnabled,
+                      onChanged: _updateGlobalPreference,
+                    ),
+              
+                    const SizedBox(height: 16.0),
+              
+                    MyNotificationCard(
+                      title: "Individual Categories",
+                      body: "Receive a target alert when an explicit lifestyle category (ex. Groceries, Transport...) runs through 90% of its budget limit.",
+                      value: _categoryAlertsEnabled,
+                      onChanged: _updateCategoryPreference,
+                    ),
+                  ],
                 ),
-
-                const SizedBox(height: 16.0),
-
-                MyNotificationCard(
-                  title: "Individual Categories",
-                  body: "Receive a target alert when an explicit lifestyle category (ex. Groceries, Transport...) runs through 90% of its budget limit.",
-                  value: _categoryAlertsEnabled,
-                  onChanged: _updateCategoryPreference,
-                ),
-              ],
             ),
+          ),
     );
   }
 }
