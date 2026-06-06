@@ -1,10 +1,8 @@
 // ignore_for_file: non_constant_identifier_names
 import 'package:app/core/app_converters.dart';
 import 'package:app/core/app_font.dart';
-import 'package:app/core/app_formatters.dart';
 import 'package:app/core/app_sizes.dart';
 import 'package:app/core/widgets/my_action_button.dart';
-import 'package:app/core/widgets/my_button.dart';
 import 'package:app/features/accounts/financial/financial_account_controller.dart';
 import 'package:app/features/accounts/financial/widgets/MyAccountCard.dart';
 import 'package:app/features/accounts/financial/widgets/MyAccountCash.dart';
@@ -17,7 +15,6 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 

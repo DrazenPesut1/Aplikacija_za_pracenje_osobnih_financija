@@ -5,7 +5,6 @@ import 'package:app/features/transactions/enums/TransactionPeriod.dart';
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 class CalendarModal extends StatefulWidget {
   final TransactionPeriod initialPeriod;

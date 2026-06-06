@@ -28,8 +28,6 @@ class MyAccountCard extends StatefulWidget {
 class _MyAccountCardState extends State<MyAccountCard> {
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 6.0),
       child: Container(

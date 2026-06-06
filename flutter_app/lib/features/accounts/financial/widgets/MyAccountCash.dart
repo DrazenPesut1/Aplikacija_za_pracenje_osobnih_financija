@@ -27,8 +27,6 @@ class MyAccountCash extends StatefulWidget {
 class MyAccountCashState extends State<MyAccountCash> {
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24.0),
       child: Container(

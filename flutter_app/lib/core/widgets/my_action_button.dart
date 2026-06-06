@@ -1,6 +1,5 @@
 import 'package:app/core/app_font.dart';
 import 'package:flutter/material.dart';
-import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 class MyActionButton extends StatelessWidget {
   final VoidCallback onTap;

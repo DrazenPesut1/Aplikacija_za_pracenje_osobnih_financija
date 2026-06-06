@@ -8,25 +8,18 @@ import 'package:app/core/app_themes.dart';
 import 'package:app/features/drawer_actions/monthly_budgets/budgets_controller.dart';
 import 'package:app/features/drawer_actions/monthly_budgets/screens/set_monthly_budget_screen.dart';
 import 'package:app/features/drawer_actions/widgets/MyDrawerButton.dart';
-import 'package:app/core/widgets/my_action_button.dart';
-import 'package:app/features/accounts/financial/financial_account_controller.dart';
 import 'package:app/core/widgets/MyDateDetails.dart';
 import 'package:app/features/auth/auth_controller.dart';
-import 'package:app/features/categories/categories_controller.dart';
-import 'package:app/features/notifications/notifications_service.dart';
 import 'package:app/features/transactions/enums/TransactionPeriod.dart';
 import 'package:app/features/transactions/transactions_controller.dart';
 import 'package:app/features/transactions/widgets/AddTransactionModal.dart';
 import 'package:app/features/transactions/widgets/CalendarModal.dart';
 import 'package:app/features/transactions/widgets/MyTransaction.dart';
-import 'package:app/features/transactions/widgets/NetFlowLineChart.dart';
 import 'package:app/routes/route.dart';
 import 'package:auto_route/auto_route.dart';
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
-import 'package:intl/intl.dart';
 import 'package:percent_indicator/linear_percent_indicator.dart';
 
 @RoutePage()

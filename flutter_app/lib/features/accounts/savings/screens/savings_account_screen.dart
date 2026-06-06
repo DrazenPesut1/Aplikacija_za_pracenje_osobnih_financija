@@ -21,7 +21,6 @@ class SavingsAccountScreen extends StatefulWidget {
 
 class _SavingsAccountScreenState extends State<SavingsAccountScreen> {
   final _controller = SavingsController();
-  final _financialAccountsController = FinancialAccountController();
   List<Map<String, dynamic>> _savingsAccounts = [];
   bool _isLoading = true;
 
@@ -40,7 +39,6 @@ class _SavingsAccountScreenState extends State<SavingsAccountScreen> {
         _isLoading = false;
       });
     } catch (e) {
-      print('Error loading savings accounts: $e');
       if (!mounted) return;
       setState(() => _isLoading = false);
     }
@@ -95,7 +93,7 @@ class _SavingsAccountScreenState extends State<SavingsAccountScreen> {
             );
             await _loadSavingsAccounts();
           } catch (e) {
-            print('Error deleting savings account: $e');
+            debugPrint('Error deleting savings account: $e');
           }
         },
       ),
@@ -193,7 +191,7 @@ class _DeleteSavingsModalState extends State<_DeleteSavingsModal> {
         _isLoading = false;
       });
     } catch (e) {
-      print('Error loading accounts: $e');
+      debugPrint('Error loading accounts: $e');
       setState(() => _isLoading = false);
     }
   }
