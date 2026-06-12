@@ -14,7 +14,6 @@ class NavBarScreen extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final double screenWidth = MediaQuery.sizeOf(context).width;
 
-    // 👇 USING YOUR CLASS METHOD NOW!
     final bool isDesktop = AppBreakpoints.isDesktop(screenWidth);
 
     const List<PageRouteInfo> navigationRoutes = [
@@ -24,7 +23,6 @@ class NavBarScreen extends StatelessWidget {
       WalletRoute(),
     ];
 
-    // 💻 DESKTOP MONITOR VIEW (Using your breakpoint logic)
     if (isDesktop) {
       return AutoTabsRouter(
         routes: navigationRoutes,
@@ -39,7 +37,6 @@ class NavBarScreen extends StatelessWidget {
             backgroundColor: colors.surfaceContainer,
             body: Row(
               children: [
-                // 👇 WRAP IN A SIZEDBOX TO RE-SIZE THE EXTENDED WIDTH 👇
                 SizedBox(
                   width: 170.0, 
                   child: NavigationRail(
@@ -97,7 +94,6 @@ class NavBarScreen extends StatelessWidget {
       );
     }
 
-    // 📱 MOBILE DEVICE VIEW
     return AutoTabsScaffold(
       routes: navigationRoutes,
       bottomNavigationBuilder: (context, tabsRouter) {

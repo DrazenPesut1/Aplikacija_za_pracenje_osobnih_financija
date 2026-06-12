@@ -8,7 +8,7 @@ from app.database import get_db
 from app import models
 from app.schemas.transactions_schemas import TransactionRequest, TransactionResponse, FinancialSummary
 from app.schemas.recurring_transactions import RecurringTransactionRequest, RecurringTransactionResponse
-from app.exceptions import supabaseError, not_found
+from app.exceptions import not_found
 from supabase import create_client
 from dotenv import load_dotenv
 from fastapi import APIRouter, Header

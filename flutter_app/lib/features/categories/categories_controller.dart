@@ -17,7 +17,7 @@ class CategoriesController {
 
     if (response.statusCode != 200) {
       throw Exception(
-        jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+        jsonDecode(response.body)['detail'] ?? 'Error',
       );
     }
   }
@@ -27,7 +27,7 @@ class CategoriesController {
 
     if (response.statusCode != 200) {
       throw Exception(
-        jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+        jsonDecode(response.body)['detail'] ?? 'Error',
       );
     } else {
       return List<Map<String, dynamic>>.from(jsonDecode(response.body));
@@ -39,7 +39,7 @@ class CategoriesController {
 
     if (response.statusCode != 200) {
       throw Exception(
-        jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+        jsonDecode(response.body)['detail'] ?? 'Error',
       );
     } else {
       return jsonDecode(response.body);
@@ -58,7 +58,7 @@ class CategoriesController {
 
     if (response.statusCode != 200) {
       throw Exception(
-        jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+        jsonDecode(response.body)['detail'] ?? 'Error',
       );
     }
   }
@@ -82,7 +82,7 @@ class CategoriesController {
 
     if (response.statusCode != 200) {
       throw Exception(
-        jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+        jsonDecode(response.body)['detail'] ?? 'Error',
       );
     } else {
       debugPrint("GET summary / SUCCESS: $uri");
@@ -95,7 +95,7 @@ class CategoriesController {
 
     if (response.statusCode != 200) {
       throw Exception(
-        jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+        jsonDecode(response.body)['detail'] ?? 'Error',
       );
     }
   }

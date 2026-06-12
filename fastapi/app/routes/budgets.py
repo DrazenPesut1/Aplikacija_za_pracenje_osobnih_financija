@@ -54,7 +54,7 @@ def add_monthly_budgets(data: MonthlyBudgetRequest, db: db_dependency, authoriza
         
     return {"message" : message}
 
-@router.get("/monthly", response_model=MonthlyBudgetResponse)  # Note: Ensure MonthlyBudgetResponse schema allows these new fields
+@router.get("/monthly", response_model=MonthlyBudgetResponse) 
 def get_monthly_budget(month: datetime, db: db_dependency, authorization: Annotated[str, Header()]):
     token = authorization.split(" ")[1]
     user = supabase.auth.get_user(token)
@@ -74,11 +74,9 @@ def get_monthly_budget(month: datetime, db: db_dependency, authorization: Annota
         extract('year', models.Transaction.date) == target_month.year
     ).scalar() or 0.0
 
-    # Clean up the total spent value
     cleaned_spent = abs(float(total_spent))
     budget_limit = float(budget.limit) if budget else 0.0
 
-    # 👇 ADD THE 90% LOGIC HERE 👇
     trigger_alert = False
     percentage_used = 0.0
 
@@ -90,8 +88,8 @@ def get_monthly_budget(month: datetime, db: db_dependency, authorization: Annota
     return {
         "limit": budget_limit,
         "total_spent": cleaned_spent,
-        "percentage_used": round(percentage_used, 1),  # Helpful for the notification text! e.g., 93.4%
-        "trigger_alert": trigger_alert  # The clean flag for Flutter
+        "percentage_used": round(percentage_used, 1),
+        "trigger_alert": trigger_alert 
     }
 
 @router.put("/categories/{category_id}")
@@ -106,7 +104,7 @@ def update_category_budget(category_id: str, data: dict, db: db_dependency, auth
     ).first()
 
     if not category:
-        raise HTTPException(status_code=404, detail="Category not found")
+        not_found(category)
 
     category.budget = data["limit"]
     
@@ -123,16 +121,14 @@ def get_category_budget_status(category_id: str, month: datetime, db: db_depende
 
     target_month = month.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
 
-    # 1. Fetch the specific category to look up its customized budget limit
     category = db.query(models.Category).filter(
         models.Category.id == category_id, 
         models.Category.user_id == user_id
     ).first()
 
     if not category:
-        raise HTTPException(status_code=404, detail="Category not found")
+        not_found(category)
 
-    # 2. Calculate the total spent ONLY inside this specific category ID
     total_spent = db.query(func.sum(models.Transaction.amount)).filter(
         models.Transaction.user_id == user_id,
         models.Transaction.category_id == category_id,
@@ -143,7 +139,6 @@ def get_category_budget_status(category_id: str, month: datetime, db: db_depende
     cleaned_spent = abs(float(total_spent))
     category_limit = float(category.budget) if category.budget else 0.0
 
-    # 3. Apply the 90% logic check
     trigger_alert = False
     percentage_used = 0.0
 

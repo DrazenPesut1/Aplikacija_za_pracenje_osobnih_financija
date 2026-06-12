@@ -21,7 +21,7 @@ class RecurringTransactionsController {
 
     if (response.statusCode != 200) {
       throw Exception(
-        jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+        jsonDecode(response.body)['detail'] ?? 'Error',
       );
     }
   }
@@ -31,7 +31,7 @@ class RecurringTransactionsController {
 
     if (response.statusCode != 200) {
       throw Exception(
-        jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+        jsonDecode(response.body)['detail'] ?? 'Error',
       );
     } else {
       return List<Map<String, dynamic>>.from(jsonDecode(response.body));
@@ -43,7 +43,7 @@ class RecurringTransactionsController {
 
     if (response.statusCode != 200) {
       throw Exception(
-        jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+        jsonDecode(response.body)['detail'] ?? 'Error',
       );
     }
   }
@@ -53,7 +53,7 @@ class RecurringTransactionsController {
 
     if (response.statusCode != 200) {
       throw Exception(
-        jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+        jsonDecode(response.body)['detail'] ?? 'Error',
       );
     }
   }
@@ -63,7 +63,7 @@ class RecurringTransactionsController {
 
     if (response.statusCode != 200) {
       throw Exception(
-        jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+        jsonDecode(response.body)['detail'] ?? 'Error',
       );
     }
   }

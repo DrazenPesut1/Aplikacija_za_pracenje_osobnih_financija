@@ -62,7 +62,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         _isLoading = false;
       });
     } catch (e) {
-      print('Error loading analytics: $e');
+      print('Error: $e');
       if (!mounted) return;
       setState(() => _isLoading = false);
     }
@@ -220,7 +220,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     await _loadData();
   }
 
-  // ── Net Flow ──────────────────────────────────────────────
+  //* Net Flow
 
   double get _maxAbs {
     if (_netFlow.isEmpty) return 100;
@@ -284,12 +284,15 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       padding: const EdgeInsets.only(top: 6),
       child: Text(
         _formatBottomLabel(index),
-        style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurface),
+        style: TextStyle(
+          fontSize: 10,
+          color: Theme.of(context).colorScheme.onSurface,
+        ),
       ),
     );
   }
 
-  // ── Pie Chart ─────────────────────────────────────────────
+  //* Pie Chart
 
   final List<Color> _pieColors = [
     Color(0xFF3B82F6),
@@ -316,7 +319,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     }).toList();
   }
 
-  // ── Budget ────────────────────────────────────────────────
+  //* Budgets Chart
 
   List<Map<String, dynamic>> get _filteredBudgets => _budgetBreakdown
       .where(
@@ -326,7 +329,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       )
       .toList();
 
-  // ── Build ─────────────────────────────────────────────────
+  //* Build functions
 
   @override
   Widget build(BuildContext context) {
@@ -386,7 +389,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
-                                  fontFamily: AppFont.font
+                                  fontFamily: AppFont.font,
                                 ),
                               ),
                               const SizedBox(width: 6),
@@ -408,10 +411,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         ),
                       ],
                     ),
-          
+
                     const SizedBox(height: 16.0),
-          
-                    // ── Net Flow Chart ──
+
+                    //* Net Flow Chart
                     Container(
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
@@ -426,7 +429,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: colors.onSurface
+                              color: colors.onSurface,
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -471,10 +474,19 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           SizedBox(
                             height: 220,
                             child: _isLoading
-                                ? const Center(child: CircularProgressIndicator())
-                                : _netFlow.isEmpty
                                 ? const Center(
-                                    child: Text("No data for this period"),
+                                    child: CircularProgressIndicator(),
+                                  )
+                                : _netFlow.isEmpty
+                                ? Center(
+                                    child: Text(
+                                      "No data",
+                                      style: TextStyle(
+                                        fontFamily: AppFont.font,
+                                        fontSize: 14.0,
+                                        color: colors.onSurfaceVariant
+                                      ),
+                                    ),
                                   )
                                 : LineChart(
                                     LineChartData(
@@ -484,10 +496,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                         show: true,
                                         drawVerticalLine: false,
                                         horizontalInterval: _maxAbs / 2,
-                                        getDrawingHorizontalLine: (value) => FlLine(
-                                          color: colors.onSurfaceVariant,
-                                          strokeWidth: value == 0 ? 1.5 : 1,
-                                        ),
+                                        getDrawingHorizontalLine: (value) =>
+                                            FlLine(
+                                              color: colors.onSurfaceVariant,
+                                              strokeWidth: value == 0 ? 1.5 : 1,
+                                            ),
                                       ),
                                       borderData: FlBorderData(show: false),
                                       titlesData: FlTitlesData(
@@ -518,36 +531,43 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                           ),
                                         ),
                                         rightTitles: const AxisTitles(
-                                          sideTitles: SideTitles(showTitles: false),
+                                          sideTitles: SideTitles(
+                                            showTitles: false,
+                                          ),
                                         ),
                                         topTitles: const AxisTitles(
-                                          sideTitles: SideTitles(showTitles: false),
+                                          sideTitles: SideTitles(
+                                            showTitles: false,
+                                          ),
                                         ),
                                       ),
                                       lineBarsData: [
                                         LineChartBarData(
                                           spots: _buildPositiveSpots(),
                                           isCurved: true,
-                                          color: IndicatorColors.positiveFlowColor,
+                                          color:
+                                              IndicatorColors.positiveFlowColor,
                                           barWidth: 3,
                                           dotData: const FlDotData(show: false),
                                           belowBarData: BarAreaData(
                                             show: true,
-                                            color: IndicatorColors.positiveFlowColor
+                                            color: IndicatorColors
+                                                .positiveFlowColor
                                                 .withValues(alpha: 0.15),
                                           ),
                                         ),
                                         LineChartBarData(
                                           spots: _buildNegativeSpots(),
                                           isCurved: true,
-                                          color: IndicatorColors.negativeFlowColor,
+                                          color:
+                                              IndicatorColors.negativeFlowColor,
                                           barWidth: 3,
                                           dotData: const FlDotData(show: false),
                                           aboveBarData: BarAreaData(
                                             show: true,
-                                            color: IndicatorColors.negativeFlowColor.withValues(
-                                              alpha: 0.15,
-                                            ),
+                                            color: IndicatorColors
+                                                .negativeFlowColor
+                                                .withValues(alpha: 0.15),
                                           ),
                                         ),
                                       ],
@@ -576,10 +596,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         ],
                       ),
                     ),
-          
+
                     const SizedBox(height: 16.0),
-          
-                    // ── Pie Chart ──
+
+                    //* Pie chart
                     Container(
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
@@ -595,15 +615,22 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
                               fontFamily: AppFont.font,
-                              color: colors.onSurface
+                              color: colors.onSurface,
                             ),
                           ),
                           const SizedBox(height: 28.0),
                           _isLoading
                               ? const Center(child: CircularProgressIndicator())
                               : _categoryBreakdown.isEmpty
-                              ? const Center(
-                                  child: Text("No expense data for this period"),
+                              ? Center(
+                                  child: Text(
+                                    "No data",
+                                    style: TextStyle(
+                                        fontFamily: AppFont.font,
+                                        fontSize: 14.0,
+                                        color: colors.onSurfaceVariant
+                                      ),
+                                  ),
                                 )
                               : Column(
                                   children: [
@@ -625,7 +652,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                         final index = entry.key;
                                         final item = entry.value;
                                         final percent = totalCategorySpend > 0
-                                            ? (item['total'] as num).toDouble() /
+                                            ? (item['total'] as num)
+                                                      .toDouble() /
                                                   totalCategorySpend *
                                                   100
                                             : 0.0;
@@ -652,7 +680,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                                   style: TextStyle(
                                                     fontSize: 14,
                                                     fontFamily: AppFont.font,
-                                                    color: colors.onSurface
+                                                    color: colors.onSurface,
                                                   ),
                                                 ),
                                               ),
@@ -661,7 +689,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                                 "${percent.toStringAsFixed(0)}%",
                                                 style: TextStyle(
                                                   fontSize: 14,
-                                                  color: colors.onSurfaceVariant,
+                                                  color:
+                                                      colors.onSurfaceVariant,
                                                   fontFamily: AppFont.font,
                                                 ),
                                               ),
@@ -672,7 +701,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                                   fontSize: 14,
                                                   fontWeight: FontWeight.bold,
                                                   fontFamily: AppFont.font,
-                                                  color: colors.onSurface
+                                                  color: colors.onSurface,
                                                 ),
                                               ),
                                             ],
@@ -685,10 +714,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         ],
                       ),
                     ),
-          
+
                     const SizedBox(height: 16.0),
-          
-                    // ── Budget Bar Chart ──
+
+                    //* Budget bar
                     Container(
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
@@ -704,7 +733,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
                               fontFamily: AppFont.font,
-                              color: colors.onSurface
+                              color: colors.onSurface,
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -751,8 +780,12 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           _isLoading
                               ? const Center(child: CircularProgressIndicator())
                               : _filteredBudgets.isEmpty
-                              ? const Center(
-                                  child: Text("No budget data for this period"),
+                              ? Center(
+                                  child: Text("No budget data for this period", style: TextStyle(
+                                        fontFamily: AppFont.font,
+                                        fontSize: 14.0,
+                                        color: colors.onSurfaceVariant
+                                      ),),
                                 )
                               : SizedBox(
                                   height: _filteredBudgets.length * 56.0,
@@ -762,7 +795,12 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                       barTouchData: BarTouchData(
                                         touchTooltipData: BarTouchTooltipData(
                                           getTooltipItem:
-                                              (group, groupIndex, rod, rodIndex) {
+                                              (
+                                                group,
+                                                groupIndex,
+                                                rod,
+                                                rodIndex,
+                                              ) {
                                                 final item =
                                                     _filteredBudgets[groupIndex];
                                                 final label = rodIndex == 0
@@ -780,13 +818,19 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                       ),
                                       titlesData: FlTitlesData(
                                         leftTitles: const AxisTitles(
-                                          sideTitles: SideTitles(showTitles: false),
+                                          sideTitles: SideTitles(
+                                            showTitles: false,
+                                          ),
                                         ),
                                         rightTitles: const AxisTitles(
-                                          sideTitles: SideTitles(showTitles: false),
+                                          sideTitles: SideTitles(
+                                            showTitles: false,
+                                          ),
                                         ),
                                         topTitles: const AxisTitles(
-                                          sideTitles: SideTitles(showTitles: false),
+                                          sideTitles: SideTitles(
+                                            showTitles: false,
+                                          ),
                                         ),
                                         bottomTitles: AxisTitles(
                                           sideTitles: SideTitles(
@@ -812,7 +856,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                                   truncated,
                                                   style: TextStyle(
                                                     fontSize: 10,
-                                                    color: colors.onSurfaceVariant,
+                                                    color:
+                                                        colors.onSurfaceVariant,
                                                   ),
                                                 ),
                                               );
@@ -824,10 +869,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                       gridData: FlGridData(
                                         show: true,
                                         drawVerticalLine: false,
-                                        getDrawingHorizontalLine: (value) => FlLine(
-                                          color: colors.onSurface,
-                                          strokeWidth: 1,
-                                        ),
+                                        getDrawingHorizontalLine: (value) =>
+                                            FlLine(
+                                              color: colors.onSurface,
+                                              strokeWidth: 1,
+                                            ),
                                       ),
                                       barGroups: _filteredBudgets
                                           .asMap()
@@ -850,7 +896,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                                     color: Colors.blue.shade400,
                                                     width: 12,
                                                     borderRadius:
-                                                        BorderRadius.circular(4),
+                                                        BorderRadius.circular(
+                                                          4,
+                                                        ),
                                                   ),
                                                 BarChartRodData(
                                                   toY: spent,

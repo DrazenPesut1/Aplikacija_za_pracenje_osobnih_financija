@@ -65,7 +65,6 @@ class RecurringTransactionsScreenState
     }
   }
 
-  // add delete method
   Future<void> _handleDeleteRecurringTransaction(String id) async {
     try {
       await _recurring_transactions_controller.deleteRecurringTransaction(id);

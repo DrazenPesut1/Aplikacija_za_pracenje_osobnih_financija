@@ -1,3 +1,4 @@
+import 'package:app/core/app_font.dart';
 import 'package:app/features/accounts/debts/debts_account_controller.dart';
 import 'package:app/features/accounts/debts/widgets/AddDebtModal.dart';
 import 'package:app/features/accounts/debts/widgets/MyDebtAccount.dart';
@@ -60,6 +61,7 @@ class _DebtsAccountScreenState extends State<DebtsAccountScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -94,7 +96,25 @@ class _DebtsAccountScreenState extends State<DebtsAccountScreen> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _debts.isEmpty
-          ? const Center(child: Text("No debts yet."))
+          ? Center(child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Iconsax.wallet_money,
+                    color: colors.onSurfaceVariant,
+                    size: 48,
+                  ),
+                  const SizedBox(height: 5.0),
+                  Text(
+                    "No debts added yet.",
+                    style: TextStyle(
+                      fontFamily: AppFont.font,
+                      fontSize: 16.0,
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),)
           : CustomScrollView(
               slivers: [
                 SliverPadding(

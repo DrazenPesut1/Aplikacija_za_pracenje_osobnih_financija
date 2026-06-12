@@ -52,17 +52,11 @@ class _SignInScreenState extends State<SignInScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               elevation: 1.0,
-              backgroundColor: Theme.of(
-                context,
-              ).colorScheme.surfaceContainer,
-              behavior: SnackBarBehavior
-                  .floating,
-              padding: EdgeInsets
-                  .zero,
+              backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+              behavior: SnackBarBehavior.floating,
+              padding: EdgeInsets.zero,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(
-                  16.0,
-                ),
+                borderRadius: BorderRadius.circular(16.0),
               ),
               content: SizedBox(
                 height: 40.0,
@@ -71,11 +65,8 @@ class _SignInScreenState extends State<SignInScreen> {
                     "Invalid username or password",
                     style: TextStyle(
                       fontFamily: AppFont.font,
-                      color: Theme.of(context)
-                          .colorScheme
-                          .onSurface,
-                      fontSize:
-                          14.0,
+                      color: Theme.of(context).colorScheme.onSurface,
+                      fontSize: 14.0,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -94,12 +85,12 @@ class _SignInScreenState extends State<SignInScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
-          child: InkWell(
-            onTap: () => context.router.pop(),
-            child: Icon(Icons.arrow_back, size: 24.0, color: colors.onSurface),
-          ),
+        leading: IconButton(
+          padding: EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
+          icon: Icon(Icons.arrow_back, size: 24.0, color: colors.onSurface),
+          onPressed: () {
+            context.router.pop();
+          },
         ),
         title: Text(
           "Sign In",
@@ -112,152 +103,166 @@ class _SignInScreenState extends State<SignInScreen> {
         centerTitle: true,
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 24.0),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSizes.edgePadding,
+              ),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 24.0),
 
-                //*Email
-                Text(
-                  "Email",
-                  style: TextStyle(
-                    fontFamily: AppFont.font,
-                    fontSize: 16.0,
-                    fontWeight: FontWeight.bold,
-                    color: colors.onSurface,
-                  ),
-                ),
-
-                const SizedBox(height: 10.0),
-
-                TextFormField(
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return "Please enter your email";
-                    } else if (!value.contains('@')) {
-                      return "Please enter a valid email address!";
-                    } else {
-                      return null;
-                    }
-                  },
-                  decoration: InputDecoration(
-                    prefixIcon: Icon(
-                      Iconsax.sms,
-                      size: 20.0,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                    filled: true,
-                    fillColor: colors.surfaceContainer,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16.0),
-                      borderSide: BorderSide.none,
-                    ),
-
-                    // The active/clicked state
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16.0),
-                      borderSide: BorderSide(color: colors.primary, width: 2.0),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 16.0),
-
-                //*Password
-                Text(
-                  "Password",
-                  style: TextStyle(
-                    fontFamily: AppFont.font,
-                    fontSize: 16.0,
-                    fontWeight: FontWeight.bold,
-                    color: colors.onSurface,
-                  ),
-                ),
-
-                const SizedBox(height: 10.0),
-
-                TextFormField(
-                  controller: _passwordController,
-                  keyboardType: TextInputType.text,
-                  obscureText: _obscurePassword ? true : false,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your password';
-                    }
-                    if (value.length < 8) {
-                      return 'Passwords has to be at least 8 characters long!';
-                    }
-                    return null;
-                  },
-                  decoration: InputDecoration(
-                    prefixIcon: Icon(
-                      Iconsax.lock,
-                      size: 20.0,
-                      color: colors.onSurfaceVariant,
-                    ),
-                    suffixIcon: IconButton(
-                      icon: _obscurePassword
-                          ? Icon(
-                              Iconsax.eye_slash,
-                              size: 20.0,
-                              color: colors.onSurfaceVariant,
-                            )
-                          : Icon(
-                              Iconsax.eye,
-                              size: 20.0,
-                              color: colors.onSurfaceVariant,
-                            ),
-                      onPressed: () {
-                        setState(() {
-                          _obscurePassword = !_obscurePassword;
-                        });
-                      },
-                    ),
-                    filled: true,
-                    fillColor: colors.surfaceContainer,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16.0),
-                      borderSide: BorderSide.none,
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16.0),
-                      borderSide: BorderSide(color: colors.primary, width: 2.0),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 18.0),
-
-                //* Create New Account
-                Align(
-                  alignment: Alignment.center,
-                  child: InkWell(
-                    onTap: () => context.router.push(const CaUsernameRoute1()),
-                    child: Text(
-                      "Create new account",
+                    //*Email
+                    Text(
+                      "Email",
                       style: TextStyle(
                         fontFamily: AppFont.font,
-                        fontSize: 14.0,
+                        fontSize: 16.0,
                         fontWeight: FontWeight.bold,
-                        color: colors.primary,
+                        color: colors.onSurface,
                       ),
                     ),
-                  ),
+
+                    const SizedBox(height: 10.0),
+
+                    TextFormField(
+                      controller: _emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return "Please enter your email";
+                        } else if (!value.contains('@')) {
+                          return "Please enter a valid email address!";
+                        } else {
+                          return null;
+                        }
+                      },
+                      decoration: InputDecoration(
+                        prefixIcon: Icon(
+                          Iconsax.sms,
+                          size: 20.0,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                        filled: true,
+                        fillColor: colors.surfaceContainer,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16.0),
+                          borderSide: BorderSide.none,
+                        ),
+
+                        // The active/clicked state
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16.0),
+                          borderSide: BorderSide(
+                            color: colors.primary,
+                            width: 2.0,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 16.0),
+
+                    //*Password
+                    Text(
+                      "Password",
+                      style: TextStyle(
+                        fontFamily: AppFont.font,
+                        fontSize: 16.0,
+                        fontWeight: FontWeight.bold,
+                        color: colors.onSurface,
+                      ),
+                    ),
+
+                    const SizedBox(height: 10.0),
+
+                    TextFormField(
+                      controller: _passwordController,
+                      keyboardType: TextInputType.text,
+                      obscureText: _obscurePassword ? true : false,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter your password';
+                        }
+                        if (value.length < 8) {
+                          return 'Passwords has to be at least 8 characters long!';
+                        }
+                        return null;
+                      },
+                      decoration: InputDecoration(
+                        prefixIcon: Icon(
+                          Iconsax.lock,
+                          size: 20.0,
+                          color: colors.onSurfaceVariant,
+                        ),
+                        suffixIcon: IconButton(
+                          icon: _obscurePassword
+                              ? Icon(
+                                  Iconsax.eye_slash,
+                                  size: 20.0,
+                                  color: colors.onSurfaceVariant,
+                                )
+                              : Icon(
+                                  Iconsax.eye,
+                                  size: 20.0,
+                                  color: colors.onSurfaceVariant,
+                                ),
+                          onPressed: () {
+                            setState(() {
+                              _obscurePassword = !_obscurePassword;
+                            });
+                          },
+                        ),
+                        filled: true,
+                        fillColor: colors.surfaceContainer,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16.0),
+                          borderSide: BorderSide.none,
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16.0),
+                          borderSide: BorderSide(
+                            color: colors.primary,
+                            width: 2.0,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 18.0),
+
+                    //* Create New Account
+                    Align(
+                      alignment: Alignment.center,
+                      child: InkWell(
+                        onTap: () =>
+                            context.router.push(const CaUsernameRoute1()),
+                        child: Text(
+                          "Create new account",
+                          style: TextStyle(
+                            fontFamily: AppFont.font,
+                            fontSize: 14.0,
+                            fontWeight: FontWeight.bold,
+                            color: colors.primary,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    Spacer(),
+
+                    //* Button
+                    MyButton(text: "Sign In", onTap: _handleSignIn),
+
+                    const SizedBox(height: 24.0),
+                  ],
                 ),
-
-                Spacer(),
-
-                //* Button
-                MyButton(text: "Sign In", onTap: _handleSignIn),
-
-                const SizedBox(height: 24.0),
-              ],
+              ),
             ),
           ),
         ),

@@ -78,26 +78,30 @@ class AddRecurringTransactionModalState
               headerBackgroundColor: colors.surfaceContainer,
               headerForegroundColor: colors.onSurface,
               dayForegroundColor: WidgetStateProperty.resolveWith((states) {
-                if (states.contains(WidgetState.selected))
+                if (states.contains(WidgetState.selected)) {
                   return colors.onSurface;
+                }
                 return colors.onSurface;
               }),
               dayBackgroundColor: WidgetStateProperty.resolveWith((states) {
-                if (states.contains(WidgetState.selected))
+                if (states.contains(WidgetState.selected)) {
                   return colors.primary;
+                }
                 return Colors.transparent;
               }),
               todayForegroundColor: WidgetStateProperty.all(colors.primary),
               todayBackgroundColor: WidgetStateProperty.all(Colors.transparent),
               todayBorder: BorderSide(color: colors.primary),
               yearForegroundColor: WidgetStateProperty.resolveWith((states) {
-                if (states.contains(WidgetState.selected))
+                if (states.contains(WidgetState.selected)) {
                   return colors.onSurface;
+                }
                 return colors.onSurface;
               }),
               yearBackgroundColor: WidgetStateProperty.resolveWith((states) {
-                if (states.contains(WidgetState.selected))
+                if (states.contains(WidgetState.selected)) {
                   return colors.primary;
+                }
                 return Colors.transparent;
               }),
               dividerColor: colors.onSurface.withAlpha(100),

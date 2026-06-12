@@ -31,12 +31,12 @@ class CaEmailScreen2State extends State<CaEmailScreen2> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
-          child: GestureDetector(
-            onTap: () => context.router.pop(),
-            child: Icon(Icons.arrow_back, size: 24.0, color: colors.onSurface,),
-          ),
+        leading: IconButton(
+          padding: EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
+          icon: Icon(Icons.arrow_back, size: 24.0, color: colors.onSurface),
+          onPressed: () {
+            context.router.pop();
+          },
         ),
         title: Text(
           "Create account",
@@ -45,92 +45,97 @@ class CaEmailScreen2State extends State<CaEmailScreen2> {
         centerTitle: true,
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(
-                  height: 24.0,
-                ),
-                //*Email and textfield
-                Text(
-                  "Email",
-                  style: TextStyle(
-                    fontFamily: AppFont.font,
-                    fontSize: 16.0,
-                    fontWeight: FontWeight.bold,
-                    color: colors.onSurface,
-                  ),
-                ),
-
-                const SizedBox(height: 10.0),
-
-                Text(
-                  "Enter your email",
-                  style: TextStyle(
-                    fontFamily: AppFont.font,
-                    fontSize: 14.0,
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-
-                const SizedBox(height: 10.0),
-
-                TextFormField(
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return "Please enter your email";
-                    } else if (!value.contains('@')) {
-                      return "Please enter a valid email address!";
-                    } else {
-                      return null;
-                    }
-                  },
-                  decoration: InputDecoration(
-                    hintText: "ex. john123@gmail.com",
-                    hintStyle: TextStyle(
-                      color: colors.onSurfaceVariant,
-                      fontFamily: AppFont.font,
-                      fontSize: 12.0,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(
+                      height: 24.0,
                     ),
-                    filled: true,
-                    fillColor: colors.surfaceContainer,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16.0),
-                      borderSide: BorderSide.none,
+                    //*Email and textfield
+                    Text(
+                      "Email",
+                      style: TextStyle(
+                        fontFamily: AppFont.font,
+                        fontSize: 16.0,
+                        fontWeight: FontWeight.bold,
+                        color: colors.onSurface,
+                      ),
                     ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16.0),
-                      borderSide: BorderSide(color: colors.primary,width: 2),
+            
+                    const SizedBox(height: 10.0),
+            
+                    Text(
+                      "Enter your email",
+                      style: TextStyle(
+                        fontFamily: AppFont.font,
+                        fontSize: 14.0,
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
-                  ),
-                ),
-                Spacer(),
-
-                //* Button
-                MyButton(
-                  text: "Continue",
-                  onTap: () async {
-                    if (_formKey.currentState!.validate()) {
-                      context.router.push(
-                        CaPasswordRoute3(
-                          username: widget.username,
-                          email: _emailController.text.trim(),
+            
+                    const SizedBox(height: 10.0),
+            
+                    TextFormField(
+                      controller: _emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return "Please enter your email";
+                        } else if (!value.contains('@')) {
+                          return "Please enter a valid email address!";
+                        } else {
+                          return null;
+                        }
+                      },
+                      decoration: InputDecoration(
+                        hintText: "ex. john123@gmail.com",
+                        hintStyle: TextStyle(
+                          color: colors.onSurfaceVariant,
+                          fontFamily: AppFont.font,
+                          fontSize: 12.0,
                         ),
-                      );
-                    }
-                  },
+                        filled: true,
+                        fillColor: colors.surfaceContainer,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16.0),
+                          borderSide: BorderSide.none,
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16.0),
+                          borderSide: BorderSide(color: colors.primary,width: 2),
+                        ),
+                      ),
+                    ),
+                    Spacer(),
+            
+                    //* Button
+                    MyButton(
+                      text: "Continue",
+                      onTap: () async {
+                        if (_formKey.currentState!.validate()) {
+                          context.router.push(
+                            CaPasswordRoute3(
+                              username: widget.username,
+                              email: _emailController.text.trim(),
+                            ),
+                          );
+                        }
+                      },
+                    ),
+            
+                    const SizedBox(
+                      height: 24.0,
+                    )
+                  ],
                 ),
-
-                const SizedBox(
-                  height: 24.0,
-                )
-              ],
+              ),
             ),
           ),
         ),

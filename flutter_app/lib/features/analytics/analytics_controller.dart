@@ -21,7 +21,7 @@ class AnalyticsController {
     }
 
     throw Exception(
-      jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+      jsonDecode(response.body)['detail'] ?? 'Error',
     );
   }
 
@@ -44,7 +44,7 @@ class AnalyticsController {
     }
 
     throw Exception(
-      jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+      jsonDecode(response.body)['detail'] ?? 'Error',
     );
   }
 
@@ -67,7 +67,7 @@ class AnalyticsController {
     }
 
     throw Exception(
-      jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+      jsonDecode(response.body)['detail'] ?? 'Error',
     );
   }
 }

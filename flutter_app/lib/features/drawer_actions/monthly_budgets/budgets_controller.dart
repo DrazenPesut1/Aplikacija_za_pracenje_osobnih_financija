@@ -15,7 +15,7 @@ class BudgetsController {
 
     if (response.statusCode != 200) {
       throw Exception(
-        jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+        jsonDecode(response.body)['detail'] ?? 'Error',
       );
     } else {
       debugPrint("POST monthly budget / SUCCESS");
@@ -38,10 +38,10 @@ class BudgetsController {
 
     if (response.statusCode != 200) {
       throw Exception(
-        jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+        jsonDecode(response.body)['detail'] ?? 'Error',
       );
     } else {
-      debugPrint("GET monthly budget / SUCCESS"); // Changed to GET to match method
+      debugPrint("GET monthly budget / SUCCESS"); 
       
       final Map<String, dynamic> data = jsonDecode(response.body);
 
@@ -49,15 +49,13 @@ class BudgetsController {
       final double percentage = (data['percentage_used'] ?? 0.0).toDouble();
 
       if (triggerAlert) {
-        // 👇 ADD THIS DELAY WRAPPER 👇
-        // Change 'seconds: 3' to whatever delay you want!
         Future.delayed(const Duration(seconds: 3), () async {
           await NotificationsService().showNotification(
             id: 90,
-            title: "⚠️ Budget Alert",
+            title: "⚠️ Monthly Budget Alert",
             body: "You have reached ${percentage.toStringAsFixed(0)}% of your monthly limit!",
           );
-          debugPrint("⏰ Delayed budget notification fired successfully.");
+          debugPrint("Delayed budget notification fired successfully.");
         });
       }
 
@@ -75,7 +73,7 @@ class BudgetsController {
 
     if (response.statusCode != 200) {
       throw Exception(
-        jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+        jsonDecode(response.body)['detail'] ?? 'Error',
       );
     } else {
       debugPrint("PUT category budget successfully");
@@ -89,7 +87,6 @@ class BudgetsController {
     final Map<String, String> queryParams = {};
     queryParams['month'] = month.toIso8601String();
     
-    // Generates: /budgets/categories/your-uuid-here/status
     final uri = Uri(
       path: "/budgets/categories/$categoryId/status",
       queryParameters: queryParams,
@@ -99,7 +96,7 @@ class BudgetsController {
 
     if (response.statusCode != 200) {
       throw Exception(
-        jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+        jsonDecode(response.body)['detail'] ?? 'Error',
       );
     } else {
       debugPrint("GET category budget status / SUCCESS");
@@ -111,13 +108,11 @@ class BudgetsController {
       final String categoryName = data['category_name'] ?? "Category";
 
       if (triggerAlert) {
-        // Apply our smooth, pure Dart background delay 
         Future.delayed(const Duration(seconds: 3), () async {
           await NotificationsService().showNotification(
-            // Use a unique ID (e.g., 95) so category alerts don't overwrite global monthly alerts
             id: 95, 
-            title: "⚠️ Category Alert: $categoryName",
-            body: "You have used ${percentage.toStringAsFixed(0)}% of your $categoryName budget!",
+            title: "⚠️ Category Budget Alert: $categoryName",
+            body: "You have used ${percentage.toStringAsFixed(0)}% of your monthly $categoryName budget!",
           );
           debugPrint("⏰ Delayed category budget notification fired.");
         });

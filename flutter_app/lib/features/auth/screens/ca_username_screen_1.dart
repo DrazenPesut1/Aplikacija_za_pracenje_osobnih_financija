@@ -29,12 +29,12 @@ class CaUsernameScreen1State extends State<CaUsernameScreen1> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
-          child: InkWell(
-            onTap: () => context.router.pop(),
-            child: Icon(Icons.arrow_back, size: 24.0, color: Theme.of(context).colorScheme.onSurface),
-          ),
+        leading: IconButton(
+          padding: EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
+          icon: Icon(Icons.arrow_back, size: 24.0, color: colors.onSurface),
+          onPressed: () {
+            context.router.pop();
+          },
         ),
         title: Text(
           "Create account",
@@ -43,89 +43,94 @@ class CaUsernameScreen1State extends State<CaUsernameScreen1> {
         centerTitle: true,
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(
-                  height: 24.0,
-                ),
-                //*Username and textfield
-                Text(
-                  "Username",
-                  style: TextStyle(
-                    fontFamily: AppFont.font,
-                    fontSize: 16.0,
-                    fontWeight: FontWeight.bold,
-                    color: colors.onSurface,
-                  ),
-                ),
-
-                const SizedBox(height: 10.0),
-
-                Text(
-                  "Enter your username",
-                  style: TextStyle(
-                    fontFamily: AppFont.font,
-                    fontSize: 14.0,
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-
-                const SizedBox(height: 10.0),
-
-                TextFormField(
-                  controller: _usernameController,
-                  keyboardType: TextInputType.text,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return "Please enter your username";
-                    } else if (value.length < 3) {
-                      return "Username has to be at least 3 characters long!";
-                    } else {
-                      return null;
-                    }
-                  },
-                  decoration: InputDecoration(
-                    hintText: "ex. john123",
-                    hintStyle: TextStyle(
-                      color: colors.onSurfaceVariant,
-                      fontFamily: AppFont.font,
-                      fontSize: 12.0,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSizes.edgePadding),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(
+                      height: 24.0,
                     ),
-                    filled: true,
-                    fillColor: colors.surfaceContainer,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16.0),
-                      borderSide: BorderSide.none,
+                    //*Username and textfield
+                    Text(
+                      "Username",
+                      style: TextStyle(
+                        fontFamily: AppFont.font,
+                        fontSize: 16.0,
+                        fontWeight: FontWeight.bold,
+                        color: colors.onSurface,
+                      ),
                     ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16.0),
-                      borderSide: BorderSide(color: colors.primary,width: 2.0),
+            
+                    const SizedBox(height: 10.0),
+            
+                    Text(
+                      "Enter your username",
+                      style: TextStyle(
+                        fontFamily: AppFont.font,
+                        fontSize: 14.0,
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
-                  ),
+            
+                    const SizedBox(height: 10.0),
+            
+                    TextFormField(
+                      controller: _usernameController,
+                      keyboardType: TextInputType.text,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return "Please enter your username";
+                        } else if (value.length < 3) {
+                          return "Username has to be at least 3 characters long!";
+                        } else {
+                          return null;
+                        }
+                      },
+                      decoration: InputDecoration(
+                        hintText: "ex. john123",
+                        hintStyle: TextStyle(
+                          color: colors.onSurfaceVariant,
+                          fontFamily: AppFont.font,
+                          fontSize: 12.0,
+                        ),
+                        filled: true,
+                        fillColor: colors.surfaceContainer,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16.0),
+                          borderSide: BorderSide.none,
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16.0),
+                          borderSide: BorderSide(color: colors.primary,width: 2.0),
+                        ),
+                      ),
+                    ),
+                    Spacer(),
+            
+                    //* Button
+                    MyButton(
+                      text: "Continue",
+                      onTap: () async {
+                        if (_formKey.currentState!.validate()) {
+                          context.router.push(
+                            CaEmailRoute2(username: _usernameController.text.trim()),
+                          );
+                        }
+                      },
+                    ),
+            
+                    const SizedBox(
+                      height: 24.0,
+                    )
+                  ],
                 ),
-                Spacer(),
-
-                //* Button
-                MyButton(
-                  text: "Continue",
-                  onTap: () async {
-                    if (_formKey.currentState!.validate()) {
-                      context.router.push(
-                        CaEmailRoute2(username: _usernameController.text.trim()),
-                      );
-                    }
-                  },
-                ),
-
-                const SizedBox(
-                  height: 24.0,
-                )
-              ],
+              ),
             ),
           ),
         ),

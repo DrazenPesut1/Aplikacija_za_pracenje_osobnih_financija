@@ -8,6 +8,14 @@ const Map<String, FaIconData> brandIconMap = {
   'cc_visa': FontAwesomeIcons.ccVisa,
   'cc_mastercard': FontAwesomeIcons.ccMastercard,
   'cc_paypal': FontAwesomeIcons.ccPaypal,
+  'cc_dinersclub' : FontAwesomeIcons.ccDinersClub,
+  'google_pay': FontAwesomeIcons.googlePay,
+  'apple_pay' : FontAwesomeIcons.applePay,
+  'amazon_pay' : FontAwesomeIcons.amazonPay,
+  'cc_amex' : FontAwesomeIcons.ccAmex,
+  'cc_stripe' : FontAwesomeIcons.ccStripe,
+  'cc_discover' : FontAwesomeIcons.ccDiscover,
+  'cc_jcb' : FontAwesomeIcons.ccJcb
 };
 
 final List<IconData> categoryIcons = [
@@ -21,6 +29,7 @@ final List<IconData> categoryIcons = [
   Iconsax.bag,
   Iconsax.people,
   Iconsax.pet,
+  Iconsax.bus,
 
   //* Income Categoriese
   Iconsax.money_recive,
@@ -34,8 +43,7 @@ final Map<String, IconData> categoryIconMap = {
 };
 
 class AppConverters {
-  //* Color Convert
-
+  
   static String colorToHex(Color color) {
     final r = (color.r * 255).toInt().toRadixString(16).padLeft(2, '0');
     final g = (color.g * 255).toInt().toRadixString(16).padLeft(2, '0');

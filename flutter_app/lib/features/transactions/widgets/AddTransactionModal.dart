@@ -51,26 +51,30 @@ class AddTransactionModalState extends State<AddTransactionModal> {
               headerBackgroundColor: colors.surfaceContainer,
               headerForegroundColor: colors.onSurface,
               dayForegroundColor: WidgetStateProperty.resolveWith((states) {
-                if (states.contains(WidgetState.selected))
+                if (states.contains(WidgetState.selected)) {
                   return colors.onSurface;
+                }
                 return colors.onSurface;
               }),
               dayBackgroundColor: WidgetStateProperty.resolveWith((states) {
-                if (states.contains(WidgetState.selected))
+                if (states.contains(WidgetState.selected)) {
                   return colors.primary;
+                }
                 return Colors.transparent;
               }),
               todayForegroundColor: WidgetStateProperty.all(colors.primary),
               todayBackgroundColor: WidgetStateProperty.all(Colors.transparent),
               todayBorder: BorderSide(color: colors.primary),
               yearForegroundColor: WidgetStateProperty.resolveWith((states) {
-                if (states.contains(WidgetState.selected))
+                if (states.contains(WidgetState.selected)) {
                   return colors.onSurface;
+                }
                 return colors.onSurface;
               }),
               yearBackgroundColor: WidgetStateProperty.resolveWith((states) {
-                if (states.contains(WidgetState.selected))
+                if (states.contains(WidgetState.selected)) {
                   return colors.primary;
+                }
                 return Colors.transparent;
               }),
               dividerColor: colors.onSurface.withAlpha(100),
@@ -116,20 +120,23 @@ class AddTransactionModalState extends State<AddTransactionModal> {
             timePickerTheme: TimePickerThemeData(
               backgroundColor: colors.surfaceContainer,
               hourMinuteColor: WidgetStateColor.resolveWith((states) {
-                if (states.contains(WidgetState.selected))
+                if (states.contains(WidgetState.selected)) {
                   return colors.primary;
+                }
                 return colors.surfaceContainer;
               }),
               hourMinuteTextColor: WidgetStateColor.resolveWith((states) {
-                if (states.contains(WidgetState.selected))
+                if (states.contains(WidgetState.selected)) {
                   return colors.onSurface;
+                }
                 return colors.onSurface;
               }),
               dialBackgroundColor: colors.surfaceContainer,
               dialHandColor: colors.primary,
               dialTextColor: WidgetStateColor.resolveWith((states) {
-                if (states.contains(WidgetState.selected))
+                if (states.contains(WidgetState.selected)) {
                   return colors.onSurface;
+                }
                 return colors.onSurface;
               }),
               entryModeIconColor: colors.onSurface,
@@ -139,17 +146,19 @@ class AddTransactionModalState extends State<AddTransactionModal> {
                 color: colors.onSurface,
               ),
               dayPeriodColor: WidgetStateColor.resolveWith((states) {
-                if (states.contains(WidgetState.selected))
+                if (states.contains(WidgetState.selected)) {
                   return colors.primary;
+                }
                 return colors.surfaceContainer;
               }),
               dayPeriodTextColor: WidgetStateColor.resolveWith((states) {
-                if (states.contains(WidgetState.selected))
+                if (states.contains(WidgetState.selected)) {
                   return colors.onSurface;
+                }
                 return colors.onSurface;
               }),
               dayPeriodBorderSide: BorderSide(
-                color: colors.onSurface.withOpacity(0.2),
+                color: colors.onSurface,
               ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
@@ -563,27 +572,21 @@ class AddTransactionModalState extends State<AddTransactionModal> {
 
                     if (_selectedType == "expense") {
                       try {
-                        // Instantiate your helper layer class containing the GET status methods
-                        
-                        // Fire the category alert math loop
                         await _budgetsController.getCategoryBudgetStatus(
                           categoryId: _selectedCategoryId!,
                           month: _selectedDate,
                         );
 
-                        // Fire the overall global monthly limit loop
                         await _budgetsController.getMonthlyBudget(
                           month: _selectedDate,
                         );
   
                       } catch (e) {
-                        debugPrint("⚠️ Budget limit check failed running in background: $e");
-                        // Kept inside a try/catch block so a network timeout here 
-                        // won't freeze the modal or stop the app from returning to the dashboard.
+                        debugPrint("Budget limit check failed running in background: $e");
                       }
                     }
 
-                    if (mounted) Navigator.pop(context);
+                    if (context.mounted) Navigator.pop(context);
                   },
                 ),
 

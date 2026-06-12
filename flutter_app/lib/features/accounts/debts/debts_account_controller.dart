@@ -17,7 +17,7 @@ class DebtController {
 
     if (response.statusCode != 200) {
       throw Exception(
-        jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+        jsonDecode(response.body)['detail'] ?? 'Error',
       );
     }
   }
@@ -30,7 +30,7 @@ class DebtController {
     }
 
     throw Exception(
-      jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+      jsonDecode(response.body)['detail'] ?? 'Error',
     );
   }
 
@@ -46,7 +46,7 @@ class DebtController {
 
     if (response.statusCode != 200) {
       throw Exception(
-        jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+        jsonDecode(response.body)['detail'] ?? 'Error',
       );
     }
   }
@@ -56,7 +56,7 @@ class DebtController {
 
     if (response.statusCode != 200) {
       throw Exception(
-        jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+        jsonDecode(response.body)['detail'] ?? 'Error',
       );
     }
   }

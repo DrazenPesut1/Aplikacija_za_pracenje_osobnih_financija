@@ -366,6 +366,13 @@ class AddAccountScreenState extends State<AddAccountScreen> {
                                                 FontAwesomeIcons.ccMastercard,
                                                 FontAwesomeIcons.ccPaypal,
                                                 FontAwesomeIcons.ccDinersClub,
+                                                FontAwesomeIcons.ccAmex,
+                                                FontAwesomeIcons.ccDiscover,
+                                                FontAwesomeIcons.googlePay,
+                                                FontAwesomeIcons.applePay,
+                                                FontAwesomeIcons.amazonPay,
+                                                FontAwesomeIcons.ccStripe,
+                                                FontAwesomeIcons.ccJcb
                                               ]
                                               .map(
                                                 (icon) => GestureDetector(
@@ -391,7 +398,7 @@ class AddAccountScreenState extends State<AddAccountScreen> {
                                                     child: Center(
                                                       child: FaIcon(
                                                         icon,
-                                                        size: 20,
+                                                        size: 24,
                                                         color: _selectedIcon == icon
                                                             ? colors.onSurface
                                                             : colors.onSurface,

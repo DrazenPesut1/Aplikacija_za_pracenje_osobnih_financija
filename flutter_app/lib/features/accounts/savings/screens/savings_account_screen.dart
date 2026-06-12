@@ -64,6 +64,7 @@ class _SavingsAccountScreenState extends State<SavingsAccountScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -80,6 +81,7 @@ class _SavingsAccountScreenState extends State<SavingsAccountScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -198,6 +200,8 @@ class _DeleteSavingsModalState extends State<_DeleteSavingsModal> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Padding(
       padding: EdgeInsets.only(
         left: 20,
@@ -205,77 +209,82 @@ class _DeleteSavingsModalState extends State<_DeleteSavingsModal> {
         top: 20,
         bottom: MediaQuery.of(context).viewInsets.bottom + 15,
       ),
-      child: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Center(
-                  child: Text(
-                    "Return Balance To",
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                const Center(
-                  child: Text(
-                    "Your saved amount will be returned to the selected account.",
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 13, color: Colors.grey),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade200,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<String>(
-                      isExpanded: true,
-                      hint: const Text("Select account"),
-                      value: _selectedAccountId,
-                      items: _accounts
-                          .map(
-                            (a) => DropdownMenuItem<String>(
-                              value: a["id"],
-                              child: Row(
-                                children: [
-                                  FaIcon(
-                                    AppConverters.brandIconFromString(
-                                      a["icon"],
-                                    ),
-                                    size: 18,
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.primary,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(a["name"]),
-                                ],
-                              ),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (value) =>
-                          setState(() => _selectedAccountId = value),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                MyButton(
-                  text: "Confirm Delete",
-                  onTap: () async {
-                    if (_selectedAccountId != null) {
-                      await widget.onConfirm(_selectedAccountId!);
-                    }
-                  },
-                ),
-                const SizedBox(height: 10),
-              ],
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Center(
+            child: Text(
+              "Return Balance To",
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: colors.onSurface,
+                fontFamily: AppFont.font
+              ),
             ),
+          ),
+          const SizedBox(height: 8),
+          Center(
+            child: Text(
+              "Your saved amount will be returned to the selected account.",
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14,
+                color: colors.onSurface,
+                fontFamily: AppFont.font,
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: colors.onSurfaceVariant,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                dropdownColor: colors.surfaceContainer,
+                isExpanded: true,
+                hint: Text("Select account", style: TextStyle(
+                fontSize: 14,
+                color: colors.onSurface,
+                fontFamily: AppFont.font,
+              ),),
+                value: _selectedAccountId,
+                items: _accounts
+                    .map(
+                      (a) => DropdownMenuItem<String>(
+                        value: a["id"],
+                        child: Row(
+                          children: [
+                            FaIcon(
+                              AppConverters.brandIconFromString(a["icon"]),
+                              size: 18,
+                              color: colors.onSurface,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(a["name"]),
+                          ],
+                        ),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (value) =>
+                    setState(() => _selectedAccountId = value),
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+          MyButton(
+            text: "Confirm Delete",
+            onTap: () async {
+              if (_selectedAccountId != null) {
+                await widget.onConfirm(_selectedAccountId!);
+              }
+            },
+          ),
+          const SizedBox(height: 10),
+        ],
+      ),
     );
   }
 }

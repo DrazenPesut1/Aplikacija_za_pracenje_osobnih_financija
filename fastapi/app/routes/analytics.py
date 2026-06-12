@@ -65,7 +65,7 @@ def get_net_flow(start_date: str, end_date: str, db: db_dependency, authorizatio
             if key in flow:
                 flow[key] += tx.amount if tx.category.category_type == "income" else -tx.amount
 
-    return [{"date": k, "net": v} for k, v in sorted(flow.items())]
+    return [{"date": date, "net": net} for date, net in sorted(flow.items())]
 
 @router.get("/analytics/categories")
 def get_category_breakdown(start_date: str, end_date: str, db: db_dependency, authorization: Annotated[str, Header()]):
@@ -90,7 +90,7 @@ def get_category_breakdown(start_date: str, end_date: str, db: db_dependency, au
             breakdown[name] = 0.0
         breakdown[name] += tx.amount
 
-    return [{"category": k, "total": v} for k, v in sorted(breakdown.items(), key=lambda x: x[1], reverse=True)]
+    return [{"category": ct, "total": total} for ct, total in sorted(breakdown.items(), key=lambda x: x[1], reverse=True)]
 
 @router.get("/analytics/budgets")
 def get_budget_breakdown(start_date: str, end_date: str, db: db_dependency, authorization: Annotated[str, Header()]):

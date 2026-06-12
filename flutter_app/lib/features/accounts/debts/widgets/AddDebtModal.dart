@@ -273,7 +273,7 @@ class AddDebtModalState extends State<AddDebtModal> {
                     text: "Add Debt",
                     onTap: () async {
                       await _handleCreate();
-                      if (mounted) Navigator.pop(context);
+                      if (context.mounted) Navigator.pop(context);
                     },
                   ),
                   const SizedBox(height: 32.0),

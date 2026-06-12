@@ -27,14 +27,14 @@ class FinancialAccountsScreen extends StatefulWidget {
 
 class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
   final _pageIndicatorController = PageController();
-  int _currentAccountIndex = 0; // <-- Track the currently active index
+  int _currentAccountIndex = 0; 
 
   List<Map<String, dynamic>> _transactions = [];
   List<dynamic> _accountsData =
-      []; // <-- Store raw data here instead of widgets
+      []; 
 
-  bool _isAccountsLoading = false; // <-- Separate loading for accounts
-  bool _isTransactionsLoading = false; // <-- Separate loading for transactions
+  bool _isAccountsLoading = false; 
+  bool _isTransactionsLoading = false;
 
   final _financialAccountController = FinancialAccountController();
   final _transactionsController = TransactionsController();
@@ -147,10 +147,8 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
                   children: [
                     MyActionButton(
                       onTap: () {
-                        // Dismiss the action sheet prior to routing
                         Navigator.pop(context);
                         
-                        // Push full page screen and reload data upon back action confirmation
                         context.router.push(
                           TransferFundsRoute(
                             fromAccount: account,
@@ -172,7 +170,6 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
                         context.router
                             .push(EditAccountRoute(account: account))
                             .then((_) {
-                              // Refresh, but remember our current swiped index position!
                               _handleGetFinancialAccounts(
                                 targetIndex: _currentAccountIndex,
                               );
@@ -206,7 +203,7 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
   Future<void> _handleGetTransactions({required String account_id}) async {
     setState(() {
       _isTransactionsLoading =
-          true; // <-- Do not flag the whole screen loading state
+          true;
     });
 
     try {
@@ -446,13 +443,24 @@ class FinancialAccountsScreenState extends State<FinancialAccountsScreen> {
                 ? SliverFillRemaining(
                     hasScrollBody: false,
                     child: Center(
-                      child: Text(
-                        "No transactions",
-                        style: TextStyle(
-                          fontSize: 14.0,
-                          fontFamily: AppFont.font,
-                          color: colors.onSurfaceVariant,
-                        ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                              Iconsax.receipt_copy,
+                              size: 44,
+                              color: colors.onSurface,
+                            ),
+                          const SizedBox(height: 6,),
+                          Text(
+                            "No transactions",
+                            style: TextStyle(
+                              fontSize: 14.0,
+                              fontFamily: AppFont.font,
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   )

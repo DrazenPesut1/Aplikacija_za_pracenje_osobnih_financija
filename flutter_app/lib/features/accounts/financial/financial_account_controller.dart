@@ -22,7 +22,7 @@ class FinancialAccountController {
     });
 
     if (response.statusCode != 200) {
-      throw Exception(jsonDecode(response.body)['detail'] ?? 'Something went wrong');
+      throw Exception(jsonDecode(response.body)['detail'] ?? 'Error');
     } else {
       debugPrint("POST financial account / SUCCESS");
     }
@@ -32,7 +32,7 @@ class FinancialAccountController {
     final response = await ApiClient.get('/accounts/financial');
 
     if(response.statusCode != 200) {
-      throw Exception(jsonDecode(response.body)['detail'] ?? 'Something went wrong');
+      throw Exception(jsonDecode(response.body)['detail'] ?? 'Error');
     } else {
       debugPrint("GET financial accounts / SUCCESS");
       return List<Map<String, dynamic>>.from(jsonDecode(response.body));
@@ -51,7 +51,7 @@ class FinancialAccountController {
     });
 
     if(response.statusCode != 200){
-      throw Exception(jsonDecode(response.body)['detail']?? 'Something went wrong');
+      throw Exception(jsonDecode(response.body)['detail']?? 'Error');
     }
   }
 
@@ -59,7 +59,7 @@ class FinancialAccountController {
     final response = await ApiClient.delete('/accounts/financial/$id');
 
     if(response.statusCode != 200) {
-      throw Exception(jsonDecode(response.body)['detail'] ?? 'Something went wrong');
+      throw Exception(jsonDecode(response.body)['detail'] ?? 'Error');
     } else {
       debugPrint("DELETE financial account $id / SUCCESS");
     }
@@ -84,7 +84,7 @@ class FinancialAccountController {
   });
 
   if(response.statusCode != 200) {
-      throw Exception(jsonDecode(response.body)['detail'] ?? 'Something went wrong');
+      throw Exception(jsonDecode(response.body)['detail'] ?? 'Error');
     } else {
       debugPrint("PUT financial account $id / SUCCESS");
     }

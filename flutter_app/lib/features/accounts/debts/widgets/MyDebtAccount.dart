@@ -1,3 +1,4 @@
+import 'package:app/core/app_font.dart';
 import 'package:flutter/material.dart';
 import 'package:percent_indicator/percent_indicator.dart';
 
@@ -24,12 +25,14 @@ class MyDebtAccount extends StatelessWidget {
     final double remaining = amount - paidOff;
     final double percent = (paidOff / amount).clamp(0.0, 1.0);
 
+    final colors = Theme.of(context).colorScheme;
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
-          color: Colors.grey.shade300,
+          color: colors.surfaceContainer,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -79,8 +82,9 @@ class MyDebtAccount extends StatelessWidget {
                           Text(
                             "Paid Off",
                             style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.grey.shade600,
+                              fontSize: 14,
+                              color: colors.onSurfaceVariant,
+                              fontFamily: AppFont.font
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -100,8 +104,9 @@ class MyDebtAccount extends StatelessWidget {
                           Text(
                             "Remaining",
                             style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.grey.shade600,
+                              fontSize: 14,
+                              color: colors.onSurfaceVariant,
+                              fontFamily: AppFont.font
                             ),
                           ),
                           const SizedBox(height: 2),

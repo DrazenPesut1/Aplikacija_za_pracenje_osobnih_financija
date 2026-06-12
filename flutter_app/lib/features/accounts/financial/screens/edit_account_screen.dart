@@ -455,13 +455,20 @@ class EditAccountScreenState extends State<EditAccountScreen> {
                                           runSpacing: 10,
                                           children:
                                               [
-                                                    FontAwesomeIcons.creditCard,
-                                                    FontAwesomeIcons.wallet,
-                                                    FontAwesomeIcons.ccVisa,
-                                                    FontAwesomeIcons.ccMastercard,
-                                                    FontAwesomeIcons.ccPaypal,
-                                                    FontAwesomeIcons.ccDinersClub,
-                                                  ]
+                                                FontAwesomeIcons.creditCard,
+                                                FontAwesomeIcons.wallet,
+                                                FontAwesomeIcons.ccVisa,
+                                                FontAwesomeIcons.ccMastercard,
+                                                FontAwesomeIcons.ccPaypal,
+                                                FontAwesomeIcons.ccDinersClub,
+                                                FontAwesomeIcons.ccAmex,
+                                                FontAwesomeIcons.ccDiscover,
+                                                FontAwesomeIcons.googlePay,
+                                                FontAwesomeIcons.applePay,
+                                                FontAwesomeIcons.amazonPay,
+                                                FontAwesomeIcons.ccStripe,
+                                                FontAwesomeIcons.ccJcb
+                                              ]
                                                   .map(
                                                     (icon) => GestureDetector(
                                                       onTap: () {

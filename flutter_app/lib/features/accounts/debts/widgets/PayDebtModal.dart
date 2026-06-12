@@ -1,4 +1,5 @@
 import 'package:app/core/app_converters.dart';
+import 'package:app/core/app_font.dart';
 import 'package:app/core/widgets/my_button.dart';
 import 'package:app/features/accounts/debts/debts_account_controller.dart';
 import 'package:app/features/accounts/financial/financial_account_controller.dart';
@@ -45,7 +46,7 @@ class PayDebtModalState extends State<PayDebtModal> {
         _isLoading = false;
       });
     } catch (e) {
-      print('Error loading accounts: $e');
+      debugPrint('Error loading accounts: $e');
       setState(() => _isLoading = false);
     }
   }
@@ -61,6 +62,8 @@ class PayDebtModalState extends State<PayDebtModal> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Padding(
       padding: EdgeInsets.only(
         left: 20,
@@ -75,14 +78,14 @@ class PayDebtModalState extends State<PayDebtModal> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Center(
+                  Center(
                     child: Text(
                       "Make a Payment",
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, fontFamily: AppFont.font, color: colors.onSurface),
                     ),
                   ),
                   const SizedBox(height: 20),
-                  Text("Amount", style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                  Text("Amount", style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, fontFamily: AppFont.font, color: colors.onSurface)),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _amountController,
@@ -90,7 +93,7 @@ class PayDebtModalState extends State<PayDebtModal> {
                     decoration: InputDecoration(
                       hintText: "0.00",
                       filled: true,
-                      fillColor: Colors.grey.shade200,
+                      fillColor: colors.surfaceContainerHigh,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: BorderSide.none,
@@ -104,7 +107,7 @@ class PayDebtModalState extends State<PayDebtModal> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     decoration: BoxDecoration(
-                      color: Colors.grey.shade200,
+                      color: colors.surfaceContainerHigh,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: DropdownButtonHideUnderline(
@@ -135,7 +138,7 @@ class PayDebtModalState extends State<PayDebtModal> {
                     text: "Pay",
                     onTap: () async {
                       await _handlePay();
-                      if (mounted) Navigator.pop(context);
+                      if (context.mounted) Navigator.pop(context);
                     },
                   ),
                   const SizedBox(height: 10),

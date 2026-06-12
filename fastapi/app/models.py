@@ -32,6 +32,7 @@ class FinancialAccount(Base):
     icon = Column(String, nullable=True)
     last_four_digits = Column(String, nullable=True)
     account_type = Column(String, nullable=False)
+    created_at = Column(DateTime, server_default=func.now())
 
     owner = relationship("User", back_populates="financial_accounts")
     transactions = relationship("Transaction", back_populates="account", cascade="all, delete-orphan")
@@ -70,6 +71,7 @@ class Category(Base):
     icon = Column(String, nullable=False)
     budget = Column(Float, nullable=False)
     category_type = Column(String, nullable=False)
+    created_at = Column(DateTime, server_default=func.now())
 
     owner = relationship("User", back_populates="categories")
     transactions = relationship("Transaction", back_populates="category", cascade="all, delete-orphan")
@@ -83,6 +85,7 @@ class Transaction(Base):
     amount = Column(Float, nullable=False)
     description = Column(String, nullable=True)
     date = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at = Column(DateTime, server_default=func.now())
 
     category_id = Column(String, ForeignKey("categories.id"), nullable=False)
     account_id = Column(String, ForeignKey("financial_accounts.id"), nullable=False)
@@ -97,11 +100,12 @@ class MonthlyBudget(Base):
     user_id = Column(String, ForeignKey("users.id"), nullable=False)
     limit = Column(Float, nullable=False)
     month = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at = Column(DateTime, server_default=func.now())
 
     owner = relationship("User", back_populates="monthly_budgets")
 
-class RecurringTransaction(Base):  # renamed
-    __tablename__ = "recurring_transactions"  # renamed
+class RecurringTransaction(Base): 
+    __tablename__ = "recurring_transactions"  
 
     id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
     user_id = Column(String, ForeignKey("users.id"), nullable=False)
@@ -110,11 +114,13 @@ class RecurringTransaction(Base):  # renamed
 
     amount = Column(Float, nullable=False)
     description = Column(String, nullable=False)
-    frequency = Column(String, nullable=False)  # "daily", "weekly", "monthly", "yearly"
+    frequency = Column(String, nullable=False) 
 
     start_date = Column(DateTime(timezone=True), nullable=False)
     next_due_date = Column(DateTime(timezone=True), nullable=False)
     last_processed = Column(DateTime(timezone=True), nullable=True)
+
+    created_at = Column(DateTime, server_default=func.now())
 
     is_active = Column(Boolean, default=True)
 

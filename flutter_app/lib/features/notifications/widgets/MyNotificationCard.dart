@@ -60,7 +60,7 @@ class _MyNotificationCardState extends State<MyNotificationCard> {
             activeTrackColor: colors.primary,
             inactiveThumbColor: colors.onSurface,
             inactiveTrackColor: colors.onSurfaceVariant,
-            trackOutlineColor: WidgetStateProperty.all(Colors.transparent), // Keeps layout flat & clean
+            trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
           ),
         ),
       ),

@@ -62,7 +62,7 @@ class _MyAccountCardState extends State<MyAccountCard> {
               trailing: FaIcon(
                 widget.accountIcon,
                 color: widget.textColor,
-                size: 30.0,
+                size: 34.0,
               ),
             ),
             const SizedBox(height: 16),

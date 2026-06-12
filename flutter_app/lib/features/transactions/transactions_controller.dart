@@ -20,7 +20,7 @@ class TransactionsController {
 
     if (response.statusCode != 200) {
       throw Exception(
-        jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+        jsonDecode(response.body)['detail'] ?? 'Error',
       );
     } else {
       debugPrint("POST transaction / SUCCESS");
@@ -50,7 +50,7 @@ class TransactionsController {
 
     if (response.statusCode != 200) {
       throw Exception(
-        jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+        jsonDecode(response.body)['detail'] ?? 'Error',
       );
     } else {
       debugPrint("GET transactions / SUCCESS for range: $uri");
@@ -74,7 +74,7 @@ class TransactionsController {
 
     if (response.statusCode != 200) {
       throw Exception(
-        jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+        jsonDecode(response.body)['detail'] ?? 'Error',
       );
     } else {
       return List<Map<String, dynamic>>.from(jsonDecode(response.body));
@@ -99,7 +99,7 @@ class TransactionsController {
 
     if (response.statusCode != 200) {
       throw Exception(
-        jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+        jsonDecode(response.body)['detail'] ?? 'Error',
       );
     } else {
       debugPrint("GET summary / SUCCESS: $uri");
@@ -112,7 +112,7 @@ class TransactionsController {
 
     if (response.statusCode != 200) {
       throw Exception(
-        jsonDecode(response.body)['detail'] ?? 'Something went wrong',
+        jsonDecode(response.body)['detail'] ?? 'Error',
       );
     } else {
       debugPrint("DELETE transaction $id / SUCCESS");

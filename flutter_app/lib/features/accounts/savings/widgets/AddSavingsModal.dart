@@ -275,7 +275,7 @@ class AddSavingsAccountModalState extends State<AddSavingsAccountModal> {
                     text: "Create",
                     onTap: () async {
                       await _handleCreate();
-                      if (mounted) Navigator.pop(context);
+                      if (context.mounted) Navigator.pop(context);
                     },
                   ),
 

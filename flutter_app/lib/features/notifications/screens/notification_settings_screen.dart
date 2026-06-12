@@ -26,43 +26,37 @@ class _NotificationSettingsScreenState
     _loadPreferences();
   }
 
-  // 👇 READ INDEPENDENT PERSISTED KEYS FROM DISK
   Future<void> _loadPreferences() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       setState(() {
-        // 'budget_alerts_enabled' maps to the macro-layer global monthly budget
         _globalAlertsEnabled = prefs.getBool('budget_alerts_enabled') ?? true;
-        // 'category_alerts_enabled' maps to the micro-layer category budgets
         _categoryAlertsEnabled =
             prefs.getBool('category_alerts_enabled') ?? true;
         _isLoading = false;
       });
     } catch (e) {
-      debugPrint("⚠️ Failed to load notification preferences: $e");
       setState(() => _isLoading = false);
     }
   }
 
-  // 👇 SAVE GLOBAL LIMIT PREFERENCE CHANGES
   Future<void> _updateGlobalPreference(bool newValue) async {
     setState(() => _globalAlertsEnabled = newValue);
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool('budget_alerts_enabled', newValue);
     } catch (e) {
-      debugPrint("⚠️ Failed to save global budget preference: $e");
+      debugPrint("Failed to save global budget preference: $e");
     }
   }
 
-  // 👇 SAVE CATEGORY LIMIT PREFERENCE CHANGES
   Future<void> _updateCategoryPreference(bool newValue) async {
     setState(() => _categoryAlertsEnabled = newValue);
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool('category_alerts_enabled', newValue);
     } catch (e) {
-      debugPrint("⚠️ Failed to save category budget preference: $e");
+      debugPrint("Failed to save category budget preference: $e");
     }
   }
 

@@ -26,9 +26,15 @@ class AuthController {
         key: "access_token",
         value: data["access_token"],
       );
+
+      await _secureStorage.write(
+        key: "refresh_token",
+        value: data["refresh_token"],
+      );
+
       return data;
     } else {
-      throw Exception(data['detail'] ?? 'Something went wrong');
+      throw Exception(data['detail'] ?? 'Error');
     }
   }
 
@@ -55,6 +61,11 @@ class AuthController {
         key: "access_token",
         value: data["access_token"],
       );
+
+      await _secureStorage.write(
+        key: "refresh_token",
+        value: data["refresh_token"],
+      );
     } else {
       throw Exception(data['detail'] ?? 'Something went wrong');
     }
@@ -69,6 +80,7 @@ class AuthController {
       await ApiClient.post("/auth/signout", {"access_token": accessToken});
     } finally {
       await _secureStorage.delete(key: "access_token");
+      await _secureStorage.delete(key: "refresh_token");
     }
   }
 
@@ -83,5 +95,30 @@ class AuthController {
       debugPrint("GET auth/me / SUCCESS");
       return jsonDecode(response.body);
     }
+  }
+
+  Future<bool> refreshUserToken() async {
+    final refreshToken = await _secureStorage.read(key: "refresh_token");
+    
+    if (refreshToken == null) return false;
+
+    try {
+      final response = await ApiClient.post("/auth/refresh_user?refresh_token=$refreshToken", {});
+      
+      final data = jsonDecode(response.body);
+
+      if (response.statusCode == 200) {
+        await _secureStorage.write(key: "access_token", value: data["access_token"]);
+        await _secureStorage.write(key: "refresh_token", value: data["refresh_token"]);
+
+        return true;
+      }
+    } catch (e) {
+      debugPrint("Token refresh failed: $e");
+    }
+
+    await _secureStorage.delete(key: "access_token");
+    await _secureStorage.delete(key: "refresh_token");
+    return false;
   }
 }

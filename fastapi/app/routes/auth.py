@@ -39,7 +39,12 @@ def register(data: RegisterRequest, db: db_dependency):
         db.commit()
 
         
-        return {"message": "User created successfully", "user_id": user_id, "access_token" : response.session.access_token}
+        return {
+            "message": "User created successfully", 
+            "user_id": user_id, 
+            "access_token" : response.session.access_token,
+            "refresh_token" : response.session.refresh_token
+        }
 
     except Exception as e:
         db.rollback()
@@ -49,7 +54,6 @@ def register(data: RegisterRequest, db: db_dependency):
 def signOut(data: SignOutRequest):
     try:
         supabase.auth.set_session(data.access_token, "")
-
         supabase.auth.sign_out()
 
         return {"message" : "User signed out successfully"}
@@ -65,10 +69,13 @@ def signIn(data: SignInRequest):
             "password" : data.password
         })
 
-        return {"access_token" : response.session.access_token}
+        return {
+            "access_token" : response.session.access_token,
+            "refresh_token" : response.session.refresh_token
+        }
+    
     except Exception as e:
-        print(f"Supabase Auth Error: {str(e)}") # This shows in your laptop terminal
-        return JSONResponse(status_code=400, content={"message": str(e)})
+        supabaseError(e)
 
 @router.get("/me")
 def get_user(db: db_dependency, authorization: Annotated[str, Header()]):
@@ -84,5 +91,17 @@ def get_user(db: db_dependency, authorization: Annotated[str, Header()]):
             "username" : user_data.username
         }
 
+    except Exception as e:
+        supabaseError(e)
+
+@router.post("/refresh_user")
+def refresh_token(refresh_token: str):
+    try:
+        response = supabase.auth.refresh_session(refresh_token)
+        
+        return {
+            "access_token": response.session.access_token,
+            "refresh_token": response.session.refresh_token
+        }
     except Exception as e:
         supabaseError(e)

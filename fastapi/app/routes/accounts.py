@@ -97,7 +97,6 @@ def transfer_funds(data: TransferRequest, db: db_dependency, authorization: Anno
     from_account = db.query(models.FinancialAccount).filter(models.FinancialAccount.id == data.from_account_id, models.FinancialAccount.user_id == user_id).first()
     to_account = db.query(models.FinancialAccount).filter(models.FinancialAccount.id == data.to_account_id, models.FinancialAccount.user_id == user_id).first()
 
-    # Replace the custom helper with native None checking
     if from_account is None:
         raise HTTPException(status_code=404, detail="Source account not found or access denied")
 

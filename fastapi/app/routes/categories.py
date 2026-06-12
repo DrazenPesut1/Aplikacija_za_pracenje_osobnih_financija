@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app import models
 from app.schemas.categories_schemas import CategoryRequest, CategoryResponse, EditCategoryRequest, CategoryDetailResponse
-from app.exceptions import supabaseError
+from app.exceptions import not_found
 from supabase import create_client
 from dotenv import load_dotenv
 from fastapi import APIRouter, Header
@@ -62,7 +62,7 @@ def get_category(category_id: str, db: db_dependency, authorization: Annotated[s
     ).first()
 
     if not category:
-        raise HTTPException(status_code=404, detail="Category not found")
+        not_found(category)
     
     month_start = datetime.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
     
@@ -106,7 +106,7 @@ def update_category(category_id: str, data: EditCategoryRequest,db: db_dependenc
     category = db.query(models.Category).filter(models.Category.id == category_id, models.Category.user_id == user_id).first()
 
     if not category:
-            raise HTTPException(status_code=404, detail="Category not found")
+            not_found(category)
     
     category.name = data.name
     category.icon = data.icon

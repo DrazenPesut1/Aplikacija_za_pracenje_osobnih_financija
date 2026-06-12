@@ -113,7 +113,7 @@ class TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                         ),
                       ),
                       const SizedBox(height: 20),
-                      // Category & Account
+                      
                       Row(
                         children: [
                           Expanded(
@@ -128,7 +128,7 @@ class TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                                 ),
                                 const SizedBox(width: 6.0),
                                 Text(
-                                  "${widget.data["category_name"]}", // Aligns text TO the dot
+                                  "${widget.data["category_name"]}",
                                   style: TextStyle(
                                     fontSize: 14.0,
                                     fontWeight: FontWeight.bold,
@@ -151,7 +151,7 @@ class TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                             ),
                           ),
           
-                          // Right side: Account
+                          
                           Expanded(
                             child: Text(
                               "${widget.data["account_name"]}",
@@ -238,7 +238,7 @@ class TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                     color: colors.surfaceContainer,
                     borderRadius: BorderRadius.circular(
                       24.0,
-                    ), // More modern rounded corners
+                    ),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.05),
@@ -250,12 +250,6 @@ class TransactionDetailsScreenState extends State<TransactionDetailsScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      MyActionButton(
-                        onTap: () => {},
-                        icon: Iconsax.attach_square,
-                        label: "Attach",
-                        color: Colors.blue.shade600,
-                      ),
                       MyActionButton(
                         onTap: () async {
                           await _handleDuplicateTransaction();

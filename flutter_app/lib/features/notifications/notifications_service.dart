@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -45,7 +44,7 @@ class NotificationsService {
     );
 
     const initSettingsWindows = WindowsInitializationSettings(
-    appName: 'Walleto', 
+    appName: 'myEWallet', 
     appUserModelId: 'com.yourcompany.budgetapp',
     guid: '8f3b236d-62bc-4fa1-8263-6dcd4268e6f1',
     );
@@ -86,7 +85,7 @@ class NotificationsService {
     );
   }
 
-  //* CONSOLIDATED SHOW NOTIFICATION WITH PREFERENCES INTERCEPTOR
+  //* CONSOLIDATED SHOW NOTIFICATION
   Future<void> showNotification({
     required int id,
     required String title,
@@ -96,24 +95,19 @@ class NotificationsService {
 
     final SharedPreferences prefs = await SharedPreferences.getInstance();
 
-    // 👇 SEPARATE INTERCEPTOR LOGIC BY SLOT ID 👇
     if (id == 90) {
-      // Global Monthly Budget Block check
       bool globalEnabled = prefs.getBool('budget_alerts_enabled') ?? true;
       if (!globalEnabled) {
-        debugPrint("🚫 Global monthly budget notification suppressed by user.");
+        debugPrint("Global monthly budget notification suppressed by user.");
         return;
       }
     } else if (id == 95) {
-      // Category Budget Block check
       bool categoryEnabled = prefs.getBool('category_alerts_enabled') ?? true;
       if (!categoryEnabled) {
-        debugPrint("🚫 Category budget notification suppressed by user.");
+        debugPrint("Category budget notification suppressed by user.");
         return;
       }
     }
-
-    // Display the notification if it passes the filters above
     await notificationsPlugin.show(
       id: id,
       title: title,
@@ -122,58 +116,7 @@ class NotificationsService {
     );
   }
 
-  //* SCHEDULED NOTIFICATION
-  Future<void> scheduledNotification({
-    int id = 1,
-    required String title,
-    required String body,
-    required int hour,
-    required int minute,
-  }) async {
-    final now = tz.TZDateTime.now(tz.local);
-
-    var scheduledDate = tz.TZDateTime(
-      tz.local,
-      now.year,
-      now.month,
-      now.day,
-      hour,
-      minute,
-    );
-
-    // If the time has already passed today, schedule it for tomorrow
-    if (scheduledDate.isBefore(now)) {
-      scheduledDate = scheduledDate.add(const Duration(days: 1));
-    }
-
-    const AndroidNotificationDetails androidDetails =
-        AndroidNotificationDetails(
-      'scheduled_reminders_channel',
-      'Scheduled Reminders',
-      channelDescription: 'Channel for scheduled task reminders',
-      importance: Importance.max,
-      priority: Priority.high,
-    );
-
-    const NotificationDetails platformDetails = NotificationDetails(
-      android: androidDetails,
-      iOS: DarwinNotificationDetails(),
-    );
-
-    await notificationsPlugin.zonedSchedule(
-      id: id,
-      title: title,
-      body: body,
-      scheduledDate: scheduledDate,
-      notificationDetails: platformDetails,
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      matchDateTimeComponents: DateTimeComponents.time,
-    );
-
-    debugPrint("📅 Notification Scheduled successfully for $hour:$minute");
-  }
-
-  //* IMMEDIATE BUDGET CHECK
+  //* BUDGET CHECK
   Future<void> checkBudgetAndNotify({
     required double currentSpent,
     required double totalBudget,
@@ -185,18 +128,18 @@ class NotificationsService {
       String formattedPercent = percentage.toStringAsFixed(0);
 
       await showNotification(
-        id: 200, // Unique static ID for budget alerts
-        title: "⚠️ Budget Warning: $budgetName",
-        body: "You have used $formattedPercent% of your limit!",
+        id: 200,
+        title: "Budget Warning: $budgetName",
+        body: "You have used $formattedPercent% of your monthly limit!",
       );
 
-      debugPrint("🚨 Budget alert triggered locally at $formattedPercent%");
+      debugPrint("Budget alert triggered locally at $formattedPercent%");
     }
   }
 
   //* CANCEL ALL
   Future<void> cancelAllNotifications() async {
     await notificationsPlugin.cancelAll();
-    debugPrint("🗑️ All notifications cancelled successfully.");
+    debugPrint("All notifications cancelled successfully.");
   }
 }

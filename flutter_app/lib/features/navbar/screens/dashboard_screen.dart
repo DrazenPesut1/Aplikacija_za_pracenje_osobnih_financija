@@ -407,14 +407,23 @@ class DashboardScreenState extends State<DashboardScreen> {
               children: [
                 //* Profile avatar
                 Container(
-                  height: 100.0,
-                  width: 100.0,
+                  height: 90.0,
+                  width: 90.0,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(50.0),
+                    borderRadius: BorderRadius.circular(45.0),
                     border: Border.all(color: colors.onSurface),
                   ),
-                  child: Center(child: Icon(Iconsax.profile_2user, size: 50)),
+                  child: Center(child: Icon(Iconsax.wallet, size: 42, color: colors.onSurface,)),
                 ),
+
+                const SizedBox(height: 10.0,),
+
+                Text("myEWallet", style: TextStyle(
+                  fontFamily: AppFont.font,
+                  fontSize: 20.0,
+                  fontWeight: FontWeight.bold,
+                  color: colors.onSurface
+                ),),
 
                 const SizedBox(height: 16.0),
 
@@ -806,27 +815,16 @@ class DashboardScreenState extends State<DashboardScreen> {
                         children: [
                           const SizedBox(height: 16.0),
           
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                "Recent Activity",
-                                style: TextStyle(
-                                  fontFamily: AppFont.font,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                          Align(
+                            alignment: Alignment.bottomLeft,
+                            child: Text(
+                              "Recent Activity",
+                              style: TextStyle(
+                                fontFamily: AppFont.font,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
                               ),
-                              Text(
-                                "View All",
-                                style: TextStyle(
-                                  fontFamily: AppFont.font,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: colors.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
                         ],
                       ),

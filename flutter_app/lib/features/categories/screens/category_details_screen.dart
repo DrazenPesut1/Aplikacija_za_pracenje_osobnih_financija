@@ -38,8 +38,8 @@ class CategoryDetailsScreenState extends State<CategoryDetailsScreen> {
   final _transactionsController = TransactionsController();
 
   final _budgetAmountController = TextEditingController();
-  bool _isSaving = false; //SetBudget Button
-  bool _isSyncing = true; //Fetching Categories
+  bool _isSaving = false;
+  bool _isSyncing = true; 
 
   TransactionPeriod _selectedPeriod = TransactionPeriod.month;
   List<DateTime> _selectedRange = [];
@@ -167,6 +167,7 @@ class CategoryDetailsScreenState extends State<CategoryDetailsScreen> {
                           Iconsax.bag,
                           Iconsax.people,
                           Iconsax.pet,
+                          Iconsax.bus,
                         ].map((icon) {
                           final isSelected = selectedIcon == icon;
                           return GestureDetector(
@@ -314,7 +315,7 @@ class CategoryDetailsScreenState extends State<CategoryDetailsScreen> {
                 ),
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface,
+                  color: Theme.of(context).colorScheme.surfaceContainer,
                 ),
                 child: CalendarModal(
                   initialPeriod: _selectedPeriod,
@@ -903,27 +904,16 @@ class CategoryDetailsScreenState extends State<CategoryDetailsScreen> {
                           SizedBox(height: 10.0),
           
                           //* Category Transaction History
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                "Transaction History",
-                                style: TextStyle(
-                                  fontFamily: AppFont.font,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                          Align(
+                            alignment: AlignmentGeometry.centerLeft,
+                            child: Text(
+                              "Transaction History",
+                              style: TextStyle(
+                                fontFamily: AppFont.font,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
                               ),
-                              Text(
-                                "View All",
-                                style: TextStyle(
-                                  fontFamily: AppFont.font,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.grey.shade600,
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
                         ],
                       ),

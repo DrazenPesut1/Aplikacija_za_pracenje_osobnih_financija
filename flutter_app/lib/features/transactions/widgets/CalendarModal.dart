@@ -194,10 +194,7 @@ class CalendarModalState extends State<CalendarModal> {
           if (selected) _updateRangeFromPreset(period);
         },
 
-        // 1. Force the individual side property to be transparent/none
         side: BorderSide.none,
-
-        // 2. Apply the border radius to the overall shape parameter
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16.0),
         ),
